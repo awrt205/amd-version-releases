@@ -1,0 +1,2 @@
+# amd-version-releases
+AMD+
