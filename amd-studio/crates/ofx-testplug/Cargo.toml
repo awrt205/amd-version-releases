@@ -1,0 +1,21 @@
+[package]
+name = "amds-ofx-testplug"
+description = "OFX plug-ins written for the host's tests (a filter, a generator, a transition): never shipped."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.amdstudio]
+layer = 1
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+amds-ofx-sys.workspace = true
+amds-cuda.workspace = true
+
+[lints]
+workspace = true

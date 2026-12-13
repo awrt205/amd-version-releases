@@ -1,0 +1,12 @@
+{
+  "name": "Thú cưng tương tác (Pets)",
+  "description": "Thú cưng Pixel Art đồng hành kèm bảng kính mờ theo dõi trực tiếp các bước Antigravity đang làm, Giới hạn Context và Mức sử dụng theo thời gian thực.",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "main": "index.js",
+  "styles": [
+    "styles/pet.css",
+    "styles/hud.css",
+    "styles/library.css"
+  ]
+}

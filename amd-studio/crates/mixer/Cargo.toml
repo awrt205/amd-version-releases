@@ -1,0 +1,29 @@
+[package]
+name = "amds-mixer"
+description = "AMD+ Studio audio mixing: sums the audible tracks at the project rate, with envelopes and loudness metering."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.amdstudio]
+layer = 4
+wasm = true
+
+[dependencies]
+amds-core.workspace = true
+amds-timeline.workspace = true
+amds-media.workspace = true
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+amds-vst3.workspace = true
+amds-vst2.workspace = true
+
+[dev-dependencies]
+amds-vst3-sys.workspace = true
+amds-vst3-testplug = { path = "../vst3-testplug" }
+amds-vst2-testplug = { path = "../vst2-testplug" }
+
+[lints]
+workspace = true

@@ -1,0 +1,10 @@
+{
+  "name": "Ảnh nền & GIF động (Wallpaper Studio)",
+  "description": "Custom animated GIF, image, video, and GPU preset backgrounds with real-time glassmorphism, blur, and dim controls for Antigravity.",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "main": "index.js",
+  "styles": [
+    "styles/wallpaper.css"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "AI Providers (Multi-Provider BYOK)",
+  "description": "Đa nhà cung cấp AI (Groq, OpenAI, xAI, Mistral, DeepSeek, OpenRouter, Cerebras & Custom) với DPAPI KeyVault, logo màu chính thức, đổi model giữ nguyên phiên chat và Trung tâm tài liệu.",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "main": "index.js",
+  "gemini": true
+}

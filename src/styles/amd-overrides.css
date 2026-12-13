@@ -1,0 +1,418 @@
+/* AMD+ UX overrides: delegate legacy tooltips to AMD+ Glassmorphic Floating Tooltip Engine and lock hover border shifts */
+
+.tooltip,
+.nav-item .tooltip,
+.side-nav-layout-switch-trigger .tooltip,
+.mfa-storage-tooltip,
+[role="tooltip"]:not(.workbuddy-expiring-tooltip),
+[data-tooltip]::before,
+[data-tooltip]::after,
+[data-tip]::before,
+[data-tip]::after {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Remove focus outlines on interactive elements */
+*:focus,
+*:focus-visible,
+button:hover,
+select:hover,
+option:hover,
+input:hover,
+textarea:hover,
+a:hover,
+[role="button"]:hover,
+[role="option"]:hover,
+[role="menuitem"]:hover,
+[role="listbox"] > *:hover {
+  outline: none !important;
+}
+
+/* Disable border-color & colored ring highlight on account cards and general cards */
+.account-card:hover,
+.account-card:focus,
+.account-card:focus-visible,
+.account-card:focus-within,
+.account-card.current,
+.account-card.current:hover,
+.account-card.selected,
+.account-card.selected:hover,
+.account-card.active,
+.account-card.active:hover,
+.codex-account-card:hover,
+.codex-account-card:focus,
+.codex-account-card:focus-visible,
+.codex-account-card.current,
+.codex-account-card.current:hover,
+.codex-account-card.selected,
+.codex-account-card.selected:hover,
+.codex-account-card.active,
+.overview-card:hover,
+.overview-card.active,
+.overview-card.selected,
+.overview-card.current,
+.dashboard-card:hover,
+.dashboard-card.active,
+.dashboard-card.selected,
+.instance-card:hover,
+.instance-card.active,
+.instance-card.selected,
+.instance-card.current,
+.instance-item:hover,
+.instance-item.active,
+.instance-item.selected,
+.instance-item.current,
+.wakeup-task-card:hover,
+.wakeup-task-card.active,
+.wakeup-task-card.selected,
+.credit-item:hover,
+.credit-item:focus,
+.credit-item:focus-visible,
+.settings-account-scope-item:hover,
+.settings-account-scope-item.selected,
+.settings-claude-candidate-item:hover,
+.settings-claude-candidate-item.selected,
+.settings-menu-bar-quota-preview:hover,
+.settings-menu-bar-quota-preview.is-selected,
+.apikey-fun-key-item:hover,
+.apikey-fun-key-item.active,
+.restart-strategy-option:hover,
+.restart-strategy-option.selected,
+.instance-codex-quick-preset-btn:hover,
+.instance-codex-quick-preset-btn.active {
+  border-color: var(--border) !important;
+}
+
+.account-card.current,
+.account-card.current:hover,
+.account-card.selected,
+.codex-account-card.current,
+.codex-account-card.current:hover,
+.codex-account-card.selected {
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* Disable border-color & focus ring shifts on dropdown triggers, select lists, filter buttons, search inputs, and form fields */
+.single-select-dropdown-trigger:hover,
+.single-select-dropdown-trigger:focus,
+.single-select-dropdown-trigger:focus-visible,
+.single-select-dropdown-trigger.open,
+.single-select-dropdown-trigger.is-open,
+.single-select-dropdown-trigger.active,
+.single-select-dropdown-trigger[aria-expanded="true"],
+.tag-filter-btn:hover,
+.tag-filter-btn:focus,
+.tag-filter-btn:focus-visible,
+.tag-filter-btn.active,
+.tag-filter-btn.open,
+.tag-filter-btn.is-open,
+.tag-filter-btn[aria-expanded="true"],
+.single-filter-btn:hover,
+.single-filter-btn:focus,
+.single-filter-btn:focus-visible,
+.single-filter-btn.active,
+.single-filter-btn.open,
+.single-filter-btn[aria-expanded="true"],
+.sort-direction-btn:hover,
+.sort-direction-btn:focus,
+.sort-direction-btn:focus-visible,
+.sort-select select:hover,
+.sort-select select:focus,
+.filter-select select:hover,
+.filter-select select:focus,
+.account-select-trigger:hover,
+.account-select-trigger:focus,
+.account-select-trigger.open,
+.codex-speed-trigger:hover,
+.codex-speed-trigger:focus,
+.codex-speed-trigger.open,
+.codex-speed-option:hover,
+.codex-speed-option.active,
+.responsive-disclosure-trigger:hover,
+.responsive-disclosure-trigger:focus,
+.responsive-disclosure-trigger[aria-expanded="true"],
+.toolbar .btn.btn-secondary:hover,
+.toolbar .btn.btn-secondary:focus,
+.toolbar .btn.btn-secondary.active,
+.toolbar .btn.btn-filter-active,
+.settings-select:hover,
+.settings-select:focus,
+.settings-input:hover,
+.settings-input:focus,
+.search-box input:hover,
+.search-box input:focus,
+.search-box:focus-within input,
+.wakeup-input:hover,
+.wakeup-input:focus,
+.wakeup-select:hover,
+.wakeup-select:focus,
+.form-group input:hover,
+.form-group input:focus,
+.form-group textarea:hover,
+.form-group textarea:focus,
+.platform-layout-group-field input:not([type="checkbox"]):not([type="radio"]):focus,
+.platform-layout-group-field select:focus,
+.group-name-input:focus,
+.group-create-row input:focus,
+.group-account-name-field input:focus,
+.group-account-search input:focus {
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+
+/* List options and dropdown items never shift border color */
+.single-select-dropdown-item:hover,
+.single-select-dropdown-item:focus,
+.single-select-dropdown-item:focus-visible,
+.single-select-dropdown-item.active,
+.single-select-dropdown-item.selected,
+.tag-filter-option:hover,
+.tag-filter-option:focus,
+.tag-filter-option.selected,
+.tag-filter-option.active,
+.single-filter-option:hover,
+.single-filter-option:focus,
+.single-filter-option.selected,
+.single-filter-option.active,
+[role="option"]:hover,
+[role="option"]:focus,
+[role="option"][aria-selected="true"],
+[role="menuitem"]:hover,
+[role="menuitem"]:focus,
+[role="listbox"] > *:hover,
+[role="listbox"] > *:focus,
+[role="listbox"] > *[aria-selected="true"] {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Universal disable of border-color & focus ring shifts on ALL inputs, textareas, selects, and input wrappers */
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):hover,
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):focus,
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):focus-visible,
+html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):active,
+html body textarea:hover,
+html body textarea:focus,
+html body textarea:focus-visible,
+html body textarea:active,
+html body select:not(.alu-select):hover,
+html body select:not(.alu-select):focus,
+html body select:not(.alu-select):focus-visible,
+html body select:not(.alu-select):active,
+html body [contenteditable="true"]:hover,
+html body [contenteditable="true"]:focus,
+html body [contenteditable="true"]:focus-visible,
+html body .apikey-fun-secret-input:focus-within,
+html body .mfa-list-search:focus-within,
+html body .search-box:focus-within,
+html body .search-box:focus-within input {
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+html body .account-last-used .alu-select:hover,
+html body .account-last-used .alu-select:focus,
+html body .account-last-used .alu-select:focus-visible {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+html body *:focus-within {
+  outline: none !important;
+}
+
+/* Red Reset Application button */
+.btn-reset-app-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-md, 10px);
+  border: 1px solid #dc2626 !important;
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+  box-shadow: none !important;
+}
+
+.btn-reset-app-danger:hover:not(:disabled) {
+  background: #b91c1c !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+.btn-reset-app-danger:active:not(:disabled) {
+  background: #991b1b !important;
+  border-color: #dc2626 !important;
+}
+
+.btn-reset-app-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Lock border colors on Skill & Plugin and Call Details interactive elements */
+.sp-ai-tab:hover,
+.sp-ai-tab:focus,
+.sp-ai-tab.active,
+.sp-cat-pill:hover,
+.sp-cat-pill:focus,
+.sp-cat-pill.active,
+.sp-card:hover,
+.sp-card.installed,
+.sp-plugin-row:hover,
+.sp-custom-row:hover,
+.sp-path-btn:hover,
+.cd-platform-chip:hover,
+.cd-platform-chip:focus,
+.cd-platform-chip.active,
+.cd-seg-btn:hover,
+.cd-seg-btn:focus,
+.cd-seg-btn.active,
+.cd-select:hover,
+.cd-select:focus,
+.cd-refresh-btn:hover,
+.cd-refresh-btn:focus,
+.jb-cat-pill:hover,
+.jb-cat-pill:focus,
+.jb-cat-pill.active,
+.jb-card:hover,
+.jb-btn:hover,
+.jb-btn:focus,
+.agui-module-card:hover,
+.agui-module-card.is-active,
+.agui-module-card.is-active:hover,
+.agui-panel:hover,
+.agui-list-row:hover,
+.agui-list-row.selected,
+.agui-list-row.selected:hover,
+.agui-subtab:hover,
+.agui-subtab.active,
+.codex-resource-entry:hover,
+.codex-resource-entry.is-expanded,
+.codex-resource-entry.is-expanded:hover,
+.codex-resource-entry.is-dragging,
+.codex-resource-source:hover,
+.codex-resource-source.active,
+.codex-resource-node:hover,
+.codex-resource-node.active,
+.codex-resource-default.is-set,
+.codex-picker-trigger:hover,
+.codex-picker-trigger[aria-expanded="true"],
+.codex-proxy-assign-scope.is-active,
+.codex-proxy-assign-account.is-active,
+.muse-glass-card:hover,
+.muse-acc-card:hover,
+.muse-emp-card:hover,
+.muse-batch-card:hover,
+.muse-suggestion-card:hover,
+.muse-composer:hover,
+.muse-composer:focus-within,
+.muse-chrome-picker-item:hover,
+.muse-live-chip:hover,
+.muse-filter-pill:hover {
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+
+/* AMD+ Unified Antigravity Dropdown & Banner Surface Tokens
+ * Đồng bộ toàn bộ menu list chọn (SingleSelectDropdown / FilterDropdown / CodexSpeedSelect /
+ * CodexProxySelect / PlatformGroupSwitcher) và banner thông báo theo chuẩn mục Antigravity. */
+.qwen-input-dropdown {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.codex-speed-menu,
+.codex-proxy-select-menu,
+.platform-group-switcher-menu,
+.platform-layout-icon-select-menu {
+  border-radius: 16px !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  box-shadow:
+    0 22px 48px -24px rgba(15, 23, 42, 0.35),
+    0 10px 18px -12px rgba(15, 23, 42, 0.18) !important;
+}
+
+[data-theme="dark"] .codex-speed-menu,
+[data-theme="dark"] .codex-proxy-select-menu,
+[data-theme="dark"] .platform-group-switcher-menu,
+[data-theme="dark"] .platform-layout-icon-select-menu {
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  background: rgba(15, 23, 42, 0.96) !important;
+  box-shadow:
+    0 24px 48px -24px rgba(2, 6, 23, 0.72),
+    0 10px 18px -12px rgba(2, 6, 23, 0.52) !important;
+}
+
+.codex-speed-option,
+.codex-proxy-select-option,
+.platform-group-switcher-option {
+  border-radius: 12px !important;
+}
+
+.codex-speed-option.active,
+.codex-proxy-select-option[aria-selected="true"],
+.platform-group-switcher-option.active {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary) 22%, transparent) 0%,
+    color-mix(in srgb, var(--primary) 12%, transparent) 100%
+  ) !important;
+}
+
+.sp-error-banner,
+.jb-error {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: #b91c1c;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+[data-theme="dark"] .sp-error-banner,
+[data-theme="dark"] .jb-error {
+  color: #f87171;
+}
+
+/* AMD+ Performance & Low-RAM GPU Hygiene:
+ * Avoid expensive per-card backdrop-filter compositor layers on large scrolling lists
+ * and enable content-visibility auto-skipping for offscreen cards/rows. */
+.account-card,
+.codex-account-card,
+.overview-card,
+.instance-card,
+.wakeup-task-card,
+.agui-module-card,
+.agui-list-row,
+.hm-session-card,
+.hm-capsule-card,
+.sp-item-card,
+.jb-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 110px;
+}
+
+
+/* Khung thông báo inline đã được chuyển thành toast góc phải (utils/inlineNoticeBridge.ts) */
+.app-toastified {
+  display: none !important;
+}

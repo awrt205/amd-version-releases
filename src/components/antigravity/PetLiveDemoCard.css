@@ -1,0 +1,225 @@
+.pet-demo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pet-demo-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.pet-demo-layout {
+  display: grid;
+  grid-template-columns: minmax(290px, 1.05fr) minmax(320px, 1.35fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (max-width: 960px) {
+  .pet-demo-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pet-demo-stage-box {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.14), transparent 64%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(10, 15, 30, 0.98) 100%);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+[data-theme="light"] .pet-demo-stage-box {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.14), transparent 64%),
+    linear-gradient(180deg, rgba(241, 245, 249, 0.98) 0%, rgba(226, 232, 240, 0.94) 100%);
+  border-color: rgba(14, 165, 233, 0.25);
+}
+
+.pet-demo-stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pet-demo-stage-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pet-demo-stage-title strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pet-demo-canvas-wrap {
+  position: relative;
+  height: 162px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  background:
+    radial-gradient(circle at 50% 78%, rgba(56, 189, 248, 0.18), transparent 55%),
+    rgba(2, 6, 23, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+[data-theme="light"] .pet-demo-canvas-wrap {
+  background:
+    radial-gradient(circle at 50% 78%, rgba(56, 189, 248, 0.16), transparent 55%),
+    rgba(15, 23, 42, 0.88);
+}
+
+.pet-demo-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.pet-demo-bubble {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 20px);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.45);
+}
+
+.pet-demo-skill-tag {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.pet-demo-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pet-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  align-content: start;
+  max-height: 288px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.pet-demo-chip {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.15s ease;
+}
+
+.pet-demo-chip:hover {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: color-mix(in srgb, var(--primary) 8%, var(--bg-tertiary));
+  transform: translateY(-1px);
+}
+
+.pet-demo-chip.is-selected {
+  border-color: var(--primary);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary) 18%, var(--bg-tertiary)) 0%,
+    color-mix(in srgb, var(--primary) 8%, var(--bg-tertiary)) 100%
+  );
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+.pet-demo-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pet-demo-chip-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pet-demo-chip-meta {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pet-demo-gender {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+}
+
+.pet-demo-gender.female {
+  background: rgba(244, 114, 182, 0.15);
+  color: #f472b6;
+}
+
+.pet-demo-gender.mecha {
+  background: rgba(250, 204, 21, 0.16);
+  color: #facc15;
+}
+
+.pet-demo-fullscreen-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 11500;
+  pointer-events: none;
+}

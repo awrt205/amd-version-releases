@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  AMD+ V2.0.0 VMProtect Safe Template for Tauri v2 + WebView2 (Windows x64).
+  Copy to scripts/windows/amd-plus.vmp and open in VMProtect GUI to select specific
+  procedures for Virtualization/Mutation.
+  CRITICAL: Keep Pack="0" so Tauri embedded assets & PE overlays remain intact.
+-->
+<Document Version="2">
+    <Protection
+        InputFileName="..\..\app_v2.0.0\AMD+.exe"
+        Options="852040"
+        VMCodeSectionName=".amd"
+        Pack="0"
+        DebugMode="0"
+        ImportProtection="1"
+        ResourceProtection="0"
+        MemoryProtection="1"
+        DebuggerDetection="1"
+        VirtualizationToolsDetection="0"
+    >
+        <Messages />
+        <Folders />
+        <Procedures />
+    </Protection>
+    <DLLBox />
+    <Script />
+</Document>

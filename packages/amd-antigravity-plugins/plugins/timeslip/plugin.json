@@ -1,0 +1,11 @@
+{
+  "name": "Timeslip",
+  "description": "Interactive conversation timeline & context cards for Antigravity.",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "main": "index.js",
+  "styles": [
+    "styles/timeline.css"
+  ]
+}

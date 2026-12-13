@@ -1,0 +1,129 @@
+/* ===== Ô icon vuông có màu (kiểu biểu tượng ứng dụng AI) ===== */
+.side-nav-tile {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28%;
+  background: var(--side-nav-tile-bg);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.12),
+    0 4px 10px -4px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+
+.side-nav-tile > svg,
+.side-nav-tile > img {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.side-nav-tile-light {
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  /* Icon đơn sắc (currentColor, vd Codex) giữ màu cố định, không đổi theo hover/chọn */
+  color: #0f172a;
+}
+
+.nav-item:hover .side-nav-tile-light,
+.nav-item.active .side-nav-tile-light,
+.side-nav-more-item:hover .side-nav-tile-light,
+.side-nav-more-item.active .side-nav-tile-light {
+  color: #0f172a;
+}
+
+.side-nav-tile-light > svg {
+  color: inherit;
+}
+
+.side-nav-tile-solid {
+  color: #fff;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.18),
+    0 6px 14px -6px var(--side-nav-tile-accent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.side-nav-tile-solid > svg {
+  color: #fff;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+}
+
+/* Hover/active: nhấn nhẹ, viền màu thương hiệu */
+.nav-item.nav-item-tile:hover .side-nav-tile {
+  transform: translateY(-1px);
+}
+
+/* Mục đang chọn: chỉ tô nền nhẹ, không viền quanh ô icon */
+.side-nav:not(.side-nav-classic) .nav-item.nav-item-tile.active {
+  background: var(--bg-hover);
+  box-shadow: none;
+}
+
+.side-nav-more-popover .side-nav-tile {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ===== Tiêu đề nhóm / đường phân cách ===== */
+.side-nav-section-title {
+  flex: 0 0 auto;
+  width: 100%;
+  padding: calc(10px * var(--side-nav-classic-adaptive-scale, 1)) calc(10px * var(--side-nav-classic-adaptive-scale, 1)) calc(4px * var(--side-nav-classic-adaptive-scale, 1));
+  font-family: var(--font-sans);
+  font-size: calc(10.5px * var(--side-nav-classic-adaptive-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted, var(--text-secondary));
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: none;
+}
+
+.side-nav-section-divider {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 1px;
+  margin: 2px auto;
+  border-radius: 1px;
+  background: var(--border, rgba(148, 163, 184, 0.35));
+}
+
+.side-nav.side-nav-classic .side-nav-section-divider {
+  width: 60%;
+  margin: calc(6px * var(--side-nav-classic-adaptive-scale, 1)) auto;
+}
+
+/* Nhóm Hệ thống ở đáy không cần viền trên kép khi đã có tiêu đề */
+.side-nav.side-nav-classic.side-nav-sectioned .nav-bottom-actions {
+  gap: calc(2px * var(--side-nav-classic-adaptive-scale, 1));
+}
+
+.side-nav.side-nav-classic.side-nav-sectioned .nav-bottom-actions > .side-nav-section-title {
+  padding-top: calc(6px * var(--side-nav-classic-adaptive-scale, 1));
+}
+
+/* Thanh bên nổi (modern): nhóm Tiện ích nằm trong vùng cuộn, Hệ thống cố định đáy */
+.side-nav.side-nav-sectioned:not(.side-nav-classic) .nav-footer {
+  gap: 10px;
+}
+
+[data-theme="dark"] .side-nav-tile-light,
+html[data-theme="dark"] .side-nav-tile-light {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .side-nav-section-divider,
+html[data-theme="dark"] .side-nav-section-divider {
+  background: rgba(148, 163, 184, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-nav-tile {
+    transition: none;
+  }
+}

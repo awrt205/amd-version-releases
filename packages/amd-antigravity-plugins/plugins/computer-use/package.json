@@ -1,0 +1,6 @@
+{
+  "name": "@bettergravity/plugin-computer-use",
+  "version": "2.0.0",
+  "type": "module",
+  "private": true
+}

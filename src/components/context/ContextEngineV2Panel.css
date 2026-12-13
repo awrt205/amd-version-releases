@@ -1,0 +1,344 @@
+.ce2-panel {
+  border-radius: var(--radius-lg, 18px);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
+  background: var(--bg-card, rgba(15, 23, 42, 0.55));
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: var(--font-sans);
+}
+
+.ce2-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ce2-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ce2-subtitle {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  max-width: 760px;
+}
+
+.ce2-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ce2-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.ce2-pill.ok {
+  background: rgba(34, 197, 94, 0.14);
+  color: var(--success, #22c55e);
+  border-color: rgba(34, 197, 94, 0.28);
+}
+
+.ce2-pill.info {
+  background: var(--primary-light, rgba(59, 130, 246, 0.15));
+  color: var(--primary, #3b82f6);
+  border-color: rgba(59, 130, 246, 0.28);
+}
+
+.ce2-pill.warning {
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--warning, #f59e0b);
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+.ce2-pill.critical {
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--danger, #ef4444);
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+.ce2-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.ce2-notice.info {
+  background: var(--primary-light, rgba(59, 130, 246, 0.12));
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  color: var(--text-primary);
+}
+
+.ce2-notice.error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  color: var(--danger, #ef4444);
+}
+
+/* 4 Thẻ KPI chuẩn Mức dùng phiên */
+.ce2-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1120px) {
+  .ce2-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ce2-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ce2-kpi-card {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ce2-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ce2-kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ce2-kpi-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.ce2-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+  display: flex;
+}
+
+.ce2-bar-seg {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+/* Sơ đồ 2 cột biểu đồ */
+.ce2-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1160px) {
+  .ce2-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Khối phân bổ Cache & Chẩn đoán */
+.ce2-card {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ce2-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ce2-card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ce2-card-msg {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.ce2-diag-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ce2-diag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-tertiary);
+  font-size: 12px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.ce2-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+/* Bảng nhật ký hoạt động kiểu Chi tiết gọi */
+.ce2-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ce2-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.ce2-table th {
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.ce2-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.ce2-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ce2-chart-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ce2-chart-switcher {
+  display: inline-flex;
+  align-self: flex-end;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+
+.ce2-switch-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ce2-switch-btn:hover {
+  color: var(--text-primary);
+}
+
+.ce2-switch-btn.active {
+  background: var(--primary-light, rgba(59, 130, 246, 0.18));
+  color: var(--primary, #3b82f6);
+}
+
+.ce2-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--success, #22c55e);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+  display: inline-block;
+}
+
+.ce2-live-dot.syncing {
+  animation: ce2-pulse 1s ease-in-out infinite;
+}
+
+.ce2-spin {
+  animation: ce2-rotate 0.9s linear infinite;
+}
+
+@keyframes ce2-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes ce2-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}

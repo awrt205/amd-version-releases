@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": "user-owner001",
+      "account_user_id": "user-owner001__ws-001",
+      "email": "owner@example.com",
+      "name": "Workspace Owner",
+      "role": "account-owner",
+      "seat_type": "default",
+      "pending_seat_type": null,
+      "reclaimable_seat_type": null,
+      "is_trial": false,
+      "trial_state": null,
+      "is_scim_managed": false,
+      "creation_source": "self_serve",
+      "created_time": "2026-01-10T08:00:00Z",
+      "deactivated_time": null,
+      "verified_email": true,
+      "credit_limits": null
+    },
+    {
+      "id": "user-member002",
+      "account_user_id": "user-member002__ws-001",
+      "email": "member@example.com",
+      "name": "Team Member",
+      "role": "standard-user",
+      "seat_type": "usage_based",
+      "pending_seat_type": "default",
+      "reclaimable_seat_type": null,
+      "is_trial": true,
+      "trial_state": { "ends_at": "2026-12-30T00:00:00Z" },
+      "is_scim_managed": false,
+      "creation_source": "invite",
+      "created_time": "2026-06-15T10:30:00Z",
+      "deactivated_time": null,
+      "verified_email": false,
+      "credit_limits": { "monthly_limit": 100 }
+    }
+  ],
+  "limit": 25,
+  "offset": 0,
+  "total": 2
+}

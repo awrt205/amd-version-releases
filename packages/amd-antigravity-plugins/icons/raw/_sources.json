@@ -1,0 +1,120 @@
+{
+  "groq": {
+    "url": "https://groq.com (existing verified transparent 64x64 PNG)",
+    "fetchedAt": "2026-12-11T19:43:31.846Z"
+  },
+  "openai": {
+    "url": "https://openai.com/apple-icon.png?apple-icon.3o0tf8iy4mx7y.png",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T19:43:32.355Z"
+  },
+  "xai": {
+    "url": "https://x.ai/favicon.ico",
+    "contentType": "image/x-icon",
+    "fetchedAt": "2026-12-11T19:43:34.927Z"
+  },
+  "mistral": {
+    "url": "https://mistral.ai/favicon.svg",
+    "contentType": "image/svg+xml",
+    "fetchedAt": "2026-12-11T19:43:35.240Z"
+  },
+  "deepseek": {
+    "url": "https://www.deepseek.com/favicon.ico",
+    "contentType": "image/vnd.microsoft.icon",
+    "fetchedAt": "2026-12-11T19:43:35.352Z"
+  },
+  "openrouter": {
+    "url": "https://openrouter.ai/apple-touch-icon.png",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T19:43:35.895Z"
+  },
+  "cerebras": {
+    "url": "https://cdn.sanity.io/images/e4qjo92p/production/e7a55ae5ab7e2c4fdfd4e66a51f628d1f2f44207-967x967.png?w=512&amp;h=512&amp;fit=max&amp;auto=format",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T19:43:38.053Z"
+  },
+  "together": {
+    "url": "https://cdn.prod.website-files.com/69654e88dce9154b5f1206dd/69a59cff65ed0f267dd2fbe8_touchicon.png",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T21:46:16.078Z"
+  },
+  "fireworks": {
+    "url": "https://fireworks.ai/apple-icon.png?7a21affc7a2d4744",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T21:46:17.122Z"
+  },
+  "deepinfra": {
+    "url": "https://deepinfra.com/fav-192.png",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T21:46:17.897Z"
+  },
+  "sambanova": {
+    "url": "https://sambanova.ai/hubfs/sambanova-favicon.png",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T21:46:18.401Z"
+  },
+  "huggingface": {
+    "url": "https://huggingface.co/front/assets/huggingface_logo-noborder.svg",
+    "contentType": "image/svg+xml",
+    "fetchedAt": "2026-12-11T21:46:18.626Z"
+  },
+  "nvidia": {
+    "url": "https://build.nvidia.com/favicon.ico?favicon.40e0a499ra0f3.ico",
+    "contentType": "image/x-icon",
+    "fetchedAt": "2026-12-11T21:46:19.180Z"
+  },
+  "qwen": {
+    "url": "https://qwenlm.github.io/favicon.png",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T21:46:19.999Z"
+  },
+  "moonshot": {
+    "url": "https://platform.kimi.ai/favicon.ico",
+    "contentType": "image/vnd.microsoft.icon",
+    "fetchedAt": "2026-12-11T21:46:20.467Z"
+  },
+  "zai": {
+    "url": "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+    "contentType": "image/svg+xml",
+    "fetchedAt": "2026-12-11T21:46:21.428Z"
+  },
+  "minimax": {
+    "url": "https://www.minimax.io/favicon.ico",
+    "contentType": "image/x-icon",
+    "fetchedAt": "2026-12-11T21:46:22.675Z"
+  },
+  "cohere": {
+    "url": "https://cohere.com/apple-touch-icon.png",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T21:46:23.953Z"
+  },
+  "perplexity": {
+    "url": "https://www.perplexity.ai/apple-touch-icon.png",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T21:46:24.160Z"
+  },
+  "github": {
+    "url": "https://github.githubassets.com/assets/pinned-octocat-093da3e6fa40.svg",
+    "contentType": "image/svg+xml",
+    "fetchedAt": "2026-12-11T21:46:24.946Z"
+  },
+  "azure_openai": {
+    "url": "https://ai.azure.com/favicon.ico",
+    "contentType": "image/vnd.microsoft.icon",
+    "fetchedAt": "2026-12-11T21:46:25.307Z"
+  },
+  "ollama": {
+    "url": "https://ollama.com/public/apple-touch-icon.png",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T21:46:26.361Z"
+  },
+  "lmstudio": {
+    "url": "https://lmstudio.ai/assets/marketing/logo-192x192.png",
+    "contentType": "image/png",
+    "fetchedAt": "2026-12-11T21:46:27.387Z"
+  },
+  "amdplus_gateway": {
+    "url": "local:src\\assets\\icons\\amd-plus.png",
+    "fetchedAt": "2026-12-11T21:46:27.389Z"
+  }
+}

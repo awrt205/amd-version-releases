@@ -1,0 +1,357 @@
+.mfa-key-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 0 8px;
+  font-family: var(--font-sans);
+}
+
+/* ===== Biểu mẫu thêm khóa ===== */
+.mfa-key-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary, var(--bg-card));
+}
+
+.mfa-key-form-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mfa-key-form-head h3,
+.mfa-key-list-head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.mfa-key-form-head p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.mfa-key-form-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(140deg, #eab308, #ca8a04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.mfa-key-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.mfa-key-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.mfa-key-form-grid label.is-wide {
+  grid-column: 1 / -1;
+}
+
+.mfa-key-form-grid label > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.mfa-key-form-grid em {
+  color: var(--danger, #ef4444);
+  font-style: normal;
+}
+
+.mfa-key-form-grid input,
+.mfa-key-edit input,
+.mfa-key-search input {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mfa-key-form-grid input:focus,
+.mfa-key-edit input:focus {
+  border-color: var(--primary, #3b82f6);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.mfa-key-form-grid input.is-mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.mfa-key-form-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mfa-key-form-footer .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mfa-key-preview {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.mfa-key-preview strong {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  color: var(--primary, #3b82f6);
+}
+
+.mfa-key-preview .is-invalid {
+  color: var(--danger, #ef4444);
+}
+
+.mfa-key-alert {
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+}
+
+.mfa-key-alert.is-error {
+  color: var(--danger, #ef4444);
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.mfa-key-alert.is-success {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+/* ===== Danh sách khóa ===== */
+.mfa-key-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mfa-key-list-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mfa-key-list-head h3 span {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+}
+
+.mfa-key-search {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(320px, 100%);
+  padding-left: 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+
+.mfa-key-search input {
+  flex: 1;
+  border: none;
+  padding-left: 0;
+  background: transparent;
+}
+
+.mfa-key-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 36px 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--border);
+  color: var(--text-secondary);
+}
+
+.mfa-key-empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.mfa-key-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mfa-key-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mfa-key-card:hover {
+  background: var(--bg-hover);
+}
+
+.mfa-key-card.is-editing {
+  border-color: var(--primary, #3b82f6);
+}
+
+.mfa-key-avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(140deg, #6366f1, #4338ca);
+}
+
+.mfa-key-info,
+.mfa-key-edit {
+  flex: 1;
+  min-width: 0;
+}
+
+.mfa-key-edit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mfa-key-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mfa-key-name strong {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mfa-key-issuer {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #4f46e5;
+  background: rgba(99, 102, 241, 0.12);
+}
+
+.mfa-key-secret {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+  min-width: 0;
+}
+
+.mfa-key-secret code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mfa-key-remark {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mfa-key-code {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 96px;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary, var(--bg-hover));
+  color: var(--primary, #3b82f6);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.mfa-key-code:disabled {
+  cursor: default;
+  color: var(--text-secondary);
+}
+
+.mfa-key-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 2px;
+}
+
+.mfa-key-actions .action-btn.is-danger:hover {
+  color: var(--danger, #ef4444);
+}
+
+@media (max-width: 760px) {
+  .mfa-key-form-grid,
+  .mfa-key-edit {
+    grid-template-columns: 1fr;
+  }
+}

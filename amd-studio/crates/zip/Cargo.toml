@@ -1,0 +1,18 @@
+[package]
+name = "amds-zip"
+description = "ZIP archives written from the specification: read and write, stored and deflated, ZIP64 for big media."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.amdstudio]
+layer = 1
+wasm = true
+
+[dependencies]
+amds-deflate.workspace = true
+
+[lints]
+workspace = true

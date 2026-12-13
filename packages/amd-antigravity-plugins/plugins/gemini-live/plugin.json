@@ -1,0 +1,10 @@
+{
+  "name": "Gemini Live",
+  "description": "Real-time voice and multimodal Gemini Live mode for Antigravity with coding agent handoff and custom model settings.",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "main": "index.js",
+  "styles": [
+    "styles/gemini-live.css"
+  ]
+}

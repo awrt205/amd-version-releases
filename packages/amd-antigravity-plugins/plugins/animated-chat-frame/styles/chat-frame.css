@@ -1,0 +1,489 @@
+/* AMD+ Clean Chat Frame v1.4.2 + Official Pets Gundam RX-Zero Run & Fly (no animated/glow borders) */
+@keyframes amdGundamJetPulse {
+  0%, 100% { transform: scaleX(0.85); opacity: 0.72; }
+  50% { transform: scaleX(1.25); opacity: 1; }
+}
+
+@keyframes amdGundamDustPop {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  100% { transform: scale(2.0); opacity: 0; }
+}
+
+:root {
+  --amd-chat-accent: #38bdf8;
+  --amd-chat-accent-2: #facc15;
+  --amd-chat-accent-3: #ef4444;
+  --amd-chat-speed: 6s;
+  --amd-chat-glow: 0.65;
+  --amd-chat-radius: 20px;
+  --amd-chat-bubble-alpha: 0.82;
+  --amd-chat-card-alpha: 0.72;
+  --amd-chat-glow-color: rgba(56, 189, 248, 0.38);
+}
+
+html[data-amd-chat-theme="gundam-mecha"] {
+  --amd-chat-accent: #38bdf8;
+  --amd-chat-accent-2: #facc15;
+  --amd-chat-accent-3: #ef4444;
+  --amd-chat-glow-color: rgba(56, 189, 248, 0.40);
+}
+
+html[data-amd-chat-theme="cyber-lightning"] {
+  --amd-chat-accent: #22d3ee;
+  --amd-chat-accent-2: #a855f7;
+  --amd-chat-accent-3: #ec4899;
+  --amd-chat-glow-color: rgba(34, 211, 238, 0.40);
+}
+
+html[data-amd-chat-theme="sakura-blossom"] {
+  --amd-chat-accent: #f472b6;
+  --amd-chat-accent-2: #fbcfe8;
+  --amd-chat-accent-3: #c084fc;
+  --amd-chat-glow-color: rgba(244, 114, 182, 0.40);
+}
+
+html[data-amd-chat-theme="dragon-flame"] {
+  --amd-chat-accent: #f97316;
+  --amd-chat-accent-2: #facc15;
+  --amd-chat-accent-3: #ef4444;
+  --amd-chat-glow-color: rgba(249, 115, 22, 0.42);
+}
+
+html[data-amd-chat-theme="galaxy-starlight"] {
+  --amd-chat-accent: #818cf8;
+  --amd-chat-accent-2: #38bdf8;
+  --amd-chat-accent-3: #e879f9;
+  --amd-chat-glow-color: rgba(129, 140, 248, 0.38);
+}
+
+html[data-amd-chat-theme="frost-crystal"] {
+  --amd-chat-accent: #7dd3fc;
+  --amd-chat-accent-2: #e0f2fe;
+  --amd-chat-accent-3: #38bdf8;
+  --amd-chat-glow-color: rgba(125, 211, 252, 0.36);
+}
+
+/* =========================================================================
+ * 1. Discord-Style Decoration Layer (<amd-chat-deco> mounted INSIDE composer)
+ *    Uses native `position: absolute; inset: 0` so alignment is 0px exact and
+ *    automatically vanishes/stays layered under Settings, Pets Library & modals!
+ * ========================================================================= */
+#amd-chat-deco-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none !important;
+  user-select: none;
+  overflow: visible;
+  box-sizing: border-box;
+  border-radius: inherit;
+}
+
+#amd-chat-deco-layer .amd-deco-effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+#amd-chat-deco-layer .amd-deco-corner {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--amd-chat-glow-color));
+}
+#amd-chat-deco-layer .amd-deco-corner.tl { top: -4px; left: -4px; }
+#amd-chat-deco-layer .amd-deco-corner.tr { top: -4px; right: -4px; }
+#amd-chat-deco-layer .amd-deco-corner.bl { bottom: -4px; left: -4px; }
+#amd-chat-deco-layer .amd-deco-corner.br { bottom: -4px; right: -4px; }
+
+#amd-chat-deco-layer .amd-deco-blink {
+  animation: amdDecoBlink 1.8s ease-in-out infinite;
+}
+
+#amd-chat-deco-layer .amd-deco-scanline {
+  position: absolute;
+  left: 8%;
+  width: 24%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #38bdf8, #facc15, transparent);
+  box-shadow: 0 0 10px #38bdf8;
+  will-change: transform, opacity;
+  animation: amdDecoScanX var(--amd-chat-speed, 6s) ease-in-out infinite;
+}
+#amd-chat-deco-layer .amd-deco-scanline.top { top: -1px; }
+#amd-chat-deco-layer .amd-deco-scanline.bottom {
+  bottom: -1px;
+  animation-direction: reverse;
+  animation-delay: -2.4s;
+}
+
+/* Cyber Lightning SVG plasma bolts */
+#amd-chat-deco-layer .amd-bolt {
+  position: absolute;
+  height: 18px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px #22d3ee);
+  will-change: opacity;
+  animation: amdBoltFlash 2.6s linear infinite;
+}
+#amd-chat-deco-layer .amd-bolt.bolt-top-1 { top: -9px; left: 8%; width: 42%; }
+#amd-chat-deco-layer .amd-bolt.bolt-top-2 { top: -9px; right: 8%; width: 44%; animation-delay: -1.3s; filter: drop-shadow(0 0 6px #c084fc); }
+#amd-chat-deco-layer .amd-bolt.bolt-bot-1 { bottom: -9px; left: 26%; width: 48%; animation-delay: -0.7s; }
+
+/* Sakura Petals floating around frame */
+#amd-chat-deco-layer .amd-sakura-petal {
+  position: absolute;
+  top: -10px;
+  will-change: transform, opacity;
+  animation: amdSakuraDrift 5.4s linear infinite;
+}
+#amd-chat-deco-layer .amd-sakura-petal.p1 { left: 10%; animation-delay: 0s; }
+#amd-chat-deco-layer .amd-sakura-petal.p2 { left: 24%; animation-delay: -1.1s; animation-duration: 6.2s; }
+#amd-chat-deco-layer .amd-sakura-petal.p3 { left: 40%; animation-delay: -2.3s; animation-duration: 4.8s; }
+#amd-chat-deco-layer .amd-sakura-petal.p4 { left: 56%; animation-delay: -0.6s; animation-duration: 5.9s; }
+#amd-chat-deco-layer .amd-sakura-petal.p5 { left: 70%; animation-delay: -3.2s; animation-duration: 5.2s; }
+#amd-chat-deco-layer .amd-sakura-petal.p6 { left: 84%; animation-delay: -1.8s; animation-duration: 6.5s; }
+#amd-chat-deco-layer .amd-sakura-petal.p7 { top: 45%; left: -4px; animation-delay: -2.9s; }
+
+/* Dragon Flame glowing rising embers */
+#amd-chat-deco-layer .amd-flame-ember {
+  position: absolute;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fef08a 0%, #f97316 60%, #ef4444 100%);
+  box-shadow: 0 0 8px #f97316;
+  will-change: transform, opacity;
+  animation: amdEmberRise 3.1s ease-out infinite;
+}
+#amd-chat-deco-layer .amd-flame-ember.e1 { left: 8%; animation-delay: 0s; }
+#amd-chat-deco-layer .amd-flame-ember.e2 { left: 19%; animation-delay: -0.7s; animation-duration: 2.7s; }
+#amd-chat-deco-layer .amd-flame-ember.e3 { left: 31%; animation-delay: -1.4s; animation-duration: 3.4s; }
+#amd-chat-deco-layer .amd-flame-ember.e4 { left: 43%; animation-delay: -0.3s; animation-duration: 2.9s; }
+#amd-chat-deco-layer .amd-flame-ember.e5 { left: 55%; animation-delay: -2.1s; animation-duration: 3.2s; }
+#amd-chat-deco-layer .amd-flame-ember.e6 { left: 66%; animation-delay: -1.0s; animation-duration: 2.6s; }
+#amd-chat-deco-layer .amd-flame-ember.e7 { left: 77%; animation-delay: -2.5s; animation-duration: 3.5s; }
+#amd-chat-deco-layer .amd-flame-ember.e8 { left: 88%; animation-delay: -0.5s; animation-duration: 2.8s; }
+#amd-chat-deco-layer .amd-flame-ember.e9 { left: 94%; animation-delay: -1.7s; animation-duration: 3.0s; }
+
+/* Galaxy Starlight twinkling & shooting stars */
+#amd-chat-deco-layer .amd-star-twinkle {
+  transform-origin: center;
+  animation: amdStarTwinkle 2.4s ease-in-out infinite;
+}
+#amd-chat-deco-layer .amd-star-twinkle.d1 { animation-delay: -0.8s; }
+#amd-chat-deco-layer .amd-star-twinkle.d2 { animation-delay: -1.6s; }
+
+#amd-chat-deco-layer .amd-shooting-star {
+  position: absolute;
+  width: 58px;
+  height: 2.2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #38bdf8, #ffffff);
+  box-shadow: 0 0 10px #bae6fd;
+  will-change: transform, opacity;
+  animation: amdShootingStar 4.6s ease-out infinite;
+}
+#amd-chat-deco-layer .amd-shooting-star.s1 { top: -2px; left: 10%; }
+#amd-chat-deco-layer .amd-shooting-star.s2 { bottom: -2px; left: 32%; animation-delay: -2.3s; }
+
+/* Frost Crystal drifting snowflakes */
+#amd-chat-deco-layer .amd-frost-flake {
+  position: absolute;
+  top: -12px;
+  font-size: 11px;
+  color: #e0f2fe;
+  text-shadow: 0 0 6px #38bdf8;
+  will-change: transform, opacity;
+  animation: amdFrostFall 5.8s linear infinite;
+}
+#amd-chat-deco-layer .amd-frost-flake.f1 { left: 12%; animation-delay: 0s; }
+#amd-chat-deco-layer .amd-frost-flake.f2 { left: 26%; animation-delay: -1.4s; font-size: 9px; }
+#amd-chat-deco-layer .amd-frost-flake.f3 { left: 42%; animation-delay: -2.8s; }
+#amd-chat-deco-layer .amd-frost-flake.f4 { left: 58%; animation-delay: -0.9s; font-size: 12px; }
+#amd-chat-deco-layer .amd-frost-flake.f5 { left: 72%; animation-delay: -3.5s; font-size: 9px; }
+#amd-chat-deco-layer .amd-frost-flake.f6 { left: 86%; animation-delay: -2.0s; }
+#amd-chat-deco-layer .amd-frost-flake.f7 { top: 40%; right: -6px; animation-delay: -4.1s; }
+
+/* =========================================================================
+ * 2. Official Pets Gundam RX-Zero Run & Fly Track (Zero Crates/Barriers!)
+ *    Uses exact 8x11 Codex v2 spritesheet from Pets Gundam RX-Zero
+ * ========================================================================= */
+#amd-chat-deco-layer .amd-gundam-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 8px);
+  height: 68px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+#amd-chat-deco-layer .amd-gundam-runner {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 58px;
+  height: 63px;
+  transform-origin: center 75%;
+  will-change: transform;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+}
+
+#amd-chat-deco-layer .amd-gundam-sprite {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: 800% 1100%;
+  background-position: 0% 10%;
+  image-rendering: auto;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+#amd-chat-deco-layer .amd-gundam-sprite.has-sprite {
+  opacity: 1;
+}
+
+/* Wing Zero Jet Booster Trail behind Gundam while flying */
+#amd-chat-deco-layer .amd-gundam-jet {
+  position: absolute;
+  bottom: 14px;
+  left: -18px;
+  width: 30px;
+  height: 11px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.78), rgba(254, 240, 138, 0.96));
+  filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: right center;
+  transition: opacity 140ms ease;
+}
+
+#amd-chat-deco-layer .amd-gundam-runner[data-dir="left"] .amd-gundam-jet {
+  left: auto;
+  right: -18px;
+  background: linear-gradient(270deg, transparent, rgba(56, 189, 248, 0.78), rgba(254, 240, 138, 0.96));
+  transform-origin: left center;
+}
+
+#amd-chat-deco-layer .amd-gundam-runner.is-flying .amd-gundam-jet,
+html[data-amd-chat-streaming="true"] #amd-chat-deco-layer .amd-gundam-jet {
+  opacity: 1;
+  animation: amdGundamJetPulse 240ms ease-in-out infinite;
+}
+
+#amd-chat-deco-layer .amd-gundam-dust {
+  position: absolute;
+  bottom: 2px;
+  width: 18px;
+  height: 7px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.88), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+}
+#amd-chat-deco-layer .amd-gundam-dust.pop {
+  animation: amdGundamDustPop 340ms ease-out forwards;
+}
+
+html[data-amd-chat-active="true"][data-amd-chat-gundam="true"] .surface-composer,
+html[data-amd-chat-active="true"][data-amd-chat-gundam="true"] [data-testid="agent-input-box"] > .rounded-2xl {
+  margin-top: 32px !important;
+}
+
+/* =========================================================================
+ * 3. Antigravity 2.0 Composer Frame — Clean native static border (no color-changing/glow borders)
+ * ========================================================================= */
+html[data-amd-chat-active="true"] .surface-composer,
+html[data-amd-chat-active="true"] [data-testid="agent-input-box"] > .rounded-2xl {
+  position: relative !important;
+  overflow: visible !important;
+  border-radius: var(--amd-chat-radius, 20px) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+}
+
+html[data-amd-chat-active="true"] .surface-composer-card,
+html[data-amd-chat-active="true"] [data-testid="agent-input-box"] > .rounded-2xl > .bg-card:not([data-mention-menu]) {
+  border-radius: var(--amd-chat-radius, 20px) !important;
+  background: rgba(16, 19, 30, var(--amd-chat-bubble-alpha, 0.86)) !important;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12)) !important;
+  backdrop-filter: none !important;
+}
+
+html[data-amd-chat-active="true"][data-amd-chat-style="glass"] .surface-composer-card,
+html[data-amd-chat-active="true"][data-amd-chat-style="glass"] [data-testid="agent-input-box"] > .rounded-2xl > .bg-card:not([data-mention-menu]) {
+  background: rgba(12, 15, 24, 0.62) !important;
+}
+
+html[data-amd-chat-active="true"] .surface-composer::after,
+html[data-amd-chat-active="true"] [data-testid="agent-input-box"] > .rounded-2xl::after,
+html[data-amd-chat-active="true"] [data-testid="agent-input-box"]::after,
+#amd-chat-deco-layer .amd-deco-effects {
+  display: none !important;
+  content: none !important;
+  animation: none !important;
+}
+
+/* 4. Clean Neutral Top-Strip Pill Badges (100% static across hover/focus/active/open) */
+html[data-amd-chat-active="true"] .surface-composer [data-testid="project-selector-trigger"],
+html[data-amd-chat-active="true"] .surface-composer [data-testid="project-selector-trigger"]:hover,
+html[data-amd-chat-active="true"] .surface-composer [data-testid="project-selector-trigger"]:focus,
+html[data-amd-chat-active="true"] .surface-composer [data-testid="project-selector-trigger"]:focus-visible,
+html[data-amd-chat-active="true"] .surface-composer [data-testid="project-selector-trigger"]:active,
+html[data-amd-chat-active="true"] .surface-composer [data-testid="project-selector-trigger"][aria-expanded="true"],
+html[data-amd-chat-active="true"] .surface-composer [data-testid="project-selector-trigger"][data-popup-open],
+html[data-amd-chat-active="true"] .surface-composer [data-testid="project-selector-trigger"][data-state="open"],
+html[data-amd-chat-active="true"] .surface-composer [data-testid="branch-pill-trigger"],
+html[data-amd-chat-active="true"] .surface-composer [data-testid="branch-pill-trigger"]:hover,
+html[data-amd-chat-active="true"] .surface-composer [data-testid="branch-pill-trigger"]:focus,
+html[data-amd-chat-active="true"] .surface-composer [data-testid="branch-pill-trigger"]:active,
+html[data-amd-chat-active="true"] .surface-composer [data-testid="branch-pill-trigger"][aria-expanded="true"],
+html[data-amd-chat-active="true"] .surface-composer [aria-label="Select Environment"],
+html[data-amd-chat-active="true"] .surface-composer [aria-label="Select Environment"]:hover,
+html[data-amd-chat-active="true"] .surface-composer [aria-label="Select Environment"]:focus,
+html[data-amd-chat-active="true"] .surface-composer [aria-label="Select Environment"]:focus-visible,
+html[data-amd-chat-active="true"] .surface-composer [aria-label="Select Environment"]:active,
+html[data-amd-chat-active="true"] .surface-composer [aria-label="Select Environment"][aria-expanded="true"],
+html[data-amd-chat-active="true"] .surface-composer [aria-label="Select Environment"][data-popup-open],
+html[data-amd-chat-active="true"] .surface-composer [aria-label="Select Environment"][data-state="open"],
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] button,
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] button:hover,
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] button:focus,
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] button:focus-visible,
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] button:active,
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] button[aria-expanded="true"],
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] button[data-popup-open],
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] button[data-state="open"],
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] [role="button"],
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] [role="button"]:hover,
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] [role="button"]:active,
+html[data-amd-chat-active="true"] .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] [role="button"][aria-expanded="true"],
+html[data-amd-chat-active="true"] button.amd-tw-target-pill,
+html[data-amd-chat-active="true"] button.amd-tw-target-pill:hover,
+html[data-amd-chat-active="true"] button.amd-tw-target-pill:focus,
+html[data-amd-chat-active="true"] button.amd-tw-target-pill:focus-visible,
+html[data-amd-chat-active="true"] button.amd-tw-target-pill:active,
+html[data-amd-chat-active="true"] button.amd-tw-target-pill[aria-expanded="true"],
+html[data-amd-chat-active="true"] button.amd-tw-target-pill[data-popup-open],
+html[data-amd-chat-active="true"] button.amd-tw-target-pill[data-state="open"] {
+  background: rgba(12, 16, 26, 0.78) !important;
+  background-color: rgba(12, 16, 26, 0.78) !important;
+  background-image: none !important;
+  color: #f8fafc !important;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14)) !important;
+  border-color: var(--border, rgba(255, 255, 255, 0.14)) !important;
+  border-radius: 9999px !important;
+  font-weight: 500 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) !important;
+  filter: none !important;
+  opacity: 1 !important;
+  outline: none !important;
+  transition: none !important;
+}
+
+/* 5. Clean Send Button (no neon glow border) */
+html[data-amd-chat-active="true"] [data-testid="send-button"] {
+  border: none !important;
+  box-shadow: none !important;
+  transition: opacity 140ms ease !important;
+}
+
+/* 6. Clean User Message Bubble (no gradient border) */
+html[data-amd-chat-active="true"] .agy-user-bubble-frame {
+  background: transparent !important;
+  border-radius: calc(var(--amd-chat-radius, 20px) - 4px) !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-amd-chat-active="true"] .agy-user-bubble,
+html[data-amd-chat-active="true"] [data-testid="user-input-step"] [data-testid="lifted-context-menu-trigger"] > .bg-card {
+  border-radius: calc(var(--amd-chat-radius, 20px) - 5px) !important;
+  background: rgba(20, 24, 36, var(--amd-chat-bubble-alpha, 0.86)) !important;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12)) !important;
+  color: #f8fafc !important;
+}
+
+/* 7. AI Response Translucent Reading Card (clean neutral border) */
+html[data-amd-chat-active="true"] [data-testid="agent-response"] {
+  background: rgba(14, 17, 26, var(--amd-chat-card-alpha, 0.72)) !important;
+  backdrop-filter: none !important;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.10)) !important;
+  border-radius: 14px !important;
+  padding: 12px 16px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+html[data-amd-chat-active="true"] [data-testid="agent-response"] .md-table-bleed,
+html[data-amd-chat-active="true"] [data-testid="agent-response"] .md-table-host {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+html[data-amd-chat-active="true"] [data-testid="agent-response"] .md-table-scroll,
+html[data-amd-chat-active="true"] [data-testid="agent-response"] .amd-table-scroll-wrap {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding-bottom: 2px !important;
+  box-sizing: border-box !important;
+}
+
+html[data-amd-chat-active="true"] [data-testid="agent-response"] .md-table-frame {
+  width: fit-content !important;
+  min-width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
+html[data-amd-chat-active="true"] [data-testid="conversation-view"] [data-markdown-root] {
+  border-left: 2px solid color-mix(in srgb, var(--amd-chat-accent-2) 48%, transparent);
+  padding-left: 14px;
+  border-radius: 3px;
+}
+
+/* 8. Lightweight One-Shot Spring Message Entrance */
+html[data-amd-chat-active="true"][data-amd-chat-entrance="true"] [data-testid="user-message"],
+html[data-amd-chat-active="true"][data-amd-chat-entrance="true"] [data-testid="agent-response"] {
+  animation: amdChatSpringIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 9. Lightweight Ambient Particles Canvas */
+#amd-chat-particles-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.55;
+  contain: strict;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #amd-chat-deco-layer *,
+  html[data-amd-chat-active="true"] .surface-composer::after,
+  html[data-amd-chat-active="true"] [data-testid="agent-input-box"] > .rounded-2xl::after,
+  html[data-amd-chat-active="true"] [data-testid="agent-input-box"]::after,
+  html[data-amd-chat-active="true"] [data-testid="user-message"],
+  html[data-amd-chat-active="true"] [data-testid="agent-response"] {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "version": "2.0.0",
+  "forceRefreshVersions": [
+    ">=2.0.0"
+  ],
+  "topRightAd": null,
+  "apiRelayEnabled": true,
+  "topRightAdsEnabled": false,
+  "topRightAds": [],
+  "sponsorModule": {
+    "enabled": false,
+    "entryVisible": false,
+    "title": "",
+    "subtitle": "",
+    "sponsors": []
+  },
+  "announcements": [
+    {
+      "id": "amd-plus-v2-0-0-release-letter",
+      "type": "feature",
+      "priority": 100,
+      "title": "Thư phát hành chính thức AMD+ V2.0.0 — Nâng cấp toàn diện",
+      "summary": "Lõi Context Engine V2.0.0 (SQLite FTS5 Zero-Overlap), phân hệ Chat AI Qwen (tự cài & gỡ 6 gói llama-server.exe hoặc API), Muse AI Studio 7 tab, Keep-Alive nền, tải siêu nhanh không nháy, Desktop Pets tự động nén & chuyển hội thoại, và Update Online SHA-256.",
+      "content": "Chào mừng bạn đến với AMD+ V2.0.0! Bản đại nâng cấp hội tụ đầy đủ Context Engine V2.0.0, phân hệ Chat AI Qwen (Local GGUF & API), Muse AI trọn gói 7 tab, HTTP ToolKit nội bộ, Keep-Alive nền, tốc độ chuyển mục tức thì không nháy và cập nhật trực tuyến SHA-256.",
+      "createdAt": "2026-12-11T00:00:00Z",
+      "targetVersions": ">=2.0.0",
+      "targetLanguages": [
+        "*"
+      ],
+      "showOnce": false,
+      "popup": false,
+      "action": {
+        "type": "tab",
+        "target": "antigravity-ui-upgrade",
+        "label": "Mở AMD+ Engine V2.0.0"
+      },
+      "locales": {
+        "en": {
+          "title": "Official Release Letter: AMD+ V2.0.0 — Major Upgrade",
+          "summary": "Context Engine V2.0.0 (SQLite FTS5 Zero-Overlap), Qwen AI Studio (in-app 6-variant llama-server installer & API), 7-tab Muse AI Studio, background Keep-Alive, zero-flicker instant navigation, Auto-Compact Desktop Pets HUD, and SHA-256 Online Updater.",
+          "content": "Welcome to AMD+ V2.0.0! Explore real-time Context & Prompt Cache optimization, integrated Qwen AI & Muse AI Studios, HTTP ToolKit, background Keep-Alive, zero-flicker navigation, and one-click SHA-256 online updates.",
+          "actionLabel": "Open AMD+ Engine V2.0.0"
+        }
+      }
+    },
+    {
+      "id": "amd-plus-v1-0-0-release-letter",
+      "type": "info",
+      "priority": 90,
+      "title": "Thư phát hành chính thức AMD+ V1.0.0 — Ra mắt nền tảng quản lý đa tài khoản AI",
+      "summary": "Cột mốc phát hành đầu tiên của AMD+ V1.0.0: quản lý & chuyển đổi tài khoản đa nền tảng (Antigravity, Codex, Claude, Cursor, Windsurf, Copilot, Kiro, Trae, Qoder), đồng bộ hạn mức tức thì, bàn giao ngữ cảnh Handoff Mesh, cùng bộ vá Việt Hóa và Desktop Pets cho Antigravity Desktop.",
+      "content": "Xin chào bạn đến với cột mốc phát hành chính thức đầu tiên AMD+ V1.0.0! Phiên bản nền tảng đặt viên gạch đầu tiên cho hệ sinh thái AMD+Pit: tập trung quản lý & chuyển đổi tài khoản mượt mà trên hơn 9 nền tảng AI lập trình, theo dõi hạn mức thời gian thực, bàn giao ngữ cảnh làm việc giữa các AI qua Handoff Mesh, tích hợp vá giao diện Việt Hóa cùng thú cưng Desktop Pets trực tiếp vào Antigravity Desktop. Cảm ơn bạn đã đồng hành cùng AMD+ ngay từ phiên bản đầu tiên!",
+      "createdAt": "2026-11-15T00:00:00Z",
+      "targetVersions": ">=1.0.0",
+      "targetLanguages": [
+        "*"
+      ],
+      "showOnce": false,
+      "popup": false,
+      "action": {
+        "type": "tab",
+        "target": "dashboard",
+        "label": "Mở Tổng quan AMD+"
+      },
+      "locales": {
+        "en": {
+          "title": "Official Release Letter: AMD+ V1.0.0 — Launching the Multi-AI Account Hub",
+          "summary": "The inaugural AMD+ V1.0.0 milestone: unified multi-platform account management & instant switching (Antigravity, Codex, Claude, Cursor, Windsurf, Copilot, Kiro, Trae, Qoder), real-time quota sync, Handoff Mesh context transfer, plus Antigravity Desktop localization & Pets.",
+          "content": "Welcome to the inaugural AMD+ V1.0.0 release! This foundation brings unified multi-account management and seamless switching across 9+ AI coding platforms, real-time quota tracking, cross-AI context handoff via Handoff Mesh, and native Antigravity Desktop localization & Desktop Pets. Thank you for joining AMD+ from version 1.0.0!",
+          "actionLabel": "Open AMD+ Dashboard"
+        }
+      }
+    }
+  ]
+}

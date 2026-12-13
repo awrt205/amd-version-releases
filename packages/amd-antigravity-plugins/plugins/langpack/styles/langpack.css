@@ -1,0 +1,15 @@
+/* AMD+ Antigravity Langpack — Native Appearance Controls */
+#amd-langpack-popover {
+  font-family: inherit;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+#amd-langpack-popover button[role="option"]:hover {
+  background: var(--secondary, rgba(128, 128, 128, 0.18)) !important;
+}
+
+#amd-langpack-popover button[role="option"][aria-selected="true"] {
+  background: color-mix(in srgb, var(--primary, #3b82f6) 18%, transparent) !important;
+  font-weight: 600;
+}

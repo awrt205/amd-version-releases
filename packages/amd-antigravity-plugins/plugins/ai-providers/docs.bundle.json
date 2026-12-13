@@ -1,0 +1,964 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-11T21:46:15.482Z",
+  "verifiedAt": "2026-12-12",
+  "pages": [
+    {
+      "id": "overview",
+      "group": "Bắt đầu",
+      "title": "Tổng quan",
+      "html": "<h2 id=\"a-nha-cung-cap-ai-cho-antigravity-ay-u-ot-1-2-3\">Đa nhà cung cấp AI cho Antigravity (Đầy đủ Đợt 1 – 2 – 3)</h2>\n<p>AMD+ Engine cho phép bạn cắm trực tiếp khóa API cá nhân (BYOK) của <strong>24 nhà cung cấp AI đã kiểm chứng</strong> (Đợt 1: Groq, OpenAI, xAI, Mistral AI, DeepSeek, OpenRouter, Cerebras · Đợt 2: Together, Fireworks, DeepInfra, SambaNova, Hugging Face, NVIDIA, Qwen, Moonshot/Kimi, Z.ai, MiniMax, Cohere, Perplexity, GitHub Models · Đợt 3: Azure OpenAI v1, Ollama, LM Studio, AMD+ Gateway) cùng bất kỳ endpoint <strong>OpenAI-Compatible</strong> tùy chỉnh nào.</p>\n<h2 id=\"nguyen-ly-hoat-ong\">Nguyên lý hoạt động</h2>\n<ul>\n<li>Bộ chuyển dịch loopback HTTPS (<code>127.0.0.1</code>) chạy trong main process của Antigravity.</li>\n<li>Gemini và Claude gốc vẫn đi qua đường gốc của Antigravity <strong>nguyên từng byte</strong> khi phiên không có lượt từ model ngoài.</li>\n<li>Hỗ trợ cả <strong>Chat Completions</strong> lẫn <strong>Responses API</strong> (<code>/responses</code> cho OpenAI &amp; xAI) và đổi model qua lại giữa các hãng ngay trong <strong>cùng một phiên chat</strong>.</li>\n</ul>\n<h2 id=\"bao-ve-khoa-api\">Bảo vệ khóa API</h2>\n<ul>\n<li>Toàn bộ khóa API được mã hóa bằng <strong>Windows DPAPI</strong> (<code>electron.safeStorage</code>).</li>\n<li>Renderer không bao giờ đọc lại được khóa thô, chỉ nhận 4 ký tự cuối để hiển thị.</li>\n</ul>",
+      "toc": [
+        {
+          "id": "a-nha-cung-cap-ai-cho-antigravity-ay-u-ot-1-2-3",
+          "title": "Đa nhà cung cấp AI cho Antigravity (Đầy đủ Đợt 1 – 2 – 3)",
+          "level": 2
+        },
+        {
+          "id": "nguyen-ly-hoat-ong",
+          "title": "Nguyên lý hoạt động",
+          "level": 2
+        },
+        {
+          "id": "bao-ve-khoa-api",
+          "title": "Bảo vệ khóa API",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "quickstart",
+      "group": "Bắt đầu",
+      "title": "Bắt đầu nhanh",
+      "codeSamples": {
+        "curl": "curl https://api.groq.com/openai/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"llama-3.3-70b-versatile\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.groq.com/openai/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"llama-3.3-70b-versatile\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.groq.com/openai/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"llama-3.3-70b-versatile\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"them-khoa-api-trong-3-buoc\">Thêm khóa API trong 3 bước</h2>\n<ul>\n<li>Mở <strong>Cài đặt → Mô hình → Khóa API</strong> (hoặc mục <strong>Nhà cung cấp AI → Khóa API</strong>).</li>\n<li>Chọn nhà cung cấp thuộc Đợt 1, Đợt 2 hoặc Đợt 3, chọn vùng (nếu có) và dán khóa API — với <strong>Ollama / LM Studio</strong> không cần khóa.</li>\n<li>Hệ thống tự động kiểm tra <code>GET /models</code> (hoặc <code>/catalog/models</code>, <code>/api/v1/models</code>), chạy ping chat 1 token, tải danh sách model chat hỗ trợ và hiện ngay trong Model Picker.</li>\n</ul>\n<h2 id=\"chuyen-oi-model-tuc-thi\">Chuyển đổi model tức thì</h2>\n<ul>\n<li>Chọn trực tiếp model từ Model Picker ở khung chat Antigravity kèm logo màu chính thức và mức suy luận phù hợp.</li>\n<li>Nếu chọn một model không có trong 99 khe cố định, hệ thống tự định tuyến qua khe động <code>M1550</code>.</li>\n</ul>",
+      "toc": [
+        {
+          "id": "them-khoa-api-trong-3-buoc",
+          "title": "Thêm khóa API trong 3 bước",
+          "level": 2
+        },
+        {
+          "id": "chuyen-oi-model-tuc-thi",
+          "title": "Chuyển đổi model tức thì",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "models-table",
+      "group": "Bắt đầu",
+      "title": "Bảng 24 nhà cung cấp (Đợt 1–3)",
+      "html": "<h2 id=\"ot-1-7-hang-pho-bien-2026-12-12\">Đợt 1 — 7 hãng phổ biến (2026-12-12)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>ID</th><th>Nhà cung cấp</th><th>Base URL</th><th>Hạn mức</th><th>Suy luận</th></tr></thead><tbody>\n<tr><td><code>groq</code></td><td><strong>Groq</strong></td><td><code>https://api.groq.com/openai/v1</code></td><td><code>groq_day</code></td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>openai</code></td><td><strong>OpenAI</strong></td><td><code>https://api.openai.com/v1</code></td><td><code>openai_headers</code></td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>xai</code></td><td><strong>xAI</strong></td><td><code>https://api.x.ai/v1</code></td><td><code>none</code></td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>mistral</code></td><td><strong>Mistral AI</strong></td><td><code>https://api.mistral.ai/v1</code></td><td><code>none</code></td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>deepseek</code></td><td><strong>DeepSeek</strong></td><td><code>https://api.deepseek.com</code></td><td><code>none</code></td><td><code>deepseek_thinking</code></td></tr>\n<tr><td><code>openrouter</code></td><td><strong>OpenRouter</strong></td><td><code>https://openrouter.ai/api/v1</code></td><td><code>openrouter_key</code></td><td><code>openrouter_reasoning</code></td></tr>\n<tr><td><code>cerebras</code></td><td><strong>Cerebras</strong></td><td><code>https://api.cerebras.ai/v1</code></td><td><code>none</code></td><td><code>reasoning_effort</code></td></tr>\n</tbody></table></div>\n<h2 id=\"ot-2-13-hang-cloud-khu-vuc\">Đợt 2 — 13 hãng Cloud &amp; Khu vực</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>ID</th><th>Nhà cung cấp</th><th>Base URL mặc định</th><th>Vùng</th><th>Suy luận</th></tr></thead><tbody>\n<tr><td><code>together</code></td><td><strong>Together AI</strong></td><td><code>https://api.together.ai/v1</code></td><td>2 vùng</td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>fireworks</code></td><td><strong>Fireworks AI</strong></td><td><code>https://api.fireworks.ai/inference/v1</code></td><td>Mặc định</td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>deepinfra</code></td><td><strong>DeepInfra</strong></td><td><code>https://api.deepinfra.com/v1/openai</code></td><td>Mặc định</td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>sambanova</code></td><td><strong>SambaNova</strong></td><td><code>https://api.sambanova.ai/v1</code></td><td>Mặc định</td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>huggingface</code></td><td><strong>Hugging Face</strong></td><td><code>https://router.huggingface.co/v1</code></td><td>Mặc định</td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>nvidia</code></td><td><strong>NVIDIA NIM</strong></td><td><code>https://integrate.api.nvidia.com/v1</code></td><td>Mặc định</td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>qwen</code></td><td><strong>Qwen (DashScope)</strong></td><td><code>https://dashscope-intl.aliyuncs.com/compatible-mode/v1</code></td><td>4 vùng</td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>moonshot</code></td><td><strong>Moonshot (Kimi)</strong></td><td><code>https://api.moonshot.ai/v1</code></td><td>2 vùng</td><td><code>moonshot_thinking</code></td></tr>\n<tr><td><code>zai</code></td><td><strong>Z.ai (Zhipu GLM)</strong></td><td><code>https://api.z.ai/api/paas/v4</code></td><td>3 vùng</td><td><code>moonshot_thinking</code></td></tr>\n<tr><td><code>minimax</code></td><td><strong>MiniMax</strong></td><td><code>https://api.minimax.io/v1</code></td><td>2 vùng</td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>cohere</code></td><td><strong>Cohere</strong></td><td><code>https://api.cohere.ai/compatibility/v1</code></td><td>Mặc định</td><td><code>none</code></td></tr>\n<tr><td><code>perplexity</code></td><td><strong>Perplexity</strong></td><td><code>https://api.perplexity.ai/v2</code></td><td>Mặc định</td><td><code>reasoning_effort</code></td></tr>\n<tr><td><code>github</code></td><td><strong>GitHub Models</strong></td><td><code>https://models.github.ai/inference</code></td><td>Mặc định</td><td><code>reasoning_effort</code></td></tr>\n</tbody></table></div>\n<h2 id=\"ot-3-4-nen-tang-cuc-bo-doanh-nghiep\">Đợt 3 — 4 nền tảng Cục bộ &amp; Doanh nghiệp</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>ID</th><th>Nhà cung cấp</th><th>Base URL mặc định</th><th>Xác thực</th><th>Ghi chú</th></tr></thead><tbody>\n<tr><td><code>azure_openai</code></td><td><strong>Azure OpenAI (v1)</strong></td><td><code>https://{resource}.openai.azure.com/openai/v1</code></td><td><code>header</code></td><td>Sẵn sàng Agent</td></tr>\n<tr><td><code>ollama</code></td><td><strong>Ollama (Cục bộ)</strong></td><td><code>http://localhost:11434/v1</code></td><td><code>none</code></td><td>Sẵn sàng Agent</td></tr>\n<tr><td><code>lmstudio</code></td><td><strong>LM Studio (Cục bộ)</strong></td><td><code>http://localhost:1234/v1</code></td><td><code>none</code></td><td>Sẵn sàng Agent</td></tr>\n<tr><td><code>amdplus_gateway</code></td><td><strong>AMD+ Gateway</strong></td><td><code>http://127.0.0.1:8317/v1</code></td><td><code>bearer</code></td><td>Sẵn sàng Agent</td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-loc-model\">Lưu ý lọc model</h2>\n<ul>\n<li>Tự động loại bỏ model không phải chat (Whisper, TTS, Embeddings, Image/Video, Guard/Moderation).</li>\n<li>Model trên bên trung gian (như OpenRouter, Together, GitHub Models) trùng với <strong>Gemini</strong> hoặc <strong>Claude</strong> gốc được ẩn mặc định (có công tắc bật lại trong cài đặt nhà cung cấp).</li>\n</ul>",
+      "toc": [
+        {
+          "id": "ot-1-7-hang-pho-bien-2026-12-12",
+          "title": "Đợt 1 — 7 hãng phổ biến (2026-12-12)",
+          "level": 2
+        },
+        {
+          "id": "ot-2-13-hang-cloud-khu-vuc",
+          "title": "Đợt 2 — 13 hãng Cloud & Khu vực",
+          "level": 2
+        },
+        {
+          "id": "ot-3-4-nen-tang-cuc-bo-doanh-nghiep",
+          "title": "Đợt 3 — 4 nền tảng Cục bộ & Doanh nghiệp",
+          "level": 2
+        },
+        {
+          "id": "luu-y-loc-model",
+          "title": "Lưu ý lọc model",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "rate-limits-errors",
+      "group": "Bắt đầu",
+      "title": "Giới hạn tốc độ & Mã lỗi",
+      "html": "<h2 id=\"4-kieu-hien-thi-han-muc\">4 kiểu hiển thị hạn mức</h2>\n<ul>\n<li><code>groq_day</code>: Requests theo <strong>ngày (RPD)</strong>, Tokens theo <strong>phút (TPM)</strong> (theo tài liệu Groq).</li>\n<li><code>openai_headers</code>: Đọc <code>x-ratelimit-*</code> và hiển thị <strong>đúng chuỗi reset</strong> từ header trả về.</li>\n<li><code>openrouter_key</code>: Đọc credit còn lại &amp; chu kỳ reset từ <code>GET /api/v1/key</code>.</li>\n<li><code>none</code>: Đếm request &amp; token cục bộ hôm nay (tự nâng lên <code>openai_headers</code> nếu phát hiện header <code>x-ratelimit-*</code>).</li>\n</ul>\n<h2 id=\"xu-ly-ma-loi-tu-ong\">Xử lý mã lỗi tự động</h2>\n<ul>\n<li><strong>401 / 403</strong>: Khóa không hợp lệ hoặc hết quyền — hiện link trang tạo key chính thức.</li>\n<li><strong>404</strong>: Sai Base URL hoặc endpoint <code>/models</code>.</li>\n<li><strong>413 / 400 (quá dài)</strong>: Tự động rút gọn ngữ cảnh bằng ContextBridge, lưu ngân sách token đã học và thử lại.</li>\n<li><strong>429 / 503</strong>: Tự thử lại tối đa 2 lần theo <code>Retry-After</code>; bấm Dừng sẽ hủy ngay request upstream.</li>\n</ul>",
+      "toc": [
+        {
+          "id": "4-kieu-hien-thi-han-muc",
+          "title": "4 kiểu hiển thị hạn mức",
+          "level": 2
+        },
+        {
+          "id": "xu-ly-ma-loi-tu-ong",
+          "title": "Xử lý mã lỗi tự động",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-groq",
+      "group": "Nhà cung cấp",
+      "title": "Groq",
+      "presetId": "groq",
+      "codeSamples": {
+        "curl": "curl https://api.groq.com/openai/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"llama-3.3-70b-versatile\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.groq.com/openai/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"llama-3.3-70b-versatile\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.groq.com/openai/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"llama-3.3-70b-versatile\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-1\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>groq</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.groq.com/openai/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_completion_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>groq_day</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://console.groq.com/keys\" target=\"_blank\" rel=\"noopener noreferrer\">https://console.groq.com/keys</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Hạn mức x-ratelimit-*: requests = mỗi ngày (RPD), tokens = mỗi phút (TPM). Không gửi reasoning_format cho GPT-OSS; qwen3 ánh xạ thẳng low/medium/high.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://console.groq.com/docs/openai\" target=\"_blank\" rel=\"noopener noreferrer\">https://console.groq.com/docs/openai</a></li>\n<li><a href=\"https://console.groq.com/docs/reasoning\" target=\"_blank\" rel=\"noopener noreferrer\">https://console.groq.com/docs/reasoning</a></li>\n<li><a href=\"https://console.groq.com/docs/rate-limits\" target=\"_blank\" rel=\"noopener noreferrer\">https://console.groq.com/docs/rate-limits</a></li>\n<li><a href=\"https://console.groq.com/docs/api-reference\" target=\"_blank\" rel=\"noopener noreferrer\">https://console.groq.com/docs/api-reference</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-1",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-openai",
+      "group": "Nhà cung cấp",
+      "title": "OpenAI",
+      "presetId": "openai",
+      "codeSamples": {
+        "curl": "curl https://api.openai.com/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"gpt-4.1\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.openai.com/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"gpt-4.1\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.openai.com/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"gpt-4.1\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-1\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>openai</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.openai.com/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code> · Responses: <code>/responses</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_completion_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>openai_headers</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (none, minimal, low, medium, high, xhigh, max)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://platform.openai.com/api-keys\" target=\"_blank\" rel=\"noopener noreferrer\">https://platform.openai.com/api-keys</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Dùng max_completion_tokens. reasoning_effort tùy từng model (gặp 400 sẽ tự học lại). Header x-ratelimit-* hiển thị đúng chuỗi reset trả về.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://developers.openai.com/api/docs/guides/rate-limits\" target=\"_blank\" rel=\"noopener noreferrer\">https://developers.openai.com/api/docs/guides/rate-limits</a></li>\n<li><a href=\"https://developers.openai.com/api/docs/guides/reasoning\" target=\"_blank\" rel=\"noopener noreferrer\">https://developers.openai.com/api/docs/guides/reasoning</a></li>\n<li><a href=\"https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create\" target=\"_blank\" rel=\"noopener noreferrer\">https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-1",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-xai",
+      "group": "Nhà cung cấp",
+      "title": "xAI",
+      "presetId": "xai",
+      "codeSamples": {
+        "curl": "curl https://api.x.ai/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"grok-3\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.x.ai/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"grok-3\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.x.ai/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"grok-3\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-1\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>xai</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.x.ai/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/language-models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code> · Responses: <code>/responses</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_completion_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high, xhigh)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://console.x.ai\" target=\"_blank\" rel=\"noopener noreferrer\">https://console.x.ai</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>xAI ghi Chat Completions là deprecated và khuyên dùng Responses API (/responses) để mang được reasoning mã hóa giữa các lượt. Có công tắc chuyển sang Responses API ngay trên thẻ xAI.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://docs.x.ai/developers/rest-api-reference/inference/chat-completions\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.x.ai/developers/rest-api-reference/inference/chat-completions</a></li>\n<li><a href=\"https://docs.x.ai/developers/model-capabilities/text/best-practices\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.x.ai/developers/model-capabilities/text/best-practices</a></li>\n<li><a href=\"https://docs.x.ai/developers/rest-api-reference/inference/models\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.x.ai/developers/rest-api-reference/inference/models</a></li>\n<li><a href=\"https://docs.x.ai/developers/model-capabilities/text/reasoning\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.x.ai/developers/model-capabilities/text/reasoning</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-1",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-mistral",
+      "group": "Nhà cung cấp",
+      "title": "Mistral AI",
+      "presetId": "mistral",
+      "codeSamples": {
+        "curl": "curl https://api.mistral.ai/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"mistral-large-latest\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.mistral.ai/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"mistral-large-latest\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.mistral.ai/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"mistral-large-latest\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-1\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>mistral</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.mistral.ai/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (none, low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://console.mistral.ai/api-keys\" target=\"_blank\" rel=\"noopener noreferrer\">https://console.mistral.ai/api-keys</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Khi suy luận bật, Mistral trả message.content / delta.content dạng mảng chunk (thinking + text). Lịch sử gửi lên chỉ giữ phần text.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://docs.mistral.ai/getting-started/quickstarts/developer/first-api-request\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.mistral.ai/getting-started/quickstarts/developer/first-api-request</a></li>\n<li><a href=\"https://docs.mistral.ai/capabilities/reasoning\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.mistral.ai/capabilities/reasoning</a></li>\n<li><a href=\"https://docs.mistral.ai/api/endpoint/models\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.mistral.ai/api/endpoint/models</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-1",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-deepseek",
+      "group": "Nhà cung cấp",
+      "title": "DeepSeek",
+      "presetId": "deepseek",
+      "codeSamples": {
+        "curl": "curl https://api.deepseek.com/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"deepseek-reasoner\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.deepseek.com\"\n)\nresp = client.chat.completions.create(\n    model=\"deepseek-reasoner\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.deepseek.com\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"deepseek-reasoner\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-1\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>deepseek</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.deepseek.com</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>deepseek_thinking</code> (low, high, max)</td></tr>\n<tr><td>Replay reasoning</td><td><code>reasoning_content</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://platform.deepseek.com/api_keys\" target=\"_blank\" rel=\"noopener noreferrer\">https://platform.deepseek.com/api_keys</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Tài liệu không dùng /v1 ở Base URL. Khi có tools, reasoning_content của lượt DeepSeek trước phải được gửi lại từ ReasoningLedger; không giới hạn RPM/TPM mà theo concurrency.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://api-docs.deepseek.com/\" target=\"_blank\" rel=\"noopener noreferrer\">https://api-docs.deepseek.com/</a></li>\n<li><a href=\"https://api-docs.deepseek.com/guides/thinking_mode\" target=\"_blank\" rel=\"noopener noreferrer\">https://api-docs.deepseek.com/guides/thinking_mode</a></li>\n<li><a href=\"https://api-docs.deepseek.com/api/list-models\" target=\"_blank\" rel=\"noopener noreferrer\">https://api-docs.deepseek.com/api/list-models</a></li>\n<li><a href=\"https://api-docs.deepseek.com/quick_start/rate_limit\" target=\"_blank\" rel=\"noopener noreferrer\">https://api-docs.deepseek.com/quick_start/rate_limit</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-1",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-openrouter",
+      "group": "Nhà cung cấp",
+      "title": "OpenRouter",
+      "presetId": "openrouter",
+      "codeSamples": {
+        "curl": "curl https://openrouter.ai/api/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"HTTP-Referer: https://antigravity.google\" \\\n  -H \"X-OpenRouter-Title: Antigravity\" \\\n  -d '{\"model\":\"openai/gpt-4.1\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://openrouter.ai/api/v1\", default_headers={\"HTTP-Referer\":\"https://antigravity.google\",\"X-OpenRouter-Title\":\"Antigravity\"}\n)\nresp = client.chat.completions.create(\n    model=\"openai/gpt-4.1\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://openrouter.ai/api/v1\", defaultHeaders: {\"HTTP-Referer\":\"https://antigravity.google\",\"X-OpenRouter-Title\":\"Antigravity\"}\n});\nconst resp = await client.chat.completions.create({\n  model: \"openai/gpt-4.1\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-1\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>openrouter</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://openrouter.ai/api/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>openrouter_key</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>openrouter_reasoning</code> (none, minimal, low, medium, high, xhigh, max)</td></tr>\n<tr><td>Replay reasoning</td><td><code>reasoning_details</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://openrouter.ai/keys\" target=\"_blank\" rel=\"noopener noreferrer\">https://openrouter.ai/keys</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Hạn mức/credit đọc từ GET /api/v1/key. Tự ẩn trùng Gemini/Claude mặc định (có công tắc bật lại). Giữ nguyên reasoning_details chỉ cho đúng model gốc sinh ra.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://openrouter.ai/docs/api/reference/overview\" target=\"_blank\" rel=\"noopener noreferrer\">https://openrouter.ai/docs/api/reference/overview</a></li>\n<li><a href=\"https://openrouter.ai/docs/use-cases/reasoning-tokens\" target=\"_blank\" rel=\"noopener noreferrer\">https://openrouter.ai/docs/use-cases/reasoning-tokens</a></li>\n<li><a href=\"https://openrouter.ai/docs/limits\" target=\"_blank\" rel=\"noopener noreferrer\">https://openrouter.ai/docs/limits</a></li>\n<li><a href=\"https://openrouter.ai/docs/guides/overview/models\" target=\"_blank\" rel=\"noopener noreferrer\">https://openrouter.ai/docs/guides/overview/models</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-1",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-cerebras",
+      "group": "Nhà cung cấp",
+      "title": "Cerebras",
+      "presetId": "cerebras",
+      "codeSamples": {
+        "curl": "curl https://api.cerebras.ai/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"llama-3.3-70b\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.cerebras.ai/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"llama-3.3-70b\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.cerebras.ai/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"llama-3.3-70b\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-1\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>cerebras</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.cerebras.ai/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_completion_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://cloud.cerebras.ai\" target=\"_blank\" rel=\"noopener noreferrer\">https://cloud.cerebras.ai</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Không hỗ trợ URL ảnh ngoài và image_url.detail (tự chuyển ảnh sang data URI). Tên header hạn mức tự phát hiện lúc chạy nếu có.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://inference-docs.cerebras.ai/resources/openai\" target=\"_blank\" rel=\"noopener noreferrer\">https://inference-docs.cerebras.ai/resources/openai</a></li>\n<li><a href=\"https://inference-docs.cerebras.ai/support/rate-limits\" target=\"_blank\" rel=\"noopener noreferrer\">https://inference-docs.cerebras.ai/support/rate-limits</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-1",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 1)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-together",
+      "group": "Nhà cung cấp",
+      "title": "Together AI",
+      "presetId": "together",
+      "codeSamples": {
+        "curl": "curl https://api.together.ai/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"meta-llama/Llama-3.3-70B-Instruct-Turbo\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.together.ai/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"meta-llama/Llama-3.3-70B-Instruct-Turbo\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.together.ai/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"meta-llama/Llama-3.3-70B-Instruct-Turbo\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>together</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.together.ai/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://api.together.ai/settings/api-keys\" target=\"_blank\" rel=\"noopener noreferrer\">https://api.together.ai/settings/api-keys</a></td></tr>\n</tbody></table></div>\n<h2 id=\"danh-sach-vung-kha-dung\">Danh sách vùng khả dụng</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Mã vùng</th><th>Tên vùng</th><th>Base URL</th></tr></thead><tbody>\n<tr><td><code>global</code></td><td>Toàn cầu (api.together.ai)</td><td><code>https://api.together.ai/v1</code></td></tr>\n<tr><td><code>us</code></td><td>Chỉ xử lý tại Mỹ (us-api.together.ai)</td><td><code>https://us-api.together.ai/v1</code></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Endpoint chính thức https://api.together.ai/v1 (domain cũ api.together.xyz vẫn chạy). Có vùng xử lý riêng tại Mỹ (us-api.together.ai). ID model dạng &lt;provider&gt;/&lt;model&gt;.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://docs.together.ai/docs/openai-api-compatibility\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.together.ai/docs/openai-api-compatibility</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "danh-sach-vung-kha-dung",
+          "title": "Danh sách vùng khả dụng",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-fireworks",
+      "group": "Nhà cung cấp",
+      "title": "Fireworks AI",
+      "presetId": "fireworks",
+      "codeSamples": {
+        "curl": "curl https://api.fireworks.ai/inference/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"accounts/fireworks/models/llama-v3p3-70b-instruct\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.fireworks.ai/inference/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"accounts/fireworks/models/llama-v3p3-70b-instruct\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.fireworks.ai/inference/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"accounts/fireworks/models/llama-v3p3-70b-instruct\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>fireworks</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.fireworks.ai/inference/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://fireworks.ai/account/api-keys\" target=\"_blank\" rel=\"noopener noreferrer\">https://fireworks.ai/account/api-keys</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>ID model dạng accounts/fireworks/models/... Hỗ trợ tương thích OpenAI Chat Completions tốc độ cao.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://docs.fireworks.ai/tools-sdks/openai-compatibility\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.fireworks.ai/tools-sdks/openai-compatibility</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-deepinfra",
+      "group": "Nhà cung cấp",
+      "title": "DeepInfra",
+      "presetId": "deepinfra",
+      "codeSamples": {
+        "curl": "curl https://api.deepinfra.com/v1/openai/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"meta-llama/Llama-3.3-70B-Instruct\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.deepinfra.com/v1/openai\"\n)\nresp = client.chat.completions.create(\n    model=\"meta-llama/Llama-3.3-70B-Instruct\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.deepinfra.com/v1/openai\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"meta-llama/Llama-3.3-70B-Instruct\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>deepinfra</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.deepinfra.com/v1/openai</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://deepinfra.com/dash/api_keys\" target=\"_blank\" rel=\"noopener noreferrer\">https://deepinfra.com/dash/api_keys</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Endpoint tương thích OpenAI tại https://api.deepinfra.com/v1/openai. Tự phát hiện header hạn mức lúc chạy.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://docs.deepinfra.com/chat/overview\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.deepinfra.com/chat/overview</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-sambanova",
+      "group": "Nhà cung cấp",
+      "title": "SambaNova",
+      "presetId": "sambanova",
+      "codeSamples": {
+        "curl": "curl https://api.sambanova.ai/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"Meta-Llama-3.3-70B-Instruct\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.sambanova.ai/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"Meta-Llama-3.3-70B-Instruct\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.sambanova.ai/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"Meta-Llama-3.3-70B-Instruct\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>sambanova</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.sambanova.ai/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://cloud.sambanova.ai/apis\" target=\"_blank\" rel=\"noopener noreferrer\">https://cloud.sambanova.ai/apis</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Tương thích OpenAI Chat Completions trên hạ tầng SambaNova Cloud.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://docs.sambanova.ai/docs/en/get-started/api-keys-urls\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.sambanova.ai/docs/en/get-started/api-keys-urls</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-huggingface",
+      "group": "Nhà cung cấp",
+      "title": "Hugging Face",
+      "presetId": "huggingface",
+      "codeSamples": {
+        "curl": "curl https://router.huggingface.co/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"Qwen/Qwen2.5-72B-Instruct:cheapest\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://router.huggingface.co/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"Qwen/Qwen2.5-72B-Instruct:cheapest\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://router.huggingface.co/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"Qwen/Qwen2.5-72B-Instruct:cheapest\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>huggingface</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://router.huggingface.co/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://huggingface.co/settings/tokens\" target=\"_blank\" rel=\"noopener noreferrer\">https://huggingface.co/settings/tokens</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Hugging Face Inference Providers router. Hỗ trợ chọn nhà chạy model qua hậu tố model:provider (vd :groq, :cheapest).</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://huggingface.co/docs/inference-providers/index\" target=\"_blank\" rel=\"noopener noreferrer\">https://huggingface.co/docs/inference-providers/index</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-nvidia",
+      "group": "Nhà cung cấp",
+      "title": "NVIDIA NIM",
+      "presetId": "nvidia",
+      "codeSamples": {
+        "curl": "curl https://integrate.api.nvidia.com/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"meta/llama-3.3-70b-instruct\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://integrate.api.nvidia.com/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"meta/llama-3.3-70b-instruct\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://integrate.api.nvidia.com/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"meta/llama-3.3-70b-instruct\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>nvidia</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://integrate.api.nvidia.com/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://build.nvidia.com\" target=\"_blank\" rel=\"noopener noreferrer\">https://build.nvidia.com</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>API NVIDIA Build / NIM tương thích OpenAI tại https://integrate.api.nvidia.com/v1.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://build.nvidia.com\" target=\"_blank\" rel=\"noopener noreferrer\">https://build.nvidia.com</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-qwen",
+      "group": "Nhà cung cấp",
+      "title": "Qwen (DashScope)",
+      "presetId": "qwen",
+      "codeSamples": {
+        "curl": "curl https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"qwen-plus\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://dashscope-intl.aliyuncs.com/compatible-mode/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"qwen-plus\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://dashscope-intl.aliyuncs.com/compatible-mode/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"qwen-plus\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>qwen</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://dashscope-intl.aliyuncs.com/compatible-mode/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://modelstudio.console.alibabacloud.com/?tab=playground#/api-key\" target=\"_blank\" rel=\"noopener noreferrer\">https://modelstudio.console.alibabacloud.com/?tab=playground#/api-key</a></td></tr>\n</tbody></table></div>\n<h2 id=\"danh-sach-vung-kha-dung\">Danh sách vùng khả dụng</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Mã vùng</th><th>Tên vùng</th><th>Base URL</th></tr></thead><tbody>\n<tr><td><code>sg</code></td><td>Singapore (Quốc tế)</td><td><code>https://dashscope-intl.aliyuncs.com/compatible-mode/v1</code></td></tr>\n<tr><td><code>us</code></td><td>Virginia (Mỹ)</td><td><code>https://dashscope-us.aliyuncs.com/compatible-mode/v1</code></td></tr>\n<tr><td><code>cn-bj</code></td><td>Bắc Kinh (Trung Quốc)</td><td><code>https://dashscope.aliyuncs.com/compatible-mode/v1</code></td></tr>\n<tr><td><code>cn-hk</code></td><td>Hồng Kông</td><td><code>https://cn-hongkong.dashscope.aliyuncs.com/compatible-mode/v1</code></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Mỗi vùng Alibaba Model Studio (Singapore, Virginia, Bắc Kinh, Hồng Kông) dùng khóa API riêng. Cũng có thể nhập Base URL workspace riêng ({WorkspaceId}....maas.aliyuncs.com).</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://www.alibabacloud.com/help/en/model-studio/base-url\" target=\"_blank\" rel=\"noopener noreferrer\">https://www.alibabacloud.com/help/en/model-studio/base-url</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "danh-sach-vung-kha-dung",
+          "title": "Danh sách vùng khả dụng",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-moonshot",
+      "group": "Nhà cung cấp",
+      "title": "Moonshot (Kimi)",
+      "presetId": "moonshot",
+      "codeSamples": {
+        "curl": "curl https://api.moonshot.ai/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"kimi-k2-0905-preview\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.moonshot.ai/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"kimi-k2-0905-preview\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.moonshot.ai/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"kimi-k2-0905-preview\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>moonshot</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.moonshot.ai/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>moonshot_thinking</code> (none, low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>reasoning_content</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://platform.moonshot.ai/console/api-keys\" target=\"_blank\" rel=\"noopener noreferrer\">https://platform.moonshot.ai/console/api-keys</a></td></tr>\n</tbody></table></div>\n<h2 id=\"danh-sach-vung-kha-dung\">Danh sách vùng khả dụng</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Mã vùng</th><th>Tên vùng</th><th>Base URL</th></tr></thead><tbody>\n<tr><td><code>intl</code></td><td>Quốc tế (api.moonshot.ai)</td><td><code>https://api.moonshot.ai/v1</code></td></tr>\n<tr><td><code>cn</code></td><td>Trung Quốc (api.moonshot.cn)</td><td><code>https://api.moonshot.cn/v1</code></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Hỗ trợ vùng Quốc tế (api.moonshot.ai) và Trung Quốc (api.moonshot.cn). Bật/tắt chế độ thinking cho Kimi qua tham số thinking.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://platform.kimi.ai/docs/api/overview\" target=\"_blank\" rel=\"noopener noreferrer\">https://platform.kimi.ai/docs/api/overview</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "danh-sach-vung-kha-dung",
+          "title": "Danh sách vùng khả dụng",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-zai",
+      "group": "Nhà cung cấp",
+      "title": "Z.ai (Zhipu GLM)",
+      "presetId": "zai",
+      "codeSamples": {
+        "curl": "curl https://api.z.ai/api/paas/v4/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"glm-4.5\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.z.ai/api/paas/v4\"\n)\nresp = client.chat.completions.create(\n    model=\"glm-4.5\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.z.ai/api/paas/v4\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"glm-4.5\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>zai</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.z.ai/api/paas/v4</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>moonshot_thinking</code> (none, low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://z.ai/manage-apikey/apikey-list\" target=\"_blank\" rel=\"noopener noreferrer\">https://z.ai/manage-apikey/apikey-list</a></td></tr>\n</tbody></table></div>\n<h2 id=\"danh-sach-vung-kha-dung\">Danh sách vùng khả dụng</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Mã vùng</th><th>Tên vùng</th><th>Base URL</th></tr></thead><tbody>\n<tr><td><code>intl</code></td><td>Quốc tế (api.z.ai)</td><td><code>https://api.z.ai/api/paas/v4</code></td></tr>\n<tr><td><code>cn</code></td><td>Trung Quốc (open.bigmodel.cn)</td><td><code>https://open.bigmodel.cn/api/paas/v4</code></td></tr>\n<tr><td><code>coding</code></td><td>Gói Coding (api.z.ai/api/coding)</td><td><code>https://api.z.ai/api/coding/paas/v4</code></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Hỗ trợ 3 vùng: Quốc tế, Trung Quốc (BigModel) và gói Coding. Lưu ý: khóa gói Coding bắt buộc chọn vùng Coding.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://docs.z.ai/api-reference/introduction\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.z.ai/api-reference/introduction</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "danh-sach-vung-kha-dung",
+          "title": "Danh sách vùng khả dụng",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-minimax",
+      "group": "Nhà cung cấp",
+      "title": "MiniMax",
+      "presetId": "minimax",
+      "codeSamples": {
+        "curl": "curl https://api.minimax.io/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"MiniMax-M1\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.minimax.io/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"MiniMax-M1\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.minimax.io/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"MiniMax-M1\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>minimax</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.minimax.io/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://platform.minimax.io/user-center/basic-information/interface-key\" target=\"_blank\" rel=\"noopener noreferrer\">https://platform.minimax.io/user-center/basic-information/interface-key</a></td></tr>\n</tbody></table></div>\n<h2 id=\"danh-sach-vung-kha-dung\">Danh sách vùng khả dụng</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Mã vùng</th><th>Tên vùng</th><th>Base URL</th></tr></thead><tbody>\n<tr><td><code>intl</code></td><td>Quốc tế (api.minimax.io)</td><td><code>https://api.minimax.io/v1</code></td></tr>\n<tr><td><code>cn</code></td><td>Trung Quốc (api.minimaxi.com)</td><td><code>https://api.minimaxi.com/v1</code></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Hỗ trợ vùng Quốc tế (api.minimax.io) và Trung Quốc (api.minimaxi.com), có tham số reasoning_effort.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://platform.minimax.io/docs/guides/text-generation\" target=\"_blank\" rel=\"noopener noreferrer\">https://platform.minimax.io/docs/guides/text-generation</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "danh-sach-vung-kha-dung",
+          "title": "Danh sách vùng khả dụng",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-cohere",
+      "group": "Nhà cung cấp",
+      "title": "Cohere",
+      "presetId": "cohere",
+      "codeSamples": {
+        "curl": "curl https://api.cohere.ai/compatibility/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"command-a-03-2025\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.cohere.ai/compatibility/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"command-a-03-2025\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.cohere.ai/compatibility/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"command-a-03-2025\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>cohere</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.cohere.ai/compatibility/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>none</code> (Tự phát hiện lúc chạy)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://dashboard.cohere.com/api-keys\" target=\"_blank\" rel=\"noopener noreferrer\">https://dashboard.cohere.com/api-keys</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Endpoint tương thích OpenAI của Cohere không nhận stream_options (mặc định tắt streamOptions, vẫn xác minh qua Kiểm tra sâu).</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://docs.cohere.com/docs/compatibility-api\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.cohere.com/docs/compatibility-api</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-perplexity",
+      "group": "Nhà cung cấp",
+      "title": "Perplexity",
+      "presetId": "perplexity",
+      "codeSamples": {
+        "curl": "curl https://api.perplexity.ai/v2/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"sonar\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://api.perplexity.ai/v2\"\n)\nresp = client.chat.completions.create(\n    model=\"sonar\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://api.perplexity.ai/v2\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"sonar\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>perplexity</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://api.perplexity.ai/v2</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Chỉ chat</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://www.perplexity.ai/settings/api\" target=\"_blank\" rel=\"noopener noreferrer\">https://www.perplexity.ai/settings/api</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Lưu ý: Sonar Chat Completions đã ngừng từ 27/09/2026. Tài liệu mới dùng https://api.perplexity.ai/v2; chỉ phục vụ trò chuyện (Chỉ chat, không dùng cho Agent).</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://docs.perplexity.ai/docs/sonar/openai-compatibility\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.perplexity.ai/docs/sonar/openai-compatibility</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-github",
+      "group": "Nhà cung cấp",
+      "title": "GitHub Models",
+      "presetId": "github",
+      "codeSamples": {
+        "curl": "curl https://models.github.ai/inference/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Accept: application/vnd.github+json\" \\\n  -H \"X-GitHub-Api-Version: 2022-11-28\" \\\n  -d '{\"model\":\"openai/gpt-4.1\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://models.github.ai/inference\", default_headers={\"Accept\":\"application/vnd.github+json\",\"X-GitHub-Api-Version\":\"2022-11-28\"}\n)\nresp = client.chat.completions.create(\n    model=\"openai/gpt-4.1\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://models.github.ai/inference\", defaultHeaders: {\"Accept\":\"application/vnd.github+json\",\"X-GitHub-Api-Version\":\"2022-11-28\"}\n});\nconst resp = await client.chat.completions.create({\n  model: \"openai/gpt-4.1\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-2\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>github</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://models.github.ai/inference</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/catalog/models (gốc origin)</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_completion_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://github.com/settings/tokens\" target=\"_blank\" rel=\"noopener noreferrer\">https://github.com/settings/tokens</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>GitHub PAT cần quyền models: read. Danh sách mô hình đọc từ GET https://models.github.ai/catalog/models, gọi suy luận tại /inference/chat/completions.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://docs.github.com/en/rest/models/inference\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.github.com/en/rest/models/inference</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-2",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 2)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-azure_openai",
+      "group": "Nhà cung cấp",
+      "title": "Azure OpenAI (v1)",
+      "presetId": "azure_openai",
+      "codeSamples": {
+        "curl": "curl https://{resource}.openai.azure.com/openai/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"my-gpt41-deployment\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"https://{resource}.openai.azure.com/openai/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"my-gpt41-deployment\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"https://{resource}.openai.azure.com/openai/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"my-gpt41-deployment\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-3\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 3)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>azure_openai</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>https://{resource}.openai.azure.com/openai/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>header</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code> · Responses: <code>/responses</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_completion_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>openai_headers</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://ai.azure.com\" target=\"_blank\" rel=\"noopener noreferrer\">https://ai.azure.com</a></td></tr>\n</tbody></table></div>\n<h2 id=\"danh-sach-vung-kha-dung\">Danh sách vùng khả dụng</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Mã vùng</th><th>Tên vùng</th><th>Base URL</th></tr></thead><tbody>\n<tr><td><code>azure-openai</code></td><td>Azure OpenAI (*.openai.azure.com)</td><td><code>https://{resource}.openai.azure.com/openai/v1</code></td></tr>\n<tr><td><code>azure-foundry</code></td><td>Azure AI Foundry (*.services.ai.azure.com)</td><td><code>https://{resource}.services.ai.azure.com/openai/v1</code></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Azure OpenAI API v1 KHÔNG dùng tham số api-version (tự loại bỏ nếu có). Thay {resource} bằng tên resource Azure của bạn; tên model = tên deployment.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://learn.microsoft.com/azure/foundry/openai/api-version-lifecycle\" target=\"_blank\" rel=\"noopener noreferrer\">https://learn.microsoft.com/azure/foundry/openai/api-version-lifecycle</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-3",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 3)",
+          "level": 2
+        },
+        {
+          "id": "danh-sach-vung-kha-dung",
+          "title": "Danh sách vùng khả dụng",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-ollama",
+      "group": "Nhà cung cấp",
+      "title": "Ollama (Cục bộ)",
+      "presetId": "ollama",
+      "codeSamples": {
+        "curl": "curl http://localhost:11434/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"qwen3:8b\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"http://localhost:11434/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"qwen3:8b\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"http://localhost:11434/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"qwen3:8b\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-3\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 3)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>ollama</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>http://localhost:11434/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>none</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://ollama.com/download\" target=\"_blank\" rel=\"noopener noreferrer\">https://ollama.com/download</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Chạy mô hình cục bộ qua Ollama (không cần khóa API, tự gửi Bearer ollama). Tự đọc khả năng tools / vision / thinking và context_length từ POST /api/show.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://docs.ollama.com/api/openai-compatibility\" target=\"_blank\" rel=\"noopener noreferrer\">https://docs.ollama.com/api/openai-compatibility</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-3",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 3)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-lmstudio",
+      "group": "Nhà cung cấp",
+      "title": "LM Studio (Cục bộ)",
+      "presetId": "lmstudio",
+      "codeSamples": {
+        "curl": "curl http://localhost:1234/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"qwen2.5-coder-7b-instruct\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"http://localhost:1234/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"qwen2.5-coder-7b-instruct\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"http://localhost:1234/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"qwen2.5-coder-7b-instruct\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-3\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 3)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>lmstudio</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>http://localhost:1234/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>none</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/api/v1/models (gốc origin)</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td><a href=\"https://lmstudio.ai\" target=\"_blank\" rel=\"noopener noreferrer\">https://lmstudio.ai</a></td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Chạy mô hình cục bộ qua LM Studio Server (&gt;= 0.4.0, không cần khóa API). Tự đọc metadata chi tiết từ GET /api/v1/models (fallback /v1/models).</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li><a href=\"https://lmstudio.ai/docs/developer/openai-api\" target=\"_blank\" rel=\"noopener noreferrer\">https://lmstudio.ai/docs/developer/openai-api</a></li>\n<li><a href=\"https://lmstudio.ai/docs/app/api/endpoints/rest\" target=\"_blank\" rel=\"noopener noreferrer\">https://lmstudio.ai/docs/app/api/endpoints/rest</a></li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-3",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 3)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "provider-amdplus_gateway",
+      "group": "Nhà cung cấp",
+      "title": "AMD+ Gateway",
+      "presetId": "amdplus_gateway",
+      "codeSamples": {
+        "curl": "curl http://127.0.0.1:8317/v1/chat/completions \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model\":\"gpt-4.1\",\"messages\":[{\"role\":\"user\",\"content\":\"Xin chào!\"}]}'",
+        "python": "from openai import OpenAI\n\nclient = OpenAI(\n    api_key=\"YOUR_API_KEY\",\n    base_url=\"http://127.0.0.1:8317/v1\"\n)\nresp = client.chat.completions.create(\n    model=\"gpt-4.1\",\n    messages=[{\"role\": \"user\", \"content\": \"Xin chào!\"}]\n)\nprint(resp.choices[0].message.content)",
+        "javascript": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  apiKey: process.env.API_KEY,\n  baseURL: \"http://127.0.0.1:8317/v1\"\n});\nconst resp = await client.chat.completions.create({\n  model: \"gpt-4.1\",\n  messages: [{ role: \"user\", content: \"Xin chào!\" }]\n});\nconsole.log(resp.choices[0].message.content);"
+      },
+      "html": "<h2 id=\"thong-so-ky-thuat-a-kiem-2026-12-12-ot-3\">Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 3)</h2>\n<div class=\"amd-prov-table-wrap\"><table><thead><tr><th>Thuộc tính</th><th>Giá trị</th></tr></thead><tbody>\n<tr><td>Mã preset</td><td><code>amdplus_gateway</code></td></tr>\n<tr><td>Base URL mặc định</td><td><code>http://127.0.0.1:8317/v1</code></td></tr>\n<tr><td>Kiểu xác thực</td><td><code>bearer</code></td></tr>\n<tr><td>Endpoint Models</td><td><code>/models</code></td></tr>\n<tr><td>Endpoint Chat</td><td><code>/chat/completions</code></td></tr>\n<tr><td>Trường giới hạn output</td><td><code>max_completion_tokens</code></td></tr>\n<tr><td>Kiểu hạn mức</td><td><code>none</code></td></tr>\n<tr><td>Tham số suy luận</td><td><code>reasoning_effort</code> (low, medium, high)</td></tr>\n<tr><td>Replay reasoning</td><td><code>none</code></td></tr>\n<tr><td>Sẵn sàng Agent</td><td>Có</td></tr>\n<tr><td>Lấy khóa API</td><td>Không cần khóa hoặc dùng khóa nội bộ</td></tr>\n</tbody></table></div>\n<h2 id=\"luu-y-ac-thu\">Lưu ý đặc thù</h2>\n<blockquote>Kết nối trực tiếp tới cổng Local Access (Dịch vụ API cục bộ) đang chạy trong ứng dụng AMD+ trên loopback 127.0.0.1 để dùng lại các tài khoản đã cấu hình.</blockquote>\n<h2 id=\"tai-lieu-chinh-thuc\">Tài liệu chính thức</h2>\n<ul>\n<li>Sử dụng tài liệu nội bộ AMD+</li>\n</ul>",
+      "toc": [
+        {
+          "id": "thong-so-ky-thuat-a-kiem-2026-12-12-ot-3",
+          "title": "Thông số kỹ thuật đã kiểm (2026-12-12 · Đợt 3)",
+          "level": 2
+        },
+        {
+          "id": "luu-y-ac-thu",
+          "title": "Lưu ý đặc thù",
+          "level": 2
+        },
+        {
+          "id": "tai-lieu-chinh-thuc",
+          "title": "Tài liệu chính thức",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "session-continuity",
+      "group": "Tính năng",
+      "title": "Đổi model giữa phiên chat",
+      "html": "<h2 id=\"giu-nguyen-phien-khi-oi-model\">Giữ nguyên phiên khi đổi model</h2>\n<p>Bạn có thể bắt đầu phiên bằng <strong>Groq</strong> (đọc mã nguồn), chuyển sang <strong>OpenAI</strong> (lập kế hoạch), rồi chuyển sang <strong>Gemini gốc</strong> (gọi tool sửa tệp) trong <strong>cùng một phiên chat</strong>.</p>\n<h2 id=\"4-co-che-bao-ve-phien\">4 cơ chế bảo vệ phiên</h2>\n<ul>\n<li><strong>Đánh dấu nguồn tool call</strong>: Mọi tool call do model ngoài sinh đều mang tiền tố <code>call_amd_&lt;instance&gt;_&lt;id&gt;</code>.</li>\n<li><strong>Cầu nối thoughtSignature cho Gemini 3+</strong>: Khi chuyển từ model ngoài về Gemini gốc, chỉ những phần <code>functionCall</code> mang tiền tố <code>call_amd_</code> thiếu <code>thoughtSignature</code> mới được gắn <code>skip_thought_signature_validator</code>. Nếu Cloud Code từ chối (400), Phương án B tự chuyển các lượt ngoài đó thành tóm tắt văn bản ở bản gửi đi mà không sửa lịch sử khung chat.</li>\n<li><strong>ReasoningLedger</strong>: Lưu <code>reasoning_content</code> (DeepSeek) và <code>reasoning_details</code> (OpenRouter) vào <code>byok-session-ledger.jsonl</code> (TTL 7 ngày, tối đa 50 MB) để gắn lại đúng yêu cầu từng hãng.</li>\n<li><strong>ContextBridge</strong>: Khi chuyển từ model context lớn (vd Gemini 1M) sang model nhỏ hơn, tự giữ system prompt + tin nhắn đầu tiên + 6 lượt gần nhất mà không tách cặp <code>functionCall</code>/<code>functionResponse</code>.</li>\n</ul>",
+      "toc": [
+        {
+          "id": "giu-nguyen-phien-khi-oi-model",
+          "title": "Giữ nguyên phiên khi đổi model",
+          "level": 2
+        },
+        {
+          "id": "4-co-che-bao-ve-phien",
+          "title": "4 cơ chế bảo vệ phiên",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "capabilities-and-slots",
+      "group": "Tính năng",
+      "title": "Nhận diện khả năng, Ghim & 99 khe",
+      "html": "<h2 id=\"4-tang-nhan-dien-kha-nang\">4 tầng nhận diện khả năng</h2>\n<ul>\n<li><strong>T1</strong>: Kết quả <strong>Kiểm tra sâu</strong> (probe &lt;= 16 token/lần) &amp; học lỗi 400/413 lúc chạy, lưu cache 14 ngày trong <code>model-capabilities.json</code>.</li>\n<li><strong>T2</strong>: Siêu dữ liệu từ <code>/models</code> (hoặc <code>/v1/language-models</code> với xAI).</li>\n<li><strong>T3</strong>: Bảng đặc tả tĩnh đã đối chiếu tài liệu chính thức.</li>\n<li><strong>T4</strong>: Đoán theo tên model (hiện tooltip <strong>Chưa kiểm tra</strong>).</li>\n</ul>\n<h2 id=\"gioi-han-99-khe-antigravity\">Giới hạn 99 khe Antigravity</h2>\n<ul>\n<li>Mỗi nhà cung cấp mặc định nhận tối đa <strong>8 model xếp hạng cao nhất</strong> cộng toàn bộ model được <strong>Ghim</strong>.</li>\n<li>Vượt 99 khe ưu tiên: <strong>Ghim → Dùng gần đây → Xếp hạng</strong>. Model ngoài 99 khe vẫn chọn được qua router động <code>M1550</code>.</li>\n</ul>",
+      "toc": [
+        {
+          "id": "4-tang-nhan-dien-kha-nang",
+          "title": "4 tầng nhận diện khả năng",
+          "level": 2
+        },
+        {
+          "id": "gioi-han-99-khe-antigravity",
+          "title": "Giới hạn 99 khe Antigravity",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "local-models-ollama-lmstudio",
+      "group": "Hướng dẫn",
+      "title": "Model cục bộ (Ollama & LM Studio)",
+      "html": "<h2 id=\"chay-hoan-toan-ngoai-tuyen-khong-can-khoa-api\">Chạy hoàn toàn ngoại tuyến không cần khóa API</h2>\n<ul>\n<li><strong>Ollama</strong>: Cài Ollama và kéo model (vd <code>ollama pull qwen3:8b</code>). Thêm preset <strong>Ollama (Cục bộ)</strong> (<code>http://localhost:11434/v1</code>), nhấn <strong>Kết nối &amp; Tải mô hình</strong>. Hệ thống tự gọi <code>POST /api/show</code> để đọc chính xác hỗ trợ Tools, Vision, Thinking và Context Window.</li>\n<li><strong>LM Studio</strong>: Bật Local Server trong LM Studio (&gt;= 0.4.0) ở cổng <code>1234</code>. Thêm preset <strong>LM Studio (Cục bộ)</strong> (<code>http://localhost:1234/v1</code>). Hệ thống đọc metadata từ <code>GET /api/v1/models</code> và tự dự phòng sang <code>/v1/models</code>.</li>\n</ul>",
+      "toc": [
+        {
+          "id": "chay-hoan-toan-ngoai-tuyen-khong-can-khoa-api",
+          "title": "Chạy hoàn toàn ngoại tuyến không cần khóa API",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "azure-and-amdplus-gateway",
+      "group": "Hướng dẫn",
+      "title": "Azure OpenAI v1 & AMD+ Gateway",
+      "html": "<h2 id=\"azure-openai-ai-foundry-api-v1\">Azure OpenAI / AI Foundry (API v1)</h2>\n<ul>\n<li>Chọn vùng <code>*.openai.azure.com</code> hoặc <code>*.services.ai.azure.com</code>, sau đó thay <code>{resource}</code> trong Base URL bằng tên resource thực tế của bạn.</li>\n<li>API v1 <strong>không sử dụng</strong> tham số <code>api-version</code> (hệ thống tự bỏ nếu dán nhầm). Tên model chính là tên deployment bạn đã tạo trên Azure.</li>\n</ul>\n<h2 id=\"amd-gateway-local-access\">AMD+ Gateway (Local Access)</h2>\n<ul>\n<li>Bật <strong>Dịch vụ API cục bộ</strong> trong ứng dụng AMD+ và sao chép cổng (vd <code>http://127.0.0.1:8317/v1</code>) cùng API key vào preset <strong>AMD+ Gateway</strong> để chia sẻ lại toàn bộ tài khoản đã cấu hình trong AMD+.</li>\n</ul>",
+      "toc": [
+        {
+          "id": "azure-openai-ai-foundry-api-v1",
+          "title": "Azure OpenAI / AI Foundry (API v1)",
+          "level": 2
+        },
+        {
+          "id": "amd-gateway-local-access",
+          "title": "AMD+ Gateway (Local Access)",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "responses-api-mode",
+      "group": "Hướng dẫn",
+      "title": "Chế độ Responses API (OpenAI & xAI)",
+      "html": "<h2 id=\"khi-nao-nen-bat-responses-api\">Khi nào nên bật Responses API</h2>\n<ul>\n<li><strong>xAI</strong> đã đánh dấu Chat Completions là deprecated và không mang được reasoning mã hóa giữa các lượt tool; bật công tắc <strong>Responses API</strong> trên thẻ xAI để gửi qua <code>POST /responses</code> và lưu <code>encrypted_content</code> trong <code>ReasoningLedger</code>.</li>\n<li><strong>OpenAI</strong> cũng hỗ trợ chuyển đổi linh hoạt giữa <strong>Chat Completions</strong> (mặc định, tương thích ngược 100%) và <strong>Responses API</strong> ngay trên thẻ cấu hình.</li>\n<li>Nếu endpoint trả về 404/405, proxy tự động hạ cấp an toàn về <code>/chat/completions</code>.</li>\n</ul>",
+      "toc": [
+        {
+          "id": "khi-nao-nen-bat-responses-api",
+          "title": "Khi nào nên bật Responses API",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "custom-providers-icons",
+      "group": "Hướng dẫn",
+      "title": "Nhà cung cấp tùy chỉnh & Icon",
+      "html": "<h2 id=\"them-nha-cung-cap-openai-compatible-tuy-chinh\">Thêm nhà cung cấp OpenAI-Compatible tùy chỉnh</h2>\n<ul>\n<li>Vào <strong>Nhà cung cấp AI → Khóa API → Thêm nhà cung cấp tùy chỉnh</strong>, nhập tên, Base URL và khóa API.</li>\n<li>Hệ thống tự động loại bỏ <code>/chat/completions</code> hoặc <code>/models</code> thừa ở cuối URL và cảnh báo nếu URL trỏ tới Gemini/Claude gốc.</li>\n</ul>\n<h2 id=\"tu-tai-icon-chinh-thuc-bat-mac-inh\">Tự tải icon chính thức (bật mặc định)</h2>\n<ul>\n<li>Chỉ chạy khi thêm hoặc sửa Base URL của nhà cung cấp tùy chỉnh.</li>\n<li>Tự tìm icon theo thứ tự: host của Base URL → domain gốc → <code>www.</code> + domain gốc, tách nền bằng thuật toán CIE Lab và cache 30 ngày.</li>\n<li>Bạn có thể nhấn <strong>Đổi icon…</strong> (chọn PNG/SVG/ICO cục bộ) hoặc <strong>Dùng chữ cái</strong> bất kỳ lúc nào.</li>\n</ul>",
+      "toc": [
+        {
+          "id": "them-nha-cung-cap-openai-compatible-tuy-chinh",
+          "title": "Thêm nhà cung cấp OpenAI-Compatible tùy chỉnh",
+          "level": 2
+        },
+        {
+          "id": "tu-tai-icon-chinh-thuc-bat-mac-inh",
+          "title": "Tự tải icon chính thức (bật mặc định)",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "security-privacy",
+      "group": "Bảo mật & dữ liệu",
+      "title": "DPAPI, Chứng chỉ & Ledger",
+      "html": "<h2 id=\"ma-hoa-khoa-api-dpapi\">Mã hóa khóa API (DPAPI)</h2>\n<ul>\n<li>Khóa API được lưu tại <code>%APPDATA%\\BetterGravity\\gemini\\key-vault.json</code> dưới dạng <code>enc:v1:&lt;base64&gt;</code> mã hóa bởi <code>electron.safeStorage</code> (Windows DPAPI gắn với tài khoản Windows hiện tại).</li>\n<li>Khóa cũ dạng chữ thường trong <code>storage.json</code> được tự động chuyển vào KeyVault và chỉ xóa bản cũ sau khi ghi vault thành công.</li>\n</ul>\n<h2 id=\"chung-chi-loopback-nhat-ky\">Chứng chỉ loopback &amp; Nhật ký</h2>\n<ul>\n<li>Proxy chỉ nghe trên <code>127.0.0.1</code>, không mở ra mạng ngoài.</li>\n<li><code>byok-session-ledger.jsonl</code> chỉ lưu reasoning và ID tool call (TTL 7 ngày, tối đa 50 MB), có thể xóa ngay trong tab <strong>Tổng quan</strong>.</li>\n<li>Tự tải icon chỉ dùng HTTPS, không cookie, giới hạn 512 KB / 5 giây và <strong>không bao giờ gửi kèm API key</strong>.</li>\n</ul>",
+      "toc": [
+        {
+          "id": "ma-hoa-khoa-api-dpapi",
+          "title": "Mã hóa khóa API (DPAPI)",
+          "level": 2
+        },
+        {
+          "id": "chung-chi-loopback-nhat-ky",
+          "title": "Chứng chỉ loopback & Nhật ký",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "group": "Khắc phục sự cố",
+      "title": "Khắc phục sự cố thường gặp",
+      "html": "<h2 id=\"oi-sang-gemini-goc-bi-loi-400-thought-signature\">Đổi sang Gemini gốc bị lỗi 400 thought_signature</h2>\n<ul>\n<li>Bảo đảm cờ <strong>Cầu nối thoughtSignature</strong> đang bật trong tab <strong>Tổng quan</strong>.</li>\n<li>Nếu máy chủ Cloud Code từ chối validator, bật <strong>Phương án B (văn bản hóa lượt tool ngoài)</strong> hoặc để hệ thống tự kích hoạt dự phòng.</li>\n</ul>\n<h2 id=\"oi-sang-claude-goc-giua-vong-tool\">Đổi sang Claude gốc giữa vòng tool</h2>\n<ul>\n<li>Claude gốc có thể yêu cầu khối thinking đồng nhất trong vòng tool. Khuyến nghị đổi sang Claude gốc sau khi lượt gọi tool hiện tại kết thúc.</li>\n</ul>\n<h2 id=\"khoi-phuc-giao-dien-plugin-cu\">Khôi phục giao diện plugin cũ</h2>\n<ul>\n<li>Tắt tiện ích <strong>Nhà cung cấp AI</strong> trong danh sách Plugin — tiện ích <code>gemini-api-key</code> cũ sẽ tự hoạt động lại bình thường mà không mất dữ liệu.</li>\n</ul>",
+      "toc": [
+        {
+          "id": "oi-sang-gemini-goc-bi-loi-400-thought-signature",
+          "title": "Đổi sang Gemini gốc bị lỗi 400 thought_signature",
+          "level": 2
+        },
+        {
+          "id": "oi-sang-claude-goc-giua-vong-tool",
+          "title": "Đổi sang Claude gốc giữa vòng tool",
+          "level": 2
+        },
+        {
+          "id": "khoi-phuc-giao-dien-plugin-cu",
+          "title": "Khôi phục giao diện plugin cũ",
+          "level": 2
+        }
+      ]
+    }
+  ]
+}

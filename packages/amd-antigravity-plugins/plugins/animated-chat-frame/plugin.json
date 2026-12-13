@@ -1,0 +1,10 @@
+{
+  "name": "Mod Khung Chat Động (Animated Chat)",
+  "description": "Ultra-premium animated chat frame mod for Antigravity: rotating neon/aurora/RGB composer borders, glassmorphic shimmer bubbles, spring entrances, AI thinking energy waves, and ambient particles.",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "main": "index.js",
+  "styles": [
+    "styles/chat-frame.css"
+  ]
+}

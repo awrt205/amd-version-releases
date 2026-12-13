@@ -1,0 +1,7 @@
+{
+  "name": "Discord Rich Presence",
+  "description": "Shows on your Discord profile whether the Antigravity agent is working or idle, and for how long.",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "main": "index.js"
+}

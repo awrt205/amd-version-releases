@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": "invite-001",
+      "email_address": "invitee@example.com",
+      "role": "standard-user",
+      "seat_type": "default",
+      "current_seat_type": "default",
+      "status": "pending",
+      "account_user_id": null,
+      "account_user_name": null,
+      "current_is_trial": false,
+      "created_time": "2026-12-10T12:00:00Z"
+    }
+  ],
+  "limit": 25,
+  "offset": 0,
+  "total": 1
+}

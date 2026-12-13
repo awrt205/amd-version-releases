@@ -1,0 +1,132 @@
+/*
+ * Màu đồng bộ cho icon (lucide) toàn app theo ý nghĩa thao tác.
+ *
+ * - Bọc toàn bộ trong :where() → độ ưu tiên = 0: mọi màu riêng của component vẫn thắng.
+ * - KHÔNG tô các icon nằm trên nền màu (nút chính/nguy hiểm, tab/mục đang chọn, ô icon màu,
+ *   toast, popup, thẻ trạng thái lỗi/thành công…) để giữ icon trắng/ màu ngữ cảnh.
+ * - Icon điều hướng trung tính (mũi tên, chevron, đóng, kéo thả…) giữ màu chữ.
+ */
+
+:root {
+  --icon-c-danger: #ef4444;
+  --icon-c-success: #10b981;
+  --icon-c-action: #3b82f6;
+  --icon-c-warning: #f59e0b;
+  --icon-c-edit: #6366f1;
+  --icon-c-search: #0ea5e9;
+  --icon-c-folder: #eab308;
+  --icon-c-system: #8b5cf6;
+  --icon-c-people: #14b8a6;
+  --icon-c-magic: #d946ef;
+}
+
+[data-theme="dark"] {
+  --icon-c-danger: #f87171;
+  --icon-c-success: #34d399;
+  --icon-c-action: #60a5fa;
+  --icon-c-warning: #fbbf24;
+  --icon-c-edit: #818cf8;
+  --icon-c-search: #38bdf8;
+  --icon-c-folder: #facc15;
+  --icon-c-system: #a78bfa;
+  --icon-c-people: #2dd4bf;
+  --icon-c-magic: #e879f9;
+}
+
+/* Nguy hiểm / xóa / thoát */
+:where(svg.lucide-trash, svg.lucide-trash-2, svg.lucide-x-circle, svg.lucide-circle-x, svg.lucide-log-out,
+  svg.lucide-ban, svg.lucide-eraser, svg.lucide-user-x, svg.lucide-octagon-x, svg.lucide-alert-octagon):not(:where(.btn-primary, .btn-danger, .btn-success, .btn-warning, .active, [aria-pressed="true"], [aria-selected="true"],
+    [class*="-icon"], [class*="tile"], [class*="avatar"], [class*="badge"], [class*="pill"], [class*="chip"],
+    [class*="error"], [class*="success"], [class*="warning"], [class*="danger"], .app-toast-region,
+    .app-progress-overlay, .app-dialog-overlay, #app-boot-splash, .nav-item, .side-nav-more-popover) *) {
+  color: var(--icon-c-danger);
+}
+
+/* Thành công / lưu / tải về / chạy */
+:where(svg.lucide-check, svg.lucide-check-check, svg.lucide-check-circle, svg.lucide-check-circle-2, svg.lucide-circle-check,
+  svg.lucide-circle-check-big, svg.lucide-save, svg.lucide-download, svg.lucide-play, svg.lucide-plug, svg.lucide-power,
+  svg.lucide-plus, svg.lucide-folder-plus, svg.lucide-package-plus, svg.lucide-circle-plus, svg.lucide-plus-circle):not(:where(.btn-primary, .btn-danger, .btn-success, .btn-warning, .active, [aria-pressed="true"], [aria-selected="true"],
+    [class*="-icon"], [class*="tile"], [class*="avatar"], [class*="badge"], [class*="pill"], [class*="chip"],
+    [class*="error"], [class*="success"], [class*="warning"], [class*="danger"], .app-toast-region,
+    .app-progress-overlay, .app-dialog-overlay, #app-boot-splash, .nav-item, .side-nav-more-popover) *) {
+  color: var(--icon-c-success);
+}
+
+/* Làm mới / liên kết / mạng / đang xử lý */
+:where(svg.lucide-refresh-cw, svg.lucide-refresh-ccw, svg.lucide-rotate-cw, svg.lucide-rotate-ccw, svg.lucide-loader,
+  svg.lucide-loader-2, svg.lucide-loader-circle, svg.lucide-external-link, svg.lucide-link, svg.lucide-link-2,
+  svg.lucide-globe, svg.lucide-globe-2, svg.lucide-network, svg.lucide-route, svg.lucide-info, svg.lucide-wifi,
+  svg.lucide-radar, svg.lucide-arrow-right-left, svg.lucide-undo-2, svg.lucide-redo-2, svg.lucide-repeat):not(:where(.btn-primary, .btn-danger, .btn-success, .btn-warning, .active, [aria-pressed="true"], [aria-selected="true"],
+    [class*="-icon"], [class*="tile"], [class*="avatar"], [class*="badge"], [class*="pill"], [class*="chip"],
+    [class*="error"], [class*="success"], [class*="warning"], [class*="danger"], .app-toast-region,
+    .app-progress-overlay, .app-dialog-overlay, #app-boot-splash, .nav-item, .side-nav-more-popover) *) {
+  color: var(--icon-c-action);
+}
+
+/* Cảnh báo / quan trọng / bảo mật khóa */
+:where(svg.lucide-alert-triangle, svg.lucide-triangle-alert, svg.lucide-alert-circle, svg.lucide-circle-alert,
+  svg.lucide-shield-alert, svg.lucide-star, svg.lucide-zap, svg.lucide-pin, svg.lucide-lock, svg.lucide-unlock,
+  svg.lucide-key, svg.lucide-key-round, svg.lucide-bell, svg.lucide-flame, svg.lucide-crown):not(:where(.btn-primary, .btn-danger, .btn-success, .btn-warning, .active, [aria-pressed="true"], [aria-selected="true"],
+    [class*="-icon"], [class*="tile"], [class*="avatar"], [class*="badge"], [class*="pill"], [class*="chip"],
+    [class*="error"], [class*="success"], [class*="warning"], [class*="danger"], .app-toast-region,
+    .app-progress-overlay, .app-dialog-overlay, #app-boot-splash, .nav-item, .side-nav-more-popover) *) {
+  color: var(--icon-c-warning);
+}
+
+/* Chỉnh sửa / sao chép / cấu hình */
+:where(svg.lucide-copy, svg.lucide-clipboard, svg.lucide-clipboard-copy, svg.lucide-pencil, svg.lucide-pen,
+  svg.lucide-edit, svg.lucide-edit-2, svg.lucide-edit-3, svg.lucide-settings, svg.lucide-settings-2,
+  svg.lucide-sliders-horizontal, svg.lucide-sliders, svg.lucide-wrench, svg.lucide-tag, svg.lucide-tags,
+  svg.lucide-paintbrush, svg.lucide-palette, svg.lucide-code, svg.lucide-code-2, svg.lucide-file-code-2):not(:where(.btn-primary, .btn-danger, .btn-success, .btn-warning, .active, [aria-pressed="true"], [aria-selected="true"],
+    [class*="-icon"], [class*="tile"], [class*="avatar"], [class*="badge"], [class*="pill"], [class*="chip"],
+    [class*="error"], [class*="success"], [class*="warning"], [class*="danger"], .app-toast-region,
+    .app-progress-overlay, .app-dialog-overlay, #app-boot-splash, .nav-item, .side-nav-more-popover) *) {
+  color: var(--icon-c-edit);
+}
+
+/* Tìm kiếm / xem / lọc */
+:where(svg.lucide-search, svg.lucide-eye, svg.lucide-eye-off, svg.lucide-filter, svg.lucide-scan, svg.lucide-scan-line,
+  svg.lucide-qr-code, svg.lucide-list-filter):not(:where(.btn-primary, .btn-danger, .btn-success, .btn-warning, .active, [aria-pressed="true"], [aria-selected="true"],
+    [class*="-icon"], [class*="tile"], [class*="avatar"], [class*="badge"], [class*="pill"], [class*="chip"],
+    [class*="error"], [class*="success"], [class*="warning"], [class*="danger"], .app-toast-region,
+    .app-progress-overlay, .app-dialog-overlay, #app-boot-splash, .nav-item, .side-nav-more-popover) *) {
+  color: var(--icon-c-search);
+}
+
+/* Thư mục / tệp */
+:where(svg.lucide-folder, svg.lucide-folder-open, svg.lucide-folder-input, svg.lucide-folder-output, svg.lucide-file,
+  svg.lucide-file-text, svg.lucide-files, svg.lucide-archive, svg.lucide-upload, svg.lucide-image):not(:where(.btn-primary, .btn-danger, .btn-success, .btn-warning, .active, [aria-pressed="true"], [aria-selected="true"],
+    [class*="-icon"], [class*="tile"], [class*="avatar"], [class*="badge"], [class*="pill"], [class*="chip"],
+    [class*="error"], [class*="success"], [class*="warning"], [class*="danger"], .app-toast-region,
+    .app-progress-overlay, .app-dialog-overlay, #app-boot-splash, .nav-item, .side-nav-more-popover) *) {
+  color: var(--icon-c-folder);
+}
+
+/* Hệ thống / dữ liệu / thống kê / thời gian */
+:where(svg.lucide-cpu, svg.lucide-server, svg.lucide-database, svg.lucide-hard-drive, svg.lucide-terminal,
+  svg.lucide-layers, svg.lucide-gauge, svg.lucide-gauge-circle, svg.lucide-activity, svg.lucide-bar-chart-3,
+  svg.lucide-chart-column, svg.lucide-history, svg.lucide-clock, svg.lucide-clock-3, svg.lucide-calendar,
+  svg.lucide-calendar-days, svg.lucide-monitor, svg.lucide-boxes, svg.lucide-box, svg.lucide-package,
+  svg.lucide-puzzle, svg.lucide-scroll-text, svg.lucide-app-window, svg.lucide-layout-grid):not(:where(.btn-primary, .btn-danger, .btn-success, .btn-warning, .active, [aria-pressed="true"], [aria-selected="true"],
+    [class*="-icon"], [class*="tile"], [class*="avatar"], [class*="badge"], [class*="pill"], [class*="chip"],
+    [class*="error"], [class*="success"], [class*="warning"], [class*="danger"], .app-toast-region,
+    .app-progress-overlay, .app-dialog-overlay, #app-boot-splash, .nav-item, .side-nav-more-popover) *) {
+  color: var(--icon-c-system);
+}
+
+/* Người dùng / bảo vệ */
+:where(svg.lucide-users, svg.lucide-user, svg.lucide-user-plus, svg.lucide-user-check, svg.lucide-shield,
+  svg.lucide-shield-check, svg.lucide-fingerprint, svg.lucide-mail, svg.lucide-message-square):not(:where(.btn-primary, .btn-danger, .btn-success, .btn-warning, .active, [aria-pressed="true"], [aria-selected="true"],
+    [class*="-icon"], [class*="tile"], [class*="avatar"], [class*="badge"], [class*="pill"], [class*="chip"],
+    [class*="error"], [class*="success"], [class*="warning"], [class*="danger"], .app-toast-region,
+    .app-progress-overlay, .app-dialog-overlay, #app-boot-splash, .nav-item, .side-nav-more-popover) *) {
+  color: var(--icon-c-people);
+}
+
+/* Tính năng nổi bật / AI */
+:where(svg.lucide-sparkles, svg.lucide-wand-2, svg.lucide-bot, svg.lucide-brain, svg.lucide-gamepad-2, svg.lucide-languages):not(:where(.btn-primary, .btn-danger, .btn-success, .btn-warning, .active, [aria-pressed="true"], [aria-selected="true"],
+    [class*="-icon"], [class*="tile"], [class*="avatar"], [class*="badge"], [class*="pill"], [class*="chip"],
+    [class*="error"], [class*="success"], [class*="warning"], [class*="danger"], .app-toast-region,
+    .app-progress-overlay, .app-dialog-overlay, #app-boot-splash, .nav-item, .side-nav-more-popover) *) {
+  color: var(--icon-c-magic);
+}

@@ -1,0 +1,236 @@
+[workspace]
+members = [
+    "src-tauri",
+    "crates/amdpit-core",
+    "crates/amdpit-cli",
+    # AMD+ Studio (trình dựng video tích hợp trong AMD+.exe).
+    "amd-studio/crates/*",
+]
+resolver = "2"
+exclude = ["vendor/tao", "vendor/muda", "crates/amdpit-native"]
+
+[workspace.package]
+# Chỉ các crate AMD+ Studio dùng (`version.workspace = true` ...); crate AMD+ khai riêng.
+version = "0.4.0"
+edition = "2024"
+rust-version = "1.95"
+license = "CC-BY-NC-SA-4.0"
+publish = false
+
+[workspace.dependencies]
+# Common dependencies with shared versions
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1.0"
+thiserror = "2"
+chrono = "0.4"
+dirs = "5.0"
+reqwest = { version = "0.12", features = ["json", "gzip", "brotli", "deflate", "zstd", "stream"] }
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+uuid = { version = "1.10", features = ["v4", "serde"] }
+url = "2.5"
+regex = "1"
+futures = "0.3"
+sysinfo = "0.33"
+rusqlite = { version = "0.32", features = ["bundled"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter", "time"] }
+tracing-appender = "0.2"
+tracing-log = "0.2"
+trash = "5"
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+mac-notification-sys = "0.6"
+tauri-plugin-notification = "2"
+rand = "0.8"
+sha2 = "0.10"
+tokio-tungstenite = "0.26"
+futures-util = "0.3"
+rustls = "0.23"
+rcgen = "0.13"
+tokio-rustls = "0.26"
+libc = "0.2"
+aes = "0.8"
+aes-gcm = "0.10"
+cbc = "0.1"
+pbkdf2 = "0.12"
+sha1 = "0.10"
+tiny_http = "0.12"
+rsa = "0.9"
+serde_urlencoded = "0.7"
+windows = { version = "0.58", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_JobObjects", "Win32_System_Threading"] }
+junction = "2.0"
+
+# AMD+ Studio crates
+amds-core = { path = "amd-studio/crates/core" }
+amds-apple = { path = "amd-studio/crates/apple" }
+amds-cuda = { path = "amd-studio/crates/cuda" }
+amds-bitstream = { path = "amd-studio/crates/bitstream" }
+amds-ac3 = { path = "amd-studio/crates/ac3" }
+amds-deflate = { path = "amd-studio/crates/deflate" }
+amds-zip = { path = "amd-studio/crates/zip" }
+amds-lut = { path = "amd-studio/crates/lut" }
+amds-track = { path = "amd-studio/crates/track" }
+amds-png = { path = "amd-studio/crates/png" }
+amds-image = { path = "amd-studio/crates/image" }
+amds-wav = { path = "amd-studio/crates/wav" }
+amds-flac = { path = "amd-studio/crates/flac" }
+amds-prores = { path = "amd-studio/crates/prores" }
+amds-quicktime = { path = "amd-studio/crates/quicktime" }
+amds-mf = { path = "amd-studio/crates/mf" }
+amds-mp4 = { path = "amd-studio/crates/mp4" }
+amds-mpeg2 = { path = "amd-studio/crates/mpeg2" }
+amds-dvd = { path = "amd-studio/crates/dvd" }
+amds-platform = { path = "amd-studio/crates/platform" }
+amds-vst3-sys = { path = "amd-studio/crates/vst3-sys" }
+amds-vst3 = { path = "amd-studio/crates/vst3" }
+amds-bridge = { path = "amd-studio/crates/bridge" }
+amds-vst2-sys = { path = "amd-studio/crates/vst2-sys" }
+amds-vst2 = { path = "amd-studio/crates/vst2" }
+amds-wic = { path = "amd-studio/crates/wic" }
+amds-color = { path = "amd-studio/crates/color" }
+amds-ocio = { path = "amd-studio/crates/ocio" }
+amds-timeline = { path = "amd-studio/crates/timeline" }
+amds-media = { path = "amd-studio/crates/media" }
+amds-render = { path = "amd-studio/crates/render" }
+amds-gpu = { path = "amd-studio/crates/gpu" }
+amds-mixer = { path = "amd-studio/crates/mixer" }
+amds-engine = { path = "amd-studio/crates/engine" }
+amds-ui-egui = { path = "amd-studio/crates/ui-egui" }
+amds-ofx-sys = { path = "amd-studio/crates/ofx-sys" }
+amds-ofx = { path = "amd-studio/crates/ofx" }
+amds-effects = { path = "amd-studio/crates/effects" }
+amds-fx = { path = "amd-studio/crates/fx" }
+
+# Windows upstream backports are documented in each crate's AMDPIT-PATCH.md.
+[patch.crates-io]
+muda = { path = "vendor/muda" }
+tao = { path = "vendor/tao" }
+# AMD+ Studio: egui_dock và egui-winit có thay đổi riêng (amd-studio/vendor/*/AMDPIT-PATCH.md).
+egui_dock = { path = "amd-studio/vendor/egui_dock" }
+egui-winit = { path = "amd-studio/vendor/egui-winit" }
+
+# Lint chỉ áp cho crate khai `[lints] workspace = true` (các crate AMD+ Studio).
+[workspace.lints.rust]
+unsafe_code = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(amds_no_ffmpeg)"] }
+missing_debug_implementations = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+print_stdout = "warn"
+
+[profile.dev]
+debug = "line-tables-only"
+
+# AMD+ Studio: codec và dựng hình không dùng được nếu không tối ưu, kể cả bản debug.
+[profile.dev.package.amds-core]
+opt-level = 3
+[profile.dev.package.amds-apple]
+opt-level = 3
+[profile.dev.package.amds-cuda]
+opt-level = 3
+[profile.dev.package.amds-bitstream]
+opt-level = 3
+[profile.dev.package.amds-ac3]
+opt-level = 3
+[profile.dev.package.amds-deflate]
+opt-level = 3
+[profile.dev.package.amds-zip]
+opt-level = 3
+[profile.dev.package.amds-lut]
+opt-level = 3
+[profile.dev.package.amds-track]
+opt-level = 3
+[profile.dev.package.amds-png]
+opt-level = 3
+[profile.dev.package.amds-image]
+opt-level = 3
+[profile.dev.package.amds-wav]
+opt-level = 3
+[profile.dev.package.amds-flac]
+opt-level = 3
+[profile.dev.package.amds-prores]
+opt-level = 3
+[profile.dev.package.amds-quicktime]
+opt-level = 3
+[profile.dev.package.amds-mf]
+opt-level = 3
+[profile.dev.package.amds-mp4]
+opt-level = 3
+[profile.dev.package.amds-mpeg2]
+opt-level = 3
+[profile.dev.package.amds-dvd]
+opt-level = 3
+[profile.dev.package.amds-platform]
+opt-level = 3
+[profile.dev.package.amds-vst3-sys]
+opt-level = 3
+[profile.dev.package.amds-vst3]
+opt-level = 3
+[profile.dev.package.amds-bridge]
+opt-level = 3
+[profile.dev.package.amds-vst2-sys]
+opt-level = 3
+[profile.dev.package.amds-vst2]
+opt-level = 3
+[profile.dev.package.amds-wic]
+opt-level = 3
+[profile.dev.package.amds-color]
+opt-level = 3
+[profile.dev.package.amds-ocio]
+opt-level = 3
+[profile.dev.package.amds-timeline]
+opt-level = 3
+[profile.dev.package.amds-media]
+opt-level = 3
+[profile.dev.package.amds-render]
+opt-level = 3
+[profile.dev.package.amds-gpu]
+opt-level = 3
+[profile.dev.package.amds-mixer]
+opt-level = 3
+[profile.dev.package.amds-engine]
+opt-level = 3
+[profile.dev.package.amds-ui-egui]
+opt-level = 3
+[profile.dev.package.amds-ofx-sys]
+opt-level = 3
+[profile.dev.package.amds-ofx]
+opt-level = 3
+[profile.dev.package.amds-effects]
+opt-level = 3
+[profile.dev.package.amds-fx]
+opt-level = 3
+
+[profile.dev.package.amdpit-tools]
+# Keep macOS rebuilds from retaining a fresh set of .rcgu.o files (rust-lang/rust#161824).
+split-debuginfo = "packed"
+
+[profile.ci]
+inherits = "release"
+opt-level = 0
+debug = 0
+lto = "off"
+codegen-units = 256
+incremental = false
+# Unwind so a panicking background thread/task cannot take the whole app down;
+# existing catch_unwind guards only work with unwinding.
+panic = "unwind"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = "symbols"
+# Unwind so a panicking background thread/task cannot take the whole app down;
+# existing catch_unwind guards only work with unwinding.
+panic = "unwind"
+debug = false
+overflow-checks = false
+
+[profile.profiling]
+inherits = "release"
+debug = true
+strip = "none"

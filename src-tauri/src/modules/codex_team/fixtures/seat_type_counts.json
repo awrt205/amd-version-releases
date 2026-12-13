@@ -1,0 +1,9 @@
+{
+  "maximum_seats": 10,
+  "seat_type_counts": {
+    "default": 3,
+    "usage_based": 2,
+    "automation": 0,
+    "prolite": 0
+  }
+}

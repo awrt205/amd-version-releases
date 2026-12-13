@@ -1,0 +1,8 @@
+{
+  "name": "Multi-Provider API Key (Groq / Gemini / OpenAI)",
+  "description": "Use your own Groq, Google Gemini, or OpenAI-compatible API keys directly inside Antigravity Desktop with automatic supported-model filtering, same-session model switching, and token usage tracking.",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "main": "index.js",
+  "gemini": true
+}

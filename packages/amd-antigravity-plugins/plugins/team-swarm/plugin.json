@@ -1,0 +1,10 @@
+{
+  "name": "Team Swarm",
+  "description": "Teamwork 3 cột ngay trong 1 phiên Antigravity — nút bật/tắt gọn cạnh model dưới khung chat mở thành 3 lựa chọn model cùng hàng, pill chọn đích gửi phía trên khung chat và chia 3 cột hiển thị chạy song song chung phiên (0 iframe, 0 source-patch).",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "main": "index.js",
+  "styles": [
+    "styles/team.css"
+  ]
+}

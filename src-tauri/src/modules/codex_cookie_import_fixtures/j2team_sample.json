@@ -1,0 +1,41 @@
+{
+  "url": "https://chatgpt.com/",
+  "cookies": [
+    {
+      "domain": ".chatgpt.com",
+      "name": "__Secure-next-auth.session-token",
+      "value": "fake_session_token_value",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "sameSite": "lax",
+      "hostOnly": false,
+      "session": false,
+      "expirationDate": 1990000000.5
+    },
+    {
+      "domain": ".chatgpt.com",
+      "name": "_puid",
+      "value": "user-fake-puid",
+      "path": "/",
+      "secure": true,
+      "httpOnly": false,
+      "session": true
+    },
+    {
+      "domain": ".chatgpt.com",
+      "name": "expired_cookie",
+      "value": "old_val",
+      "path": "/",
+      "session": false,
+      "expirationDate": 1600000000
+    },
+    {
+      "domain": ".example.com",
+      "name": "other_site",
+      "value": "ignored",
+      "path": "/",
+      "session": true
+    }
+  ]
+}

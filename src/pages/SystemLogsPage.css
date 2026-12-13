@@ -1,0 +1,295 @@
+.system-logs-page {
+  font-family: var(--font-sans);
+  gap: 14px;
+  min-height: 0;
+}
+
+.logs-actions,
+.logs-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.logs-actions .btn,
+.logs-toolbar-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ===== Tóm tắt ===== */
+.logs-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(120px, 160px)) 1fr;
+  gap: 12px;
+}
+
+.logs-summary-card {
+  --tone: #3b82f6;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.logs-summary-card:hover {
+  transform: translateY(-1px);
+}
+
+.logs-summary-card.level-error { --tone: #ef4444; }
+.logs-summary-card.level-warn { --tone: #f59e0b; }
+.logs-summary-card.level-info { --tone: #3b82f6; }
+
+.logs-summary-card.is-active {
+  border-color: var(--tone);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 18%, transparent);
+}
+
+.logs-summary-icon {
+  grid-row: span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(140deg, var(--tone), color-mix(in srgb, var(--tone) 70%, #000));
+}
+
+.logs-summary-value {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.logs-summary-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.logs-summary-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+
+.logs-summary-file > div {
+  min-width: 0;
+}
+
+.logs-summary-file-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.logs-summary-file-meta {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== Thanh công cụ ===== */
+.logs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.logs-search {
+  flex: 1 1 240px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary, var(--bg-primary));
+  color: var(--text-secondary);
+}
+
+.logs-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.logs-toolbar-actions {
+  margin-left: auto;
+}
+
+.logs-alert {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.logs-alert.is-error {
+  color: var(--danger, #ef4444);
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.22);
+}
+
+.logs-alert.is-success {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+}
+
+/* ===== Bảng nhật ký ===== */
+.logs-view {
+  flex: 1 1 auto;
+  min-height: 320px;
+  max-height: calc(100vh - 360px);
+  overflow: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.logs-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  min-height: 280px;
+  color: var(--text-secondary);
+}
+
+.logs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.logs-line td {
+  padding: 4px 10px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-light, rgba(148, 163, 184, 0.15));
+}
+
+.logs-line:hover td {
+  background: var(--bg-hover);
+}
+
+.logs-line.level-error td {
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.logs-line.level-warn td {
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.logs-col-time {
+  width: 1%;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.logs-col-level {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.logs-level-badge {
+  display: inline-block;
+  min-width: 46px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+}
+
+.level-error .logs-level-badge { color: #fff; background: #ef4444; }
+.level-warn .logs-level-badge { color: #fff; background: #f59e0b; }
+.level-info .logs-level-badge { color: #fff; background: #3b82f6; }
+.level-debug .logs-level-badge,
+.level-trace .logs-level-badge { color: #fff; background: #94a3b8; }
+
+.logs-col-module {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.logs-module {
+  display: inline-block;
+  max-width: 180px;
+  padding: 0 6px;
+  border-radius: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+  color: #7c3aed;
+  background: rgba(124, 58, 237, 0.1);
+}
+
+.logs-col-message {
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.logs-footer {
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.logs-footer code {
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 900px) {
+  .logs-summary {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .logs-summary-file {
+    grid-column: 1 / -1;
+  }
+}

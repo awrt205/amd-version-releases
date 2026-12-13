@@ -1,0 +1,8 @@
+[build]
+# Strip absolute local workspace paths from panic strings & binary metadata
+rustflags = [
+  "--remap-path-prefix=C:\\Users\\Admin\\Downloads\\Plugin Antigravity\\amd+=/amdpit",
+  "--remap-path-prefix=c:\\Users\\Admin\\Downloads\\Plugin Antigravity\\amd+=/amdpit",
+  "--remap-path-prefix=C:\\Users\\Admin\\.cargo=/cargo",
+  "--remap-path-prefix=c:\\Users\\Admin\\.cargo=/cargo",
+]

@@ -1,0 +1,40 @@
+/* Sleek zero-overhead native thin scrollbars for WebView2 / Chromium / WebKit */
+
+:root {
+  --amd-sb-thumb: color-mix(in srgb, var(--text-muted, #94a3b8) 38%, transparent);
+  --amd-sb-thumb-hover: color-mix(in srgb, var(--text-secondary, #64748b) 66%, transparent);
+  --amd-sb-thumb-active: color-mix(in srgb, var(--primary, #1d4ed8) 88%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--amd-sb-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--amd-sb-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--amd-sb-thumb-hover);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: var(--amd-sb-thumb-active);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}

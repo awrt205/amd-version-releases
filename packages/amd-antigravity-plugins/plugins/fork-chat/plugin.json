@@ -1,0 +1,10 @@
+{
+  "name": "Fork Chat",
+  "description": "Fork any conversation from any assistant response or sidebar thread into a new branch or workspace, matching Codex and Claude Code.",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "main": "index.js",
+  "styles": [
+    "styles/fork.css"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "user": {
+    "id": "user-demo001",
+    "name": "Demo User",
+    "email": "demo@example.com"
+  },
+  "account": {
+    "id": "ws-demo-001",
+    "planType": "team"
+  },
+  "expires": "2026-12-31T23:59:59.000Z",
+  "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWRlbW8wMDEifQ.fake_sig",
+  "authProvider": "openai"
+}

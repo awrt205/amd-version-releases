@@ -1,0 +1,27 @@
+[package]
+name = "amdpit-cli"
+version = "2.0.0"
+edition = "2021"
+authors = ["AMD+"]
+license = "CC-BY-NC-SA-4.0"
+
+[dependencies]
+amdpit-core = { path = "../amdpit-core", default-features = false }
+clap = { version = "4.5", features = ["derive", "env"] }
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+tabled = "0.15"
+tokio-tungstenite.workspace = true
+futures-util.workspace = true
+uuid.workspace = true
+rmcp = { version = "3.12.1", default-features = false, features = ["macros", "server", "transport-io"] }
+
+[build-dependencies]
+serde_json.workspace = true
+
+[dev-dependencies]
+rusqlite.workspace = true
+tempfile = "3"

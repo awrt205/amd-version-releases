@@ -1,0 +1,6 @@
+{
+  "githubRepo": "awrt205/amd-version-releases",
+  "assetName": "AMD+.exe",
+  "manifestName": "latest.json",
+  "releaseNotesFile": "RELEASE_NOTES.md"
+}

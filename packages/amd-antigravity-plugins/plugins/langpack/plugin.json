@@ -1,0 +1,10 @@
+{
+  "name": "Việt hóa Antigravity",
+  "description": "Việt hóa 100% giao diện Google Antigravity Desktop, bước làm việc của Agent, menu chuột phải và đồng bộ ngôn ngữ suy luận AI (kèm nút tắt về Tiếng Anh gốc).",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "main": "index.js",
+  "styles": [
+    "styles/langpack.css"
+  ]
+}

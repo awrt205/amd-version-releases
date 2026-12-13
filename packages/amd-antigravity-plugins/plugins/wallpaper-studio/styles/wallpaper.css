@@ -1,0 +1,323 @@
+/* AMD+ Wallpaper Studio v1.2.0 — Zero-Lag Engine (0 :has(), 0 live backdrop-filter, Pre-baked L-Glass) */
+:root {
+  --amd-wp-filter: none;
+  --amd-wp-dim: 0.34;
+  --amd-wp-canvas-alpha: 0.26;
+  --amd-wp-sidebar-alpha: 0.34;
+  --amd-wp-card-alpha: 0.72;
+  --amd-wp-fit: cover;
+}
+
+/* 1. Backdrop Container mounted inside .agy-shell (or fallback document.body) */
+#amd-wallpaper-backdrop {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+  contain: strict;
+  background: #090b12;
+}
+
+html[data-amd-wp-host="body"] #amd-wallpaper-backdrop {
+  position: fixed;
+}
+
+#amd-wallpaper-backdrop .amd-wp-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: var(--amd-wp-fit, cover);
+  object-position: center;
+  filter: var(--amd-wp-filter, none);
+  transform: translateZ(0);
+  transition: opacity 0.25s ease;
+}
+
+#amd-wallpaper-backdrop .amd-wp-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 9, 16, var(--amd-wp-dim, 0.34));
+  pointer-events: none;
+}
+
+#amd-wallpaper-backdrop[data-vignette="true"] .amd-wp-scrim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 44%, rgba(0, 0, 0, 0.50) 100%);
+}
+
+/* 2. Lightweight GPU-only animated presets (translate3d only; paused when hidden) */
+@keyframes amdWpGentleFloat {
+  0% { transform: translate3d(-3%, -2%, 0) scale(1.06); }
+  50% { transform: translate3d(3%, 2%, 0) scale(1.10); }
+  100% { transform: translate3d(-3%, -2%, 0) scale(1.06); }
+}
+
+#amd-wallpaper-backdrop .amd-wp-preset {
+  position: absolute;
+  inset: -8%;
+  filter: var(--amd-wp-filter, none);
+  will-change: transform;
+  animation: amdWpGentleFloat 24s ease-in-out infinite;
+}
+
+html[data-amd-wp-paused="true"] #amd-wallpaper-backdrop .amd-wp-preset {
+  animation-play-state: paused !important;
+}
+
+#amd-wallpaper-backdrop .amd-wp-preset[data-preset="aurora-nebula"] {
+  background:
+    radial-gradient(46% 46% at 18% 22%, rgba(56, 189, 248, 0.56), transparent 72%),
+    radial-gradient(50% 48% at 82% 28%, rgba(168, 85, 247, 0.54), transparent 72%),
+    radial-gradient(52% 45% at 52% 84%, rgba(16, 185, 129, 0.44), transparent 74%),
+    linear-gradient(135deg, #070b18 0%, #121530 52%, #071923 100%);
+}
+
+#amd-wallpaper-backdrop .amd-wp-preset[data-preset="cyber-grid"] {
+  background-color: #090614;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.16) 1px, transparent 1px),
+    radial-gradient(circle at 50% 25%, rgba(236, 72, 153, 0.34), transparent 60%),
+    radial-gradient(circle at 20% 80%, rgba(34, 211, 238, 0.30), transparent 55%);
+  background-size: 64px 64px, 64px 64px, 100% 100%, 100% 100%;
+}
+
+#amd-wallpaper-backdrop .amd-wp-preset[data-preset="starlight-drift"] {
+  background:
+    radial-gradient(2px 2px at 14% 26%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(2px 2px at 38% 14%, rgba(186, 230, 253, 0.92), transparent),
+    radial-gradient(2px 2px at 66% 32%, rgba(233, 213, 255, 0.9), transparent),
+    radial-gradient(2px 2px at 84% 68%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(3px 3px at 28% 78%, rgba(125, 211, 252, 0.9), transparent),
+    radial-gradient(60% 50% at 50% 45%, rgba(59, 130, 246, 0.32), transparent 75%),
+    linear-gradient(160deg, #040712 0%, #0b132b 55%, #12102c 100%);
+}
+
+#amd-wallpaper-backdrop .amd-wp-preset[data-preset="sakura-petals"] {
+  background:
+    radial-gradient(46% 42% at 22% 24%, rgba(244, 114, 182, 0.48), transparent 72%),
+    radial-gradient(48% 46% at 80% 35%, rgba(192, 132, 252, 0.46), transparent 74%),
+    radial-gradient(45% 40% at 48% 82%, rgba(251, 146, 60, 0.34), transparent 72%),
+    linear-gradient(145deg, #160c1f 0%, #24122e 50%, #171026 100%);
+}
+
+#amd-wallpaper-backdrop .amd-wp-preset[data-preset="deep-ocean"] {
+  background:
+    radial-gradient(50% 48% at 25% 25%, rgba(14, 165, 233, 0.40), transparent 72%),
+    radial-gradient(52% 48% at 78% 75%, rgba(6, 182, 212, 0.34), transparent 74%),
+    linear-gradient(130deg, #041526 0%, #083344 50%, #071b2e 100%);
+}
+
+/* 3. Reveal Wallpaper across Antigravity 2.0 Shell (.agy-shell, .agy-sheet, .agy-inset-shell) */
+html[data-amd-wallpaper-active="true"],
+html[data-amd-wallpaper-active="true"] body,
+html[data-amd-wallpaper-active="true"] [data-theme],
+html[data-amd-wallpaper-active="true"] [data-theme="dark"],
+html[data-amd-wallpaper-active="true"] [data-theme="light"] {
+  --background: rgba(11, 13, 20, var(--amd-wp-canvas-alpha, 0.26)) !important;
+  --muted: rgba(14, 17, 26, var(--amd-wp-sidebar-alpha, 0.34)) !important;
+  --card: rgba(16, 19, 28, var(--amd-wp-card-alpha, 0.72)) !important;
+  --gemini-page-bg: transparent !important;
+  --studio-surface: transparent !important;
+}
+
+html[data-amd-wallpaper-active="true"],
+html[data-amd-wallpaper-active="true"] body {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html[data-amd-wallpaper-active="true"] .agy-shell {
+  position: relative !important;
+  background: transparent !important;
+}
+
+html[data-amd-wallpaper-active="true"] .agy-shell > :not(#amd-wallpaper-backdrop):not([data-has-browser-hole="true"]) {
+  position: relative;
+  z-index: 2;
+}
+
+html[data-amd-wallpaper-active="true"] .agy-shell > div:first-of-type {
+  z-index: 3;
+}
+
+/* GPU-composited scrolling over translucent wallpaper (120fps) */
+html[data-amd-wallpaper-active="true"] .agy-shell .overflow-y-auto {
+  will-change: scroll-position;
+}
+
+/* Clear opaque Antigravity 2.0 wrapper canvases without touching modals */
+html[data-amd-wallpaper-active="true"] .agy-sheet,
+html[data-amd-wallpaper-active="true"] .agy-inset-shell,
+html[data-amd-wallpaper-active="true"] .browser-hole-opaque,
+html[data-amd-wallpaper-active="true"] [data-main-content-body="true"],
+html[data-amd-wallpaper-active="true"] [class*="agy-inset-shell"],
+html[data-amd-wallpaper-active="true"] [class*="--shell-canvas"],
+html[data-amd-wallpaper-active="true"] .agy-shell div.absolute.bottom-0.pointer-events-none,
+html[data-amd-wallpaper-active="true"] .agy-shell [class*="z-50"] .pointer-events-none.right-full,
+html[data-amd-wallpaper-active="true"] .agy-shell .bg-background:not(.settings-modal-container):not(.settings-modal-container *) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Fallback for older / non-.agy-shell screens */
+html[data-amd-wallpaper-active="true"][data-amd-wp-host="body"] #root,
+html[data-amd-wallpaper-active="true"][data-amd-wp-host="body"] #app,
+html[data-amd-wallpaper-active="true"][data-amd-wp-host="body"] #root > div {
+  position: relative;
+  z-index: 1;
+  background-color: transparent !important;
+}
+
+html[data-amd-wallpaper-active="true"][data-amd-wp-host="body"] [data-testid="conversation-view"],
+html[data-amd-wallpaper-active="true"][data-amd-wp-host="body"] main {
+  background-color: rgba(10, 12, 18, var(--amd-wp-canvas-alpha, 0.26)) !important;
+}
+
+/* 4. Seamless Unified L-Glass spanning Sidebar + Top Titlebar (0 live backdrop-filter) */
+html[data-amd-wallpaper-active="true"][data-amd-wp-unified="true"] .agy-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: rgba(9, 11, 20, var(--amd-wp-sidebar-alpha, 0.34));
+  background-size: var(--amd-wp-fit, cover);
+  background-position: center;
+  background-repeat: no-repeat;
+  backdrop-filter: none !important;
+  will-change: transform;
+}
+
+html[data-amd-wallpaper-active="true"][data-amd-wp-unified="true"] .agy-shell aside,
+html[data-amd-wallpaper-active="true"][data-amd-wp-unified="true"] .agy-shell [data-sidebar="true"],
+html[data-amd-wallpaper-active="true"][data-amd-wp-unified="true"] .agy-shell .bg-sidebar,
+html[data-amd-wallpaper-active="true"][data-amd-wp-unified="true"] .agy-shell [data-main-content-header],
+html[data-amd-wallpaper-active="true"][data-amd-wp-unified="true"] .agy-shell [class*="@container/titlebar"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+}
+
+html[data-amd-wallpaper-active="true"][data-amd-wp-unified="true"] .agy-shell [class*="@container/titlebar"] {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-amd-wallpaper-active="true"][data-amd-wp-unified="false"][data-amd-wallpaper-scope="app"] .agy-shell aside,
+html[data-amd-wallpaper-active="true"][data-amd-wp-unified="false"][data-amd-wallpaper-scope="app"] .agy-shell [data-sidebar="true"],
+html[data-amd-wallpaper-active="true"][data-amd-wp-unified="false"][data-amd-wallpaper-scope="app"] .agy-shell .bg-sidebar {
+  background: rgba(9, 11, 20, var(--amd-wp-sidebar-alpha, 0.34)) !important;
+  backdrop-filter: none !important;
+}
+
+html[data-amd-wallpaper-active="true"][data-amd-wallpaper-scope="chat"] .agy-shell aside,
+html[data-amd-wallpaper-active="true"][data-amd-wallpaper-scope="chat"] .agy-shell [data-sidebar="true"],
+html[data-amd-wallpaper-active="true"][data-amd-wallpaper-scope="chat"] .agy-shell .bg-sidebar {
+  background: rgba(11, 13, 20, 0.94) !important;
+}
+
+/* Clean nested sidebar rows & fade sticky headers while scrolled */
+html[data-amd-wallpaper-active="true"] .agy-shell .bg-sidebar .bg-sidebar,
+html[data-amd-wallpaper-active="true"] .agy-shell [data-sidebar="true"] .bg-sidebar,
+html[data-amd-wallpaper-active="true"] .agy-shell .bg-sidebar [class*="group/headerbtn"],
+html[data-amd-wallpaper-active="true"] .agy-shell .bg-sidebar [class*="group/section-header"] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+html[data-amd-wallpaper-active="true"] .agy-shell .bg-sidebar .agy-scrolled > .w-full.relative > .bg-sidebar[style*="position: sticky"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.14s ease !important;
+}
+
+/* Crisp text contrast over detailed / bright wallpapers */
+html[data-amd-wallpaper-active="true"][data-amd-wp-enhance-text="true"] .agy-shell .bg-sidebar a,
+html[data-amd-wallpaper-active="true"][data-amd-wp-enhance-text="true"] .agy-shell .bg-sidebar span,
+html[data-amd-wallpaper-active="true"][data-amd-wp-enhance-text="true"] .agy-shell .bg-sidebar button,
+html[data-amd-wallpaper-active="true"][data-amd-wp-enhance-text="true"] .agy-shell [class*="@container/titlebar"] [data-testid="breadcrumb-segment"],
+html[data-amd-wallpaper-active="true"][data-amd-wp-enhance-text="true"] .agy-shell [class*="@container/titlebar"] [data-testid="pane-titlebar-toolbar"] button,
+html[data-amd-wallpaper-active="true"][data-amd-wp-enhance-text="true"] .agy-shell [class*="@container/titlebar"] [data-testid="pane-titlebar-toolbar"] span {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.88);
+}
+
+/* 5. Split Browser Hole Cutout (never cover live In-Built BrowserView) */
+html[data-amd-wallpaper-active="true"] body[data-has-browser-hole="true"] .agy-shell[data-amd-hole-active="1"] > :not([data-has-browser-hole="true"]):not([data-browser-hole]:not([data-browser-hole="false"])):not(.settings-modal-container),
+html[data-amd-wallpaper-active="true"] body[data-has-browser-hole="true"] .agy-shell[data-amd-hole-active="1"] .browser-hole-opaque:not([data-has-browser-hole="true"]),
+html[data-amd-wallpaper-active="true"] body[data-has-browser-hole="true"] .agy-shell[data-amd-hole-active="1"] [data-pane-id]:not([data-has-browser-hole="true"]),
+html[data-amd-wallpaper-active="true"] body[data-has-browser-hole="true"] .agy-shell[data-amd-hole-active="1"] [data-tiling-pane]:not([data-has-browser-hole="true"]),
+html[data-amd-wallpaper-active="true"] body[data-has-browser-hole="true"] .agy-shell[data-amd-hole-active="1"] [data-main-content-header]:not([data-has-browser-hole="true"]),
+html[data-amd-wallpaper-active="true"] body[data-has-browser-hole="true"] .agy-shell[data-amd-hole-active="1"] [data-side-panel-strip]:not([data-has-browser-hole="true"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Right-side Artifact / Diff panel translucent reading scrim */
+html[data-amd-wallpaper-active="true"] body:not([data-has-browser-hole="true"]) .agy-shell [data-side-panel-body="true"]:not([data-has-browser-hole="true"]):not([data-amd-has-hole="1"]) {
+  background: rgba(12, 14, 24, var(--amd-wp-card-alpha, 0.72)) !important;
+  backdrop-filter: none !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* 6. Custom Empty-Screen Greeting (zero React DOM mutation) */
+html[data-amd-wallpaper-active="true"] [data-amd-greeting] {
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+html[data-amd-wallpaper-active="true"] [data-amd-greeting]::after {
+  content: attr(data-amd-greeting);
+  font-family: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif !important;
+  font-size: clamp(22px, 2.2vw, 30px) !important;
+  line-height: 1.42 !important;
+  font-weight: 600 !important;
+  color: #f8fafc !important;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.90), 0 1px 4px rgba(0, 0, 0, 0.72) !important;
+  display: block !important;
+  text-align: center !important;
+  letter-spacing: 0.01em !important;
+  max-width: 820px;
+  margin: 0 auto;
+  white-space: normal !important;
+}
+
+/* 7. Keep code blocks, Monaco, terminals, modals & menus razor sharp */
+html[data-amd-wallpaper-active="true"] pre,
+html[data-amd-wallpaper-active="true"] .monaco-editor,
+html[data-amd-wallpaper-active="true"] .xterm {
+  background-color: rgba(12, 14, 22, 0.88) !important;
+}
+
+html[data-amd-wallpaper-active="true"] .settings-modal-container,
+html[data-amd-wallpaper-active="true"] [role="dialog"],
+html[data-amd-wallpaper-active="true"] [role="menu"],
+html[data-amd-wallpaper-active="true"] [role="listbox"],
+html[data-amd-wallpaper-active="true"] [data-mention-menu] {
+  background-color: rgba(16, 18, 28, 0.95) !important;
+  backdrop-filter: none !important;
+}
+
+html[data-amd-wallpaper-active="true"] [role="menu"][data-nested],
+html[data-amd-wallpaper-active="true"] [data-amd-usage-popover="1"] {
+  background-color: rgba(16, 18, 28, 0.985) !important;
+  z-index: 60 !important;
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #amd-wallpaper-backdrop .amd-wp-preset {
+    animation: none !important;
+  }
+}

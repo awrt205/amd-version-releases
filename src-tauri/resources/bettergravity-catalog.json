@@ -1,0 +1,1235 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-13T10:58:17.862Z",
+  "amdUnified": true,
+  "runtimeVersion": "2.0.0",
+  "bundledPets": 11,
+  "entries": [
+    {
+      "id": "ai-providers",
+      "kind": "plugin",
+      "name": "AI Providers (Multi-Provider BYOK)",
+      "description": "Đa nhà cung cấp AI (Groq, OpenAI, xAI, Mistral, DeepSeek, OpenRouter, Cerebras & Custom) với DPAPI KeyVault, logo màu chính thức, đổi model giữ nguyên phiên chat và Trung tâm tài liệu.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/ai-providers",
+      "bytes": 1101481,
+      "files": [
+        {
+          "name": "docs.bundle.json",
+          "bytes": 111277,
+          "sha256": "52d907cc12969e22f2050288c29d7ecc48f4f263d00e7a636fccc4dd7a95493c"
+        },
+        {
+          "name": "index.js",
+          "bytes": 643498,
+          "sha256": "903ff268cbff716370a9ac391b4856d8c3ef30756560d52c698c1d94cca784b4"
+        },
+        {
+          "name": "native-self-check.js",
+          "bytes": 14297,
+          "sha256": "01871a2418d8c0ce635e6c88145ab1fc04af0a684b644679568fd1de7153573a"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 360,
+          "sha256": "b85c277e330728ea933aad94b1bf0566048735fd13db6fd05e3d3d0be106c735"
+        },
+        {
+          "name": "providers.icons.json",
+          "bytes": 332049,
+          "sha256": "fe0f0fcb9b4cc27b13161047e47e43e86c7cd3f5c38cb53984af5cd33e45c111"
+        }
+      ]
+    },
+    {
+      "id": "animated-chat-frame",
+      "kind": "plugin",
+      "name": "Mod Khung Chat Động (Animated Chat)",
+      "description": "Ultra-premium animated chat frame mod for Antigravity: rotating neon/aurora/RGB composer borders, glassmorphic shimmer bubbles, spring entrances, AI thinking energy waves, and ambient particles.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/animated-chat-frame",
+      "bytes": 43278,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 21826,
+          "sha256": "469893dd74797f60237c0b537b50db84357f7af17ae11798de01b1b98e0989a6"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 381,
+          "sha256": "c8e6e89411a90c609f7f285ec1ebcb24939a136c3e583d005f727afe9c85eaf3"
+        },
+        {
+          "name": "styles/chat-frame.css",
+          "bytes": 21071,
+          "sha256": "704494344af888d9c6154525d5e0f4e2042ae7dd69992eb7f12264bccc6677fd"
+        }
+      ]
+    },
+    {
+      "id": "catppuccin-accent",
+      "kind": "plugin",
+      "name": "Catppuccin Accent",
+      "description": "Context-aware dynamic accent color switcher for Catppuccin themes. Only appears when Catppuccin is active.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/catppuccin-accent",
+      "bytes": 34643,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 28052,
+          "sha256": "f9c3f9c7f5598ff7429e64b3df43923c5e09d4955db1486da465713b9279e549"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 268,
+          "sha256": "8372fc02bbaff7537cef77a6e2d4fae1a88ccbaf3f905cbb8c8466c44191796b"
+        },
+        {
+          "name": "README.md",
+          "bytes": 831,
+          "sha256": "eee664505aab2ca0d17b3cf0d1a88cefc4c419e9b77b261cc635efacd6c37b4b"
+        },
+        {
+          "name": "styles/accent.css",
+          "bytes": 5492,
+          "sha256": "77890b11c9d91e986e23a8430ec0274f0cc00801772d0d5be41f6ae5b6d26b5b"
+        }
+      ]
+    },
+    {
+      "id": "compact",
+      "kind": "plugin",
+      "name": "Compact",
+      "description": "Trigger conversation compaction natively in Antigravity with a dedicated /compact slash command.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/compact",
+      "bytes": 20524,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 17137,
+          "sha256": "eca8993c6ab68eff3c8dda335abf21cb107005b60feb1d82534afa75595b072b"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 249,
+          "sha256": "1fcfe6e8c4b0e1f14aee7925a3be73ff9ced0e6d08aac350719d5ae40edcf3cc"
+        },
+        {
+          "name": "README.md",
+          "bytes": 1081,
+          "sha256": "599bc6dea9455b3d03bc38f49da525e47470a5ccea3193e7c7227572b4c7cea9"
+        },
+        {
+          "name": "styles/compact.css",
+          "bytes": 2057,
+          "sha256": "7c5c6fe85cf33d5ad2863723eab6fcb80bff135081f03649c8e4ea178c9ea0c1"
+        }
+      ]
+    },
+    {
+      "id": "computer-use",
+      "kind": "plugin",
+      "name": "Computer Use",
+      "description": "Control desktop apps on Windows through Computer Use, with the 7-spring cursor physics engine, Bezier trajectory planner, tool activity indicators, and computer-use tools from OpenAI Codex.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "platforms": [
+        "windows"
+      ],
+      "path": "community/plugins/computer-use",
+      "bytes": 986113,
+      "files": [
+        {
+          "name": "assets/agent-cursor.png",
+          "bytes": 1843,
+          "sha256": "c575bc277bab1b09518433aa465be98a8c04b305fe78ed674bf016bfa350e491"
+        },
+        {
+          "name": "assets/computer-history-plugin-icon.png",
+          "bytes": 34435,
+          "sha256": "efd663a71fcaef9c3ec97f9536a0a2b527d9c8c8a508a0a902b33431e625c426"
+        },
+        {
+          "name": "assets/computer-use-plugin-icon.png",
+          "bytes": 21091,
+          "sha256": "4274fafa25faaec8c7638a9a6a00db4d77fbaa81077e7d24dd447ae8ed5bf75d"
+        },
+        {
+          "name": "assets/computer.svg",
+          "bytes": 359,
+          "sha256": "ba87b32f635b215ef1085fe581f1898020665346fedd3a44b20a95543d5662f2"
+        },
+        {
+          "name": "assets/dialog-artwork-waiting-computer.png",
+          "bytes": 402010,
+          "sha256": "eb575ce0eb372e2afedafa68c818665a7130cfa1da4fa1a408592861c84e92dc"
+        },
+        {
+          "name": "assets/microsoft-excel-large.png",
+          "bytes": 70561,
+          "sha256": "ac046048bb27da1974eb11d88b22083326130d03b48eee993cf0a12e2a4487be"
+        },
+        {
+          "name": "assets/microsoft-powerpoint-large.png",
+          "bytes": 76980,
+          "sha256": "65c144cb1339f9056aaa32bf8c4f20cb99bf8a3bf5c373955b7ecd454ad4f17c"
+        },
+        {
+          "name": "assets/text-cursor-input.svg",
+          "bytes": 456,
+          "sha256": "7130b3a5836c27a3b0a503e6fe3ce688033597764509cbc1dee44b859e87ddbf"
+        },
+        {
+          "name": "assets/text-cursor.svg",
+          "bytes": 344,
+          "sha256": "76b5ce2a703bd3d3d49af684c9a2d4665e1683f26435736d0d508f7c9f9dbaf5"
+        },
+        {
+          "name": "bin/run-action.mjs",
+          "bytes": 2334,
+          "sha256": "eee74c56ff78157bed661773d366cf229e7b20af7134bdfd8eec32de559e9e8b"
+        },
+        {
+          "name": "bin/windows-native-runner.cs",
+          "bytes": 53091,
+          "sha256": "e543670683f6e4d6fd37dd1538682be7ac2a73bb4d21cdcdf2a585398ed439eb"
+        },
+        {
+          "name": "bin/windows-native-runner.exe",
+          "bytes": 29184,
+          "sha256": "5133c10e81c30a1dc1d4c3766d24f64ad4b736e69d7de47435f2da00fa240f73"
+        },
+        {
+          "name": "bin/windows-screen-overlay-debug.exe",
+          "bytes": 26112,
+          "sha256": "04861554d3f6c2b489d9c02dbdc838c0038d429f0f97e1e9cf2858914dd70569"
+        },
+        {
+          "name": "bin/windows-screen-overlay.cs",
+          "bytes": 57316,
+          "sha256": "de26ccef41e1c6040b585c6823ba8e1405171c197a862b440becbae9be440259"
+        },
+        {
+          "name": "bin/windows-screen-overlay.exe",
+          "bytes": 42496,
+          "sha256": "1922c15d218a000563f326c786e7c4f62a0164264fd5153d06ecac32e876f2cb"
+        },
+        {
+          "name": "core/approval-manager.js",
+          "bytes": 3482,
+          "sha256": "aa0a2540f96e7b26b10ea72317cc67417ed3be98608c40067f224d0d240dabdb"
+        },
+        {
+          "name": "core/capture-bridge.js",
+          "bytes": 3137,
+          "sha256": "98135af42cbdec299d19ee866decb23800d8121ddcfef32d8a4e174c9860b08d"
+        },
+        {
+          "name": "core/cua-service-bridge.js",
+          "bytes": 2802,
+          "sha256": "14012804504b92de4676b13bab58b1f225cceb2ab5429fe1d2c0bd62f2895a4c"
+        },
+        {
+          "name": "core/native-pipe-server.js",
+          "bytes": 6001,
+          "sha256": "a1b3d2d46781f93230c4ecbeaa8f31f85df0e379c78418bc4f1fda4702db8583"
+        },
+        {
+          "name": "core/types.ts",
+          "bytes": 1397,
+          "sha256": "f94638c6cd6de7c35ffe887bae465b98db4a02c39765be80aba6d22edc528ae9"
+        },
+        {
+          "name": "core/windows-capture-native-bridge.js",
+          "bytes": 5657,
+          "sha256": "023afb15045e2cc8397837d1c84371f83b8acba6b88a5d7fe7bb22ede9d81343"
+        },
+        {
+          "name": "core/windows-helper-transport.js",
+          "bytes": 6388,
+          "sha256": "0b0db969a832448c03d1afd41980d0752155c005c98856297ec1924d06301ec8"
+        },
+        {
+          "name": "core/windows-icon-extractor.js",
+          "bytes": 6039,
+          "sha256": "24d417f26d069ba705932744c52a77725e82b8dce9da388744916d4f5b8e7f4d"
+        },
+        {
+          "name": "core/windows-native-runner.js",
+          "bytes": 11331,
+          "sha256": "34b9b74bb6afbaaa2655ad7c54150eb250e96a8ca839b1d668a0edac415c7ffa"
+        },
+        {
+          "name": "cursor/agent-cursor.png",
+          "bytes": 1843,
+          "sha256": "c575bc277bab1b09518433aa465be98a8c04b305fe78ed674bf016bfa350e491"
+        },
+        {
+          "name": "cursor/cursor-asset.js",
+          "bytes": 4134,
+          "sha256": "2fad91e2f699fe1045324c1346d6913e2e3396630190a857e794e77c079878a1"
+        },
+        {
+          "name": "cursor/cursor-overlay.jsx",
+          "bytes": 1580,
+          "sha256": "afbe764bd9c5e0918da2c53c4e5153d31b1c7e5f19c9ea98351b457046c4c5b3"
+        },
+        {
+          "name": "cursor/cursor-physics.js",
+          "bytes": 11453,
+          "sha256": "ad54106230aa310c4f16f11a00dafd7ca0e3ebc22186065fa7f114cf786894b6"
+        },
+        {
+          "name": "index.js",
+          "bytes": 39210,
+          "sha256": "86ec121b74d64792e2147813aad08681a627c25c0f7c0fbee5e65e57d47de820"
+        },
+        {
+          "name": "mcp-server.cjs",
+          "bytes": 5151,
+          "sha256": "dd614d1d3589f812200a64f2c665a8d93c76993e6d920f7a6a892addbfbc652f"
+        },
+        {
+          "name": "package.json",
+          "bytes": 112,
+          "sha256": "beafb7c80fb7cd8969c43251fdda3be4fbc26bae218748cadbfc1e8b99494f35"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 378,
+          "sha256": "c38d161c0a764d63180abfdf999feebcea9c0e71514bcd4f96dd3bab378da367"
+        },
+        {
+          "name": "skills/computer-use/scripts/run_action.js",
+          "bytes": 1679,
+          "sha256": "60c8bceff98cea57dd6875f59c634670dd215c30b72c990a4879129cde96f42e"
+        },
+        {
+          "name": "skills/computer-use/scripts/run-action.mjs",
+          "bytes": 2334,
+          "sha256": "eee74c56ff78157bed661773d366cf229e7b20af7134bdfd8eec32de559e9e8b"
+        },
+        {
+          "name": "skills/computer-use/SKILL.md",
+          "bytes": 5052,
+          "sha256": "9a1bdb624a316c842c696632a8765fddc5b0a9372b8edbc752b6fc7e8c8b1ed1"
+        },
+        {
+          "name": "styles/computer-use.css",
+          "bytes": 6264,
+          "sha256": "5c3b512172482d9b971cfa650f039c0643b54683bbdfaff55c6c1119bbefe8a6"
+        },
+        {
+          "name": "tools/actions.js",
+          "bytes": 4936,
+          "sha256": "c153508e129759679ea49937a42e944aad779310d015f539732afe147e8f3e87"
+        },
+        {
+          "name": "tools/index.js",
+          "bytes": 13443,
+          "sha256": "3bceee87e77a5bf9359f649fed9490b790f30657f1cae38dc076612615c90259"
+        },
+        {
+          "name": "tools/schemas.js",
+          "bytes": 10871,
+          "sha256": "1104ef7f0e9ffa99e02dc262b40225046518e12f703726183622b0b480673161"
+        },
+        {
+          "name": "tools/tool-labels.js",
+          "bytes": 6801,
+          "sha256": "da4227d9da9b48815ec2203467d8bbc9729dfc75f9602f92a486842861d64747"
+        },
+        {
+          "name": "tools/windows-actions.js",
+          "bytes": 6026,
+          "sha256": "5066aba5ea25444384f6e17c46533653e1c0bfc4fa85ea0ba30775ea9b2758c2"
+        }
+      ]
+    },
+    {
+      "id": "discord-rich-presence",
+      "kind": "plugin",
+      "name": "Discord Rich Presence",
+      "description": "Shows on your Discord profile whether the Antigravity agent is working or idle, and for how long.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/discord-rich-presence",
+      "bytes": 4810,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 4590,
+          "sha256": "f723578d303b38ee3b73b2dff6fd93760648c368e990b47d8c1e86b7aa4c3143"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 220,
+          "sha256": "adcb67e56401e345d2d15485e7d5524f4f7bf35ef8275938397d43cb56895a78"
+        }
+      ]
+    },
+    {
+      "id": "fork-chat",
+      "kind": "plugin",
+      "name": "Fork Chat",
+      "description": "Fork any conversation from any assistant response or sidebar thread into a new branch or workspace, matching Codex and Claude Code.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/fork-chat",
+      "bytes": 73730,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 59485,
+          "sha256": "d3b0ea90267ca1957f12ae29fc7d2597e4dc94f67bef3bb3d42429d31aef6918"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 283,
+          "sha256": "9b4e716e3776779aaf8cafc423a459ceb30b2d29ab90083e63abcd262a92bb55"
+        },
+        {
+          "name": "README.md",
+          "bytes": 1757,
+          "sha256": "4b5b5045c22959a9f17eedef16f91f132767d365a7265cdbe2148c3fc1c051be"
+        },
+        {
+          "name": "styles/fork.css",
+          "bytes": 12205,
+          "sha256": "6ac2d9f2e93e5aa32dfd7e53161cdf861dab7896c21cf5c4ca15e4af25a0c31e"
+        }
+      ]
+    },
+    {
+      "id": "gemini-api-key",
+      "kind": "plugin",
+      "name": "Multi-Provider API Key (Groq / Gemini / OpenAI)",
+      "description": "Use your own Groq, Google Gemini, or OpenAI-compatible API keys directly inside Antigravity Desktop with automatic supported-model filtering, same-session model switching, and token usage tracking.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/gemini-api-key",
+      "bytes": 111830,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 111466,
+          "sha256": "9cba9e45c44427cf7466549b6c1f9de43a2575925e9ed08883f9a5cc153189a3"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 364,
+          "sha256": "4c232ec9e7022380a03026d164b4675a0c521d9791d1021e34062daf5c7c2c9a"
+        }
+      ]
+    },
+    {
+      "id": "gemini-app",
+      "kind": "plugin",
+      "name": "Gemini App",
+      "description": "Antigravity restyled after the Gemini app: the left sidebar, the model selector, the prompt box, and the conversation, with short model names on the prompt box pill and the agent's tools in the plus menu.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/gemini-app",
+      "bytes": 943330,
+      "files": [
+        {
+          "name": "assets/antigravity-mark.png",
+          "bytes": 11845,
+          "sha256": "542abd7837b05cc71400375f6fc5dac060c35fda05a3b7fa505713e3b7dd962a"
+        },
+        {
+          "name": "assets/docs-logo.png",
+          "bytes": 5950,
+          "sha256": "3544779ba1a03e393486f6a67ea91153023a40dffbbe66e496791e65b87dc2ea"
+        },
+        {
+          "name": "assets/google-symbols.woff2",
+          "bytes": 101476,
+          "sha256": "cd49d17a464b9904838aa0f8ced56cc5059e165f1dae0f02dd452e6013e49d43"
+        },
+        {
+          "name": "index.js",
+          "bytes": 390377,
+          "sha256": "eed37e36541957594f7fd0084b7cc62b6b530d6f36cbc719b5ab732a6200f656"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 19498,
+          "sha256": "5625e1bb49afd2649b93f408d15f6adc20eebf5453fbeb45aec741181bde218e"
+        },
+        {
+          "name": "styles/conversation.css",
+          "bytes": 75789,
+          "sha256": "1abb6d1b6bdb8bc326ebac73a5e3c4d66f68638f1c03cc3818e91d4ecfdbe7a3"
+        },
+        {
+          "name": "styles/dialog.css",
+          "bytes": 9263,
+          "sha256": "1affba6d385793c4bdb97ce9bffddb5d04b8a519cca2fb0664eddaa0db76f9f4"
+        },
+        {
+          "name": "styles/gemini-app.css",
+          "bytes": 2603,
+          "sha256": "111b0458af445d3967ec4650f850ccfd2f2202478ccc25ca0a04408b258907cd"
+        },
+        {
+          "name": "styles/history.css",
+          "bytes": 11335,
+          "sha256": "5b57cebd8e13b6c8ca4eb5ae1d010eee1b4a2d36835d7531840135c2f6a7cd88"
+        },
+        {
+          "name": "styles/home-composer.css",
+          "bytes": 9617,
+          "sha256": "82ab8467636c0754ffffdc39705f0e0c8780277371368558f1741f58b12c9ef5"
+        },
+        {
+          "name": "styles/home-glow.css",
+          "bytes": 3830,
+          "sha256": "0f10e32b01a5b1e88a0e9d57dce3e745a4f412f362a069f2d9abeeee6cf167a1"
+        },
+        {
+          "name": "styles/model-selector.css",
+          "bytes": 11499,
+          "sha256": "bd6ee9e03aef8458e3259c7dee92be4763be2f2636be63a0633a817232ce3f5b"
+        },
+        {
+          "name": "styles/plus-menu.css",
+          "bytes": 13444,
+          "sha256": "333b571b0cde54ea0231042520345160b62cb1a99c460c31589c1de4b3af2895"
+        },
+        {
+          "name": "styles/prompt-box.css",
+          "bytes": 36196,
+          "sha256": "1e462cc5a2a296665c03a86f43b069cfcd4b94b6a2e976eb4d0318ae74065348"
+        },
+        {
+          "name": "styles/question-box.css",
+          "bytes": 22063,
+          "sha256": "a6f1728676501a5e7d9424790285c761d3206f2ba521b19e5be38b913c37f92b"
+        },
+        {
+          "name": "styles/schedules.css",
+          "bytes": 43837,
+          "sha256": "20a90416f7919ab7f9e10e0ed5e26ad534153df8ec989b3bd1b50c138077bcac"
+        },
+        {
+          "name": "styles/sidebar.css",
+          "bytes": 131413,
+          "sha256": "d83c785dd20a1c5283aca648879c482ce4eed61aa7061842b66d7f057fd71d1a"
+        },
+        {
+          "name": "styles/skills-tab.css",
+          "bytes": 20204,
+          "sha256": "88cec72363d5771659324eb9e92fdbfe29ceb27586e849a3d139632a31ebafce"
+        },
+        {
+          "name": "styles/slash-menu.css",
+          "bytes": 8242,
+          "sha256": "5d1f11b93cf8fb8d01eed3e2eaddce2770d68778c062e8c4029cb92e335d69aa"
+        },
+        {
+          "name": "styles/tokens.css",
+          "bytes": 8122,
+          "sha256": "b1618889349e81c54453a075f0a79260039d8eb81b66973b0526f321f0698e68"
+        },
+        {
+          "name": "styles/tooltip.css",
+          "bytes": 6727,
+          "sha256": "7e35563fbdb902f1b32f92cb35f70a209ede92076bcf616171f43608ce82e39a"
+        }
+      ]
+    },
+    {
+      "id": "gemini-live",
+      "kind": "plugin",
+      "name": "Gemini Live",
+      "description": "Real-time voice and multimodal Gemini Live mode for Antigravity with coding agent handoff and custom model settings.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/gemini-live",
+      "bytes": 323227,
+      "files": [
+        {
+          "name": "assets/watercolor.webp",
+          "bytes": 41716,
+          "sha256": "ac60b5c330437bbf82aa76f88be84a39ad586d6a2a075e53f6cd72357c7af83f"
+        },
+        {
+          "name": "audio/live-session-cues.js",
+          "bytes": 6902,
+          "sha256": "7e50e2c57973a8b08f40a998c67a96f3af71d72edc0a9b2edf0cfc4352d3615f"
+        },
+        {
+          "name": "index.js",
+          "bytes": 171274,
+          "sha256": "cd8bf292407c03bfcf2963f10fb8ecbf0714b798a24f3971a66c95e964e1c3df"
+        },
+        {
+          "name": "orb/shaders.js",
+          "bytes": 26305,
+          "sha256": "fa8e222e8a905bb1c5906eb3941ea60f5638ca67b08eb0f252a1898352103683"
+        },
+        {
+          "name": "orb/watercolor-data.js",
+          "bytes": 55686,
+          "sha256": "c639805fc8adf488cc090a0f4f6b376dcda626273cb3930147176b18beae5ffc"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 277,
+          "sha256": "251ffe58a041605f5cc14f99d5601d8e8a4ff49716a921203a602ae9045c0625"
+        },
+        {
+          "name": "README.md",
+          "bytes": 2086,
+          "sha256": "589ef222bb2d2c5c3d1fcc82186af9c83235917dd4b25a4ddd4a0b803a6ee074"
+        },
+        {
+          "name": "styles/gemini-live.css",
+          "bytes": 18981,
+          "sha256": "5505f4ba3a691b97ecf6858aac19598a6dbdf92dc97f29a8a3d563dc5094e8ac"
+        }
+      ]
+    },
+    {
+      "id": "in-built-browser",
+      "kind": "plugin",
+      "name": "In Built Browser",
+      "description": "A tabbed browser in the right sidebar, shared with your model. Open websites and localhost, inspect pages, use browser computer controls, and leave visual feedback. Browser tools exist only while this plugin is enabled.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/in-built-browser",
+      "bytes": 803973,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 109728,
+          "sha256": "7177c60dec0136c5f88fe74db982e6c912dfab57daa27d84a94e4bf85001d4f1"
+        },
+        {
+          "name": "mcp-server.cjs",
+          "bytes": 4830,
+          "sha256": "d6d59ec38d2149fc87c7b9e6b8d000ca6a0274c41e34bfc9552858e903c85770"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 371,
+          "sha256": "bdd9ae7194a93f8cd5766120c2853c217df70b999c4a531e0241388795999d62"
+        },
+        {
+          "name": "README.md",
+          "bytes": 14417,
+          "sha256": "1fc9efdf338ca34098f1f97c3e1aa928e61fba0be2507a1b7f6ced45504015fa"
+        },
+        {
+          "name": "scripts/browser-client.mjs",
+          "bytes": 1909,
+          "sha256": "76787bcdfd959133aee98831ae3a568cb241c80a9463f3ff4832680277288a53"
+        },
+        {
+          "name": "scripts/run-action.mjs",
+          "bytes": 1110,
+          "sha256": "6b48dd636a2a3d046342aec65e830a3fb79243b2fa5592bd7a5ca608b2d0b8b6"
+        },
+        {
+          "name": "skills/in-built-browser/COMPATIBILITY.md",
+          "bytes": 5355,
+          "sha256": "bd5ea1c56e4a17f664f1ffaa05479833759629ed981fe15ce4621e33361129f7"
+        },
+        {
+          "name": "skills/in-built-browser/SKILL.md",
+          "bytes": 18235,
+          "sha256": "cc1e04df85c85e9830a9e6052851ca2bccc962e9e3ebcc673cb5f83aea9fc1e6"
+        },
+        {
+          "name": "styles/browser.css",
+          "bytes": 15814,
+          "sha256": "8d0b886555824f866d0cad4326753982c77e81f36b12bc54ed6349ddf546098a"
+        },
+        {
+          "name": "THIRD_PARTY_NOTICES.md",
+          "bytes": 3141,
+          "sha256": "04d36b1c6c74f61170b880a1959f6a953cebc10d5766a1a4a1ab457962731a63"
+        },
+        {
+          "name": "vendor/api.json",
+          "bytes": 59294,
+          "sha256": "fc7966ffbc9010252ad3ea745e061068bec3919efff860a87e6013a38a7e277f"
+        },
+        {
+          "name": "vendor/codex-browser-client.mjs",
+          "bytes": 150079,
+          "sha256": "41d89112e4c173cdc8dc3c7401aea2c5f7fd503bc8fd80e5cfe097c9402f50ad"
+        },
+        {
+          "name": "vendor/codex-browser-cursor.js",
+          "bytes": 25078,
+          "sha256": "a3ca6bf46d487e191e380b50dbae650b89a9a74f86c6aa7269ea60320f332004"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/accessibility.md",
+          "bytes": 4755,
+          "sha256": "294f2d77e6136348ef51b9d7e44a93d061c2c608c4f21a5a9bb6e8c07c4a523e"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/api-use-behavior.md",
+          "bytes": 3372,
+          "sha256": "e29aab4cfe47985c74bcfb82fbcb11935038c0a5069582e067fc20a4486cadab"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/api.json",
+          "bytes": 59294,
+          "sha256": "fc7966ffbc9010252ad3ea745e061068bec3919efff860a87e6013a38a7e277f"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/bootstrap-troubleshooting.md",
+          "bytes": 686,
+          "sha256": "a97391db76e47d43d8117dfb3d288ff1e757033210a4c9f8b0f598adc723f9d0"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/browser-control-interruption.md",
+          "bytes": 348,
+          "sha256": "9866bb6b076f3fbe3effd2b6f4742ac93dd5006a01505008f7879995f1fa72e4"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/browser-safety.md",
+          "bytes": 3332,
+          "sha256": "794445fc4f159c6c0871dfc45025e88132f9f7af9d10eab2e1d3b104c0173215"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/browser-troubleshooting.md",
+          "bytes": 934,
+          "sha256": "ed5ee56bf74895a7cc3cd2bf7f7fce58bfa023945057148c1382aecfe46b855a"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/capabilities/browser/management.md",
+          "bytes": 5945,
+          "sha256": "90be2b984c6ae6840f2ed548d8501e91b239ab0e8c5b380bbe2c72865d6e63ac"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/capabilities/browser/viewport.md",
+          "bytes": 1014,
+          "sha256": "c9857bf5aae8bfc73630751363ce27204792b88b1cd95d4da19c03833501921a"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/capabilities/browser/visibility.md",
+          "bytes": 888,
+          "sha256": "8cb1588084cd3372ffc78b8c500dfa2f359d8a63a3c250f014fd55fad7336b08"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/capabilities/tab/botDetection.md",
+          "bytes": 2717,
+          "sha256": "d41d0b7f86b7797e8d672e2dc8785b3fc224ef9d067513625e70b80c3d8db746"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/capabilities/tab/browserAuth.md",
+          "bytes": 18940,
+          "sha256": "8542e5fe3ff52219b90082887810e946a84ec47d6f15850807753087785bca21"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/capabilities/tab/cdp.md",
+          "bytes": 2232,
+          "sha256": "8e4d8cc937b7213d9c946f082762e31ece226b05ff42e49e535841c7209ac9a6"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/capabilities/tab/pageAssets.md",
+          "bytes": 1870,
+          "sha256": "aab1c766aa79202adcb79bb5539820b13f2f5ef5487a304fcf11ad74bbed06bc"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/chrome-file-upload-troubleshooting.md",
+          "bytes": 703,
+          "sha256": "8f36870b1311e1057de45129dd2490cae10b1fac664ca1ac3489dd8938c425d9"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/chrome-troubleshooting.md",
+          "bytes": 5130,
+          "sha256": "0928c0e57931ffcd77035104c5024f152461fa440fe16d8a2a0d4a3816f2e054"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/confirmations.md",
+          "bytes": 5903,
+          "sha256": "d1a2b39f6b5a572e579321f1ddc714378bba88ad23b6fef36ca2c896b84d55f5"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/documents.json",
+          "bytes": 3689,
+          "sha256": "92a95c6bcc8836ab3c2f15b9e7d0a36247682dda6807fd9fe0945f1be2e7a91b"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/file-uploads.md",
+          "bytes": 978,
+          "sha256": "1294d32fca1e441d815fe97c3ecef589f1ff64b4069ae1baa1c4aeba918e5b39"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/local-web-development.md",
+          "bytes": 349,
+          "sha256": "ad44b4b7616254d81842226a6c810687bda6e72199100f610ce35da319dd58a3"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/screenshots.md",
+          "bytes": 521,
+          "sha256": "183e3d7a51f7140d576f3f4e288137f8455cdbb80f0d16dac8f1b4f1ded1b70b"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/session-naming.md",
+          "bytes": 277,
+          "sha256": "5e531f2aa217b86c0ae8cdcee42c1420b05d56815cf616deea53eb220a6e1f06"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/tab-claiming-chrome.md",
+          "bytes": 2081,
+          "sha256": "d20cd423a643c7d549799f96e27fe603f2b8ba48c432a158ff380d4b679fdd3c"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/tab-cleanup-chrome.md",
+          "bytes": 1054,
+          "sha256": "2263892426ede75c68bd9bcd4926a00dfeb7ea39be3b0b77f3cda5aafe470d76"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/tab-cleanup-iab.md",
+          "bytes": 511,
+          "sha256": "ed44ebb724fb96d1170947e12cca679202d6f271cca325834641e649cb06b3a4"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/tab-mentions-iab.md",
+          "bytes": 1327,
+          "sha256": "8edb09007fc3310c488bee3af2996c417c05b7b4ad1d15286de8a3733152c1d7"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/visibility.md",
+          "bytes": 607,
+          "sha256": "a5668beb2001b85fb3f9847342dcf9b2d022bff17bb6dd70110f0cd3393d72f6"
+        },
+        {
+          "name": "vendor/codex-instructions/docs/webmcp.md",
+          "bytes": 542,
+          "sha256": "1ad87c2bb3f49e973ffd7e1c112aae8481b5976c00e62ec4d906502939c9186f"
+        },
+        {
+          "name": "vendor/codex-instructions/provenance.json",
+          "bytes": 4975,
+          "sha256": "bf29fd0dc3b8cb776464f4329de2f106bdd746c6504c9b8413481cb74c8623e5"
+        },
+        {
+          "name": "vendor/codex-instructions/skills/control-in-app-browser/agents/openai.yaml",
+          "bytes": 383,
+          "sha256": "9f7e6a788c0da250c3b09a67c026eedfcdb679afdbda99d993da50aa71d2e139"
+        },
+        {
+          "name": "vendor/codex-instructions/skills/control-in-app-browser/SKILL.md",
+          "bytes": 12906,
+          "sha256": "b115ac6d7eb3e74d3a8650105851a2c4c8dba72f268e34f71300da7eb28c448e"
+        },
+        {
+          "name": "vendor/codex-instructions/tool-descriptions.json",
+          "bytes": 18732,
+          "sha256": "2beaffa9fb1f95d58264ba19f270407efbec6785f7fe4195d423e44e97fbc272"
+        },
+        {
+          "name": "vendor/command-contracts.json",
+          "bytes": 57693,
+          "sha256": "eeae1da36074b0fbdcc4f95c16a639ea4663b3a181d3229a8e5e2b03b5640592"
+        },
+        {
+          "name": "vendor/cursor-provenance.json",
+          "bytes": 693,
+          "sha256": "4f94708335c837d946b0b536e25e745e2b5c54425d544839a04d36df629f6d93"
+        },
+        {
+          "name": "vendor/playwright-injected.js",
+          "bytes": 154236,
+          "sha256": "a04240e66def7ac4f43e003501c968ce722cae1b18848c028e4d95eca117d4d0"
+        },
+        {
+          "name": "vendor/PLAYWRIGHT-LICENSE",
+          "bytes": 11399,
+          "sha256": "7fab1461b41970ff376f1c9303a637076bfaaeb71cd12dd3a1c44aaf59a1a2b9"
+        },
+        {
+          "name": "vendor/provenance.json",
+          "bytes": 625,
+          "sha256": "4a6185526dd13a9e5a83ead702cbe22f8fdec9bbc4aec1e8e19827b680ca5e00"
+        },
+        {
+          "name": "vendor/WILLOW-LICENSE",
+          "bytes": 1068,
+          "sha256": "ac58caf713a4713f27573ca5fe9ef9826a94121ee519d4648852422624c3aa0e"
+        },
+        {
+          "name": "vendor/willow-testing-provenance.json",
+          "bytes": 692,
+          "sha256": "e4d8feab1891a3e4b51848860b5d6d8caa955b85f01a78701175f0dee6f43bb8"
+        },
+        {
+          "name": "vendor/ZOD-LICENSE",
+          "bytes": 1211,
+          "sha256": "178e32aa29ac8823a1dca33f85b048b3a549b46726547dd899b55b4f7945272f"
+        }
+      ]
+    },
+    {
+      "id": "langpack",
+      "kind": "plugin",
+      "name": "Việt hóa Antigravity",
+      "description": "Việt hóa 100% giao diện Google Antigravity Desktop, bước làm việc của Agent, menu chuột phải và đồng bộ ngôn ngữ suy luận AI (kèm nút tắt về Tiếng Anh gốc).",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/langpack",
+      "bytes": 453848,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 69395,
+          "sha256": "e4cf66d3332501c0dfd63ecdb50900663fe3f6868535e1a53e81084005419d9f"
+        },
+        {
+          "name": "locales/base.vi.json",
+          "bytes": 372376,
+          "sha256": "a225a31d8fadc3f5283a3edbe0d0b86677df74884e602349953ed54672c786b0"
+        },
+        {
+          "name": "locales/patterns.json",
+          "bytes": 11227,
+          "sha256": "4bc4dcf14c9310c68351eb43afd2a8b8caea3a6fbc448ffae1719386f6fc4158"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 364,
+          "sha256": "08cf183c21438e835cc72bb35ad0430ebe2e05aa51d7ce37d03896bd5bd360ab"
+        },
+        {
+          "name": "styles/langpack.css",
+          "bytes": 486,
+          "sha256": "2cd7664bae7fcf6f74862bc5915188569e6307b9d6a0f9753f94c3ca8e276746"
+        }
+      ]
+    },
+    {
+      "id": "pets",
+      "kind": "plugin",
+      "name": "Thú cưng tương tác (Pets)",
+      "description": "Thú cưng Pixel Art đồng hành kèm bảng kính mờ theo dõi trực tiếp các bước Antigravity đang làm, Giới hạn Context và Mức sử dụng theo thời gian thực.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/pets",
+      "bytes": 1665801,
+      "files": [
+        {
+          "name": "assets/rocky.webp",
+          "bytes": 978516,
+          "sha256": "81970d728fb0a024385298c47dd9128ee18e9eb9d1db84ccacd42edea9f3bd6a"
+        },
+        {
+          "name": "index.js",
+          "bytes": 402685,
+          "sha256": "b8213b61e49146159328c8f3d00f5445029d6a92d3528f9e143c6c79da56ae82"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 406,
+          "sha256": "16b78c8967c454f3438f2a6dca6c2e880ea618632cd37a3b1e407e7918b08e19"
+        },
+        {
+          "name": "skills/hatch-pet/LICENSE.txt",
+          "bytes": 10776,
+          "sha256": "4dd13869245e356246a5b770723247bbb80a8f07a181d1d3d873a1734297cdb9"
+        },
+        {
+          "name": "skills/hatch-pet/NOTICE.txt",
+          "bytes": 428,
+          "sha256": "aa19bddae9d23b5c3b4e7c311fe7276add591af8b441dd1c567e1840086b0cee"
+        },
+        {
+          "name": "skills/hatch-pet/references/animation-rows.md",
+          "bytes": 2583,
+          "sha256": "d27b08d599e73cf6a65a03d2b8ad49e9ad408e18292636164e7b2d2f1815615f"
+        },
+        {
+          "name": "skills/hatch-pet/references/codex-pet-contract.md",
+          "bytes": 1309,
+          "sha256": "5e0926414914dff26f3fd8fda4708d97a1a034b16c976d940fda349cb265c555"
+        },
+        {
+          "name": "skills/hatch-pet/references/qa-rubric.md",
+          "bytes": 2579,
+          "sha256": "46bd447611d101cca0d89692ee566cfd58abfea30d4cfb7749b2c930e0b7deaf"
+        },
+        {
+          "name": "skills/hatch-pet/references/workflow.md",
+          "bytes": 8249,
+          "sha256": "68db75cc89011f6f982bfea4e58aa6f47a81e70beb3819d3b1d8d30b3769d0b2"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/assemble_extended_atlas.py",
+          "bytes": 21877,
+          "sha256": "ca50b13d62858a660e1ae2d15649a1ccb565d03ee185539d22df0e121075eadc"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/combine_direction_blind_verdicts.py",
+          "bytes": 1962,
+          "sha256": "4dad56adaad032a4e6d070494b0ab2ca316429cf69363450f9fbf7135d1c2d42"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/compose_atlas.py",
+          "bytes": 5750,
+          "sha256": "a76d7c8b81033353004f5cafab8fa174c314f1d79158b69bc83a2f0bd6047fdf"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/compose_cardinal_anchor_strip.py",
+          "bytes": 1401,
+          "sha256": "e67ac9816a909cad136189bf23eddf8b16e0fcb430ade2262556bbd12db2bca5"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/derive_running_left_from_running_right.py",
+          "bytes": 5183,
+          "sha256": "ae42859720220fe8a407fc0dfff06e8344e535c6c8019220b1f63db7714baa77"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/despill_chroma_edges.py",
+          "bytes": 10839,
+          "sha256": "dc93a5e752f4100e55010205462a8e7272bac451ee7e29b525abd6157a7fe309"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/extract_cardinal_anchors.py",
+          "bytes": 5006,
+          "sha256": "55434d06bc328b1879d98c821f2586963910f89926f4dcbe92682b25555a8cde"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/extract_strip_frames.py",
+          "bytes": 13923,
+          "sha256": "86301292945550c4b2c318815c9bfd97a1f9b3fa4e83aea7b31bcfa2ca20e1f2"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/inspect_frames.py",
+          "bytes": 9454,
+          "sha256": "9ef930151ae845a3c9eb3c10dfc8da95947535d18c72992cff5f65081af4c30a"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/make_contact_sheet.py",
+          "bytes": 3652,
+          "sha256": "51e2085b8acb172dcdd5fff9993bdee413f3851b714229ca095dc99cd551aa96"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/make_direction_blind_qa_sheet.py",
+          "bytes": 5370,
+          "sha256": "52f2a29251872449fed51c7744c3f9f503274ee288eb23efc29a2c568b0d52bd"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/make_direction_qa_sheet.py",
+          "bytes": 4929,
+          "sha256": "823e81e0aece24d1d6537889c9daaa2660208ff52604509b24fd5e24e7302acb"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/measure_direction_continuity.py",
+          "bytes": 6706,
+          "sha256": "e24b7065af82eab5638f1fcdeb627d497391a2f1e9ba19801827d1db3a6d8c2d"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/pet_bridge.py",
+          "bytes": 6753,
+          "sha256": "ea81843220ce3e023be03eeb2d36d8ee99f201a3f86d753217adb34172e01e0a"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/prepare_pet_run.py",
+          "bytes": 51329,
+          "sha256": "6b99787361d71f85ac1e5029c19c26555751e3034fd9e59ea19faaac1315e6ad"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/render_animation_previews.py",
+          "bytes": 2547,
+          "sha256": "911e8813e1b79b7f9da44fae8a667c044818e8c71f41eaa4b280e91c78cde61e"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/validate_atlas.py",
+          "bytes": 10689,
+          "sha256": "ebbbc77cfbd27ef8476ac6fda716e864cf372a2ed4c2beb27ebdb2487e972194"
+        },
+        {
+          "name": "skills/hatch-pet/scripts/validate_direction_blind_verdicts.py",
+          "bytes": 3836,
+          "sha256": "7871667432918e0ffcdbb9beaf88a01c0af4b9e2809c5000f7b533a9ddc6e13d"
+        },
+        {
+          "name": "skills/hatch-pet/SKILL.md",
+          "bytes": 6066,
+          "sha256": "8ea453a2ecd58be68976385e8ceff9af204df1c6f3fceefb9d0a9da8e9154609"
+        },
+        {
+          "name": "styles/hud.css",
+          "bytes": 54265,
+          "sha256": "3b22a5f6cef41b6564bc1e70a98785a6aabd58376b2a7ee519f5e7dd278a0f06"
+        },
+        {
+          "name": "styles/library.css",
+          "bytes": 19123,
+          "sha256": "1d0a3761fa383288c886155b855f0744f62e7d0883d3d480abf4bc2d5e5581c0"
+        },
+        {
+          "name": "styles/pet.css",
+          "bytes": 7610,
+          "sha256": "4c6cf32360abeec48218ddeb98d9d175c4b28fa4002ec2ba7358b659b6b32650"
+        }
+      ]
+    },
+    {
+      "id": "team-swarm",
+      "kind": "plugin",
+      "name": "Team Swarm",
+      "description": "Teamwork 3 cột ngay trong 1 phiên Antigravity — nút bật/tắt gọn cạnh model dưới khung chat mở thành 3 lựa chọn model cùng hàng, pill chọn đích gửi phía trên khung chat và chia 3 cột hiển thị chạy song song chung phiên (0 iframe, 0 source-patch).",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/team-swarm",
+      "bytes": 175271,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 151947,
+          "sha256": "fb2459f0562ad48a9cfb1328b1d38f873f1ed38c5b1198c501722e1975f479b5"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 442,
+          "sha256": "75a599463b94afcd4f0ed2dc80ad7b9e5daaa9a6a147831a8c8bc05918c40bc2"
+        },
+        {
+          "name": "styles/team.css",
+          "bytes": 22882,
+          "sha256": "3c2e70f3fe42bdb420b9392cc651096301a392be0ce8292072043c0b4aadb968"
+        }
+      ]
+    },
+    {
+      "id": "timeslip",
+      "kind": "plugin",
+      "name": "Timeslip",
+      "description": "Interactive conversation timeline & context cards for Antigravity.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/timeslip",
+      "bytes": 211770,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 161430,
+          "sha256": "92033ef2d74b895aa7de47f9c83bf41410cbf687085b3ddd6e798bba2633c7c9"
+        },
+        {
+          "name": "LICENSE",
+          "bytes": 1875,
+          "sha256": "bde77184f755aac5c571f4dd011fdc208721896f459e1cbdb9fc147404cb99ca"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 266,
+          "sha256": "e9edb7c6ed3c81b03252c9088bbfe7eaad16d4a8b2918764c3dc410d17d9a5a3"
+        },
+        {
+          "name": "README.md",
+          "bytes": 1087,
+          "sha256": "4d20ca0405d9e1aa2a2f05b5e1b8ed40d8270d2c9c2aebe7fc6bfb3c70632c38"
+        },
+        {
+          "name": "styles/timeline.css",
+          "bytes": 47112,
+          "sha256": "bbcf9494035ece0f0155fc95e65b8916e9c8b21aa8d23a7a6f1efe2c9aff3f30"
+        }
+      ]
+    },
+    {
+      "id": "wallpaper-studio",
+      "kind": "plugin",
+      "name": "Ảnh nền & GIF động (Wallpaper Studio)",
+      "description": "Custom animated GIF, image, video, and GPU preset backgrounds with real-time glassmorphism, blur, and dim controls for Antigravity.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/wallpaper-studio",
+      "bytes": 46574,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 31800,
+          "sha256": "a752f21eb4df9f729377ae20b878deae8322e1284c752e2650b9cedd2774f8e3"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 323,
+          "sha256": "02aaa174db3291e1297da4683adcc2bfe0718dc3e8c36f1249eb10bdb3afd74f"
+        },
+        {
+          "name": "styles/wallpaper.css",
+          "bytes": 14451,
+          "sha256": "34912ae8e374a50ce435b900e33eb3a9c2c87ef9d37ccc3375baab9e40ee255f"
+        }
+      ]
+    },
+    {
+      "id": "yolo",
+      "kind": "plugin",
+      "name": "YOLO",
+      "description": "Sets Antigravity's native allow-all execution policy before a turn starts, including websites, MCP tools, commands, file permissions, and plan review.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/plugins/yolo",
+      "bytes": 14284,
+      "files": [
+        {
+          "name": "index.js",
+          "bytes": 11243,
+          "sha256": "55b7c028e4e63c8de6542c0ae37843145d27dc021c0cfa24a53b4d092dce6248"
+        },
+        {
+          "name": "plugin.json",
+          "bytes": 256,
+          "sha256": "ae56ad5f1c1bb25a1e466e8bde1a27eb675172c6e710401799013c2ba61ccff0"
+        },
+        {
+          "name": "README.md",
+          "bytes": 2785,
+          "sha256": "bbe13e45ca1e03b6b6fcd9e5b5d39e74239441b1c0a35e944d01420506b65520"
+        }
+      ]
+    },
+    {
+      "id": "catppuccin-turbo.css",
+      "kind": "theme",
+      "name": "Catppuccin Turbo",
+      "description": "Ultra-fast, host-aligned Catppuccin theme for Antigravity 2.0 / BetterGravity 3.0 with Mocha & Latte support.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/themes/catppuccin-turbo.css",
+      "bytes": 48794,
+      "files": [
+        {
+          "name": "catppuccin-turbo.css",
+          "bytes": 48794,
+          "sha256": "e2624aab34f99bc32e1c514ea255a324881edaac661e6ca7dc2380eddf284315"
+        }
+      ]
+    },
+    {
+      "id": "midnight.css",
+      "kind": "theme",
+      "name": "Midnight",
+      "description": "A quiet accent line, softer selection, and slimmer scrollbars.",
+      "version": "2.0.0",
+      "author": "AMD+",
+      "path": "community/themes/midnight.css",
+      "bytes": 1382,
+      "files": [
+        {
+          "name": "midnight.css",
+          "bytes": 1382,
+          "sha256": "41024157c5022a499bb7b96ad0b8953a9cc4ac029c53826eabfebdcfe2e2f1bd"
+        }
+      ]
+    }
+  ]
+}

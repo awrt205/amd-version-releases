@@ -1,0 +1,287 @@
+/*
+ * Pets — the sprite, living action animations, particles, and Gundam mecha effects.
+ */
+
+.bettergravity-pet {
+  position: fixed;
+  z-index: 2147483000;
+
+  /* Bigger crisp default size (~148px) */
+  --pet-width: 9.25rem;
+
+  width: var(--pet-width);
+  aspect-ratio: 192 / 208;
+
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-app-region: no-drag;
+  outline: none;
+}
+
+.bettergravity-pet[data-pet-dragging="true"] {
+  cursor: grabbing;
+}
+
+.bettergravity-pet__body {
+  width: 100%;
+  height: 100%;
+
+  background-image: var(--pet-sheet);
+  background-repeat: no-repeat;
+  background-size: 800% 1100%;
+
+  image-rendering: auto;
+
+  --pet-sprite-scale: 1;
+  --pet-launch-shift: 0px;
+  --pet-action-x: 0px;
+  --pet-action-y: 0px;
+  --pet-action-sx: 1;
+  --pet-action-sy: 1;
+  --pet-action-rot: 0deg;
+
+  transform:
+    translate3d(var(--pet-action-x), calc(var(--pet-launch-shift) + var(--pet-action-y)), 0)
+    rotate(var(--pet-action-rot))
+    scale(calc(var(--pet-sprite-scale) * var(--pet-action-sx)), calc(var(--pet-sprite-scale) * var(--pet-action-sy)));
+  transform-origin: 50% 85%;
+  will-change: transform;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+}
+
+.bettergravity-pet[data-pet="rocky"] .bettergravity-pet__body {
+  image-rendering: pixelated;
+}
+
+.bettergravity-pet[data-pet-dragging="true"] .bettergravity-pet__body {
+  --pet-launch-shift: -18px;
+  transition: transform 0.36s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.bettergravity-pet[data-pet="rocky"] {
+  --pet-sheet: url("../assets/rocky.webp");
+}
+
+/* ── Crisp HD Pixel-Art Gundam RX-Zero Rig Canvas ── */
+.bettergravity-pet[data-mecha-rig="true"] .bettergravity-pet__body {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.amd-gundam-rig-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 118%;
+  height: 118%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 6px 14px rgba(14, 165, 233, 0.34));
+}
+
+.bettergravity-pet[data-pet-action="gundam-ultimate"] .amd-gundam-rig-canvas,
+.bettergravity-pet[data-pet-action="gundam-boost-dash"] .amd-gundam-rig-canvas {
+  filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 30px rgba(244, 63, 94, 0.78));
+}
+
+/* ── Living Action States (Sit, Cheer, Nap, Gundam Flight / Overdrive) ── */
+.bettergravity-pet[data-pet-action="sit-play"] .bettergravity-pet__body {
+  animation: amd-pet-sit-sway 1.6s ease-in-out infinite;
+}
+
+.bettergravity-pet[data-pet-action="cheer-dance"] .bettergravity-pet__body {
+  animation: amd-pet-cheer-hop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.bettergravity-pet[data-pet-action="power-nap"] .bettergravity-pet__body {
+  animation: amd-pet-nap-breathe 2.6s ease-in-out infinite;
+  filter: brightness(0.94);
+}
+
+.bettergravity-pet[data-pet-action="gundam-fly"] .bettergravity-pet__body {
+  animation: amd-gundam-hover 1.1s ease-in-out infinite;
+  filter: drop-shadow(0 8px 16px rgba(56, 189, 248, 0.55));
+}
+
+.bettergravity-pet[data-pet-action="gundam-boost-dash"] .bettergravity-pet__body {
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 32px rgba(244, 63, 94, 0.7));
+}
+
+.bettergravity-pet[data-pet-action="gundam-charge"] .bettergravity-pet__body {
+  animation: amd-gundam-charge 0.9s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.85));
+}
+
+.bettergravity-pet[data-pet-action="gundam-ultimate"] .bettergravity-pet__body {
+  animation: amd-gundam-ultimate-vibe 0.16s ease-in-out infinite;
+  filter: drop-shadow(0 0 24px rgba(56, 189, 248, 1)) drop-shadow(0 0 42px rgba(250, 204, 21, 0.9));
+}
+
+/* ── Floating Emote & Speech Bubble ── */
+.amd-pet-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%) translateY(4px) scale(0.92);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 4;
+}
+
+.amd-pet-bubble.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.amd-pet-bubble.is-mecha {
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.94), rgba(15, 23, 42, 0.96));
+  border-color: rgba(56, 189, 248, 0.72);
+  color: #e0f2fe;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+}
+
+/* ── Local Particle Layer (Dust, Sparkles, Music, Zzz, Thruster Flames) ── */
+.amd-pet-fx {
+  position: absolute;
+  inset: -24px;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 3;
+}
+
+.amd-pet-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+  animation: amd-pet-particle-float 1.15s ease-out forwards;
+}
+
+.amd-pet-particle.is-dust {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(226, 232, 240, 0.75);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+  animation-duration: 0.55s;
+}
+
+.amd-pet-particle.is-thruster {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #38bdf8 48%, rgba(56, 189, 248, 0) 100%);
+  box-shadow: 0 0 12px #38bdf8;
+  animation-duration: 0.45s;
+}
+
+/* ── Fullscreen Click-Through Canvas for Gundam Ultimate Skill ── */
+.amd-pet-skill-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 2147482999;
+}
+
+@keyframes amd-pet-sit-sway {
+  0%, 100% {
+    transform: translate3d(0, 7px, 0) scale(1.05, 0.91) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(0, 9px, 0) scale(1.08, 0.88) rotate(2deg);
+  }
+}
+
+@keyframes amd-pet-cheer-hop {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.04, 0.94) rotate(0deg);
+  }
+  45% {
+    transform: translate3d(0, -18px, 0) scale(0.95, 1.07) rotate(-6deg);
+  }
+  70% {
+    transform: translate3d(0, -10px, 0) scale(0.98, 1.03) rotate(6deg);
+  }
+}
+
+@keyframes amd-pet-nap-breathe {
+  0%, 100% {
+    transform: translate3d(0, 8px, 0) scale(1.06, 0.89);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0) scale(1.1, 0.85);
+  }
+}
+
+@keyframes amd-gundam-hover {
+  0%, 100% {
+    transform: translate3d(0, -6px, 0) rotate(-3deg) scale(1.02);
+  }
+  50% {
+    transform: translate3d(0, -16px, 0) rotate(3deg) scale(1.04);
+  }
+}
+
+@keyframes amd-gundam-charge {
+  0%, 100% {
+    transform: translate3d(0, 4px, 0) scale(1.03, 0.95);
+  }
+  50% {
+    transform: translate3d(0, -2px, 0) scale(1.06, 1.02);
+  }
+}
+
+@keyframes amd-gundam-ultimate-vibe {
+  0%, 100% {
+    transform: translate3d(-1.5px, -10px, 0) scale(1.14);
+  }
+  50% {
+    transform: translate3d(1.5px, -12px, 0) scale(1.16);
+  }
+}
+
+@keyframes amd-pet-particle-float {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(var(--px0, 0px), var(--py0, 0px), 0) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--px1, 0px), var(--py1, -44px), 0) scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bettergravity-pet__body,
+  .bettergravity-pet[data-pet-dragging="true"] .bettergravity-pet__body {
+    transition: none;
+    animation: none !important;
+  }
+
+  .bettergravity-pet[data-pet-dragging="true"] .bettergravity-pet__body {
+    --pet-launch-shift: 0px;
+  }
+}

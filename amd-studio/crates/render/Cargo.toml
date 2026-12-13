@@ -1,0 +1,23 @@
+[package]
+name = "amds-render"
+description = "AMD+ Studio CPU video compositing: linear light, 32-bit float, premultiplied alpha."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.amdstudio]
+layer = 4
+wasm = true
+
+[dependencies]
+amds-core.workspace = true
+amds-color.workspace = true
+amds-timeline.workspace = true
+amds-media.workspace = true
+amds-ocio.workspace = true
+amds-track.workspace = true
+
+[lints]
+workspace = true

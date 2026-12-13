@@ -1,0 +1,1072 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-12",
+  "presets": [
+    {
+      "id": "groq",
+      "label": "Groq",
+      "wave": 1,
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": "/models/{model}",
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://console.groq.com/keys"
+      },
+      "rateLimit": { "style": "groq_day" },
+      "metadataMap": "groq",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_completion_tokens",
+        "streamOptions": true,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "formatParam": "reasoning_format",
+          "omitFormatFor": ["gpt-oss"],
+          "supportedEfforts": ["low", "medium", "high"],
+          "qwen3Efforts": ["none", "default", "low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning", "reasoning_content", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any",
+        "disallowFields": ["logprobs", "logit_bias", "top_logprobs", "message_name"],
+        "defaultInputBudget": 5200
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Hạn mức x-ratelimit-*: requests = mỗi ngày (RPD), tokens = mỗi phút (TPM). Không gửi reasoning_format cho GPT-OSS; qwen3 ánh xạ thẳng low/medium/high.",
+      "docs": [
+        "https://console.groq.com/docs/openai",
+        "https://console.groq.com/docs/reasoning",
+        "https://console.groq.com/docs/rate-limits",
+        "https://console.groq.com/docs/api-reference"
+      ]
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "wave": 1,
+      "baseUrl": "https://api.openai.com/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "responses": "/responses",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://platform.openai.com/api-keys"
+      },
+      "rateLimit": { "style": "openai_headers" },
+      "metadataMap": "basic",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_completion_tokens",
+        "streamOptions": true,
+        "supportsResponsesApi": true,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Dùng max_completion_tokens. reasoning_effort tùy từng model (gặp 400 sẽ tự học lại). Header x-ratelimit-* hiển thị đúng chuỗi reset trả về.",
+      "docs": [
+        "https://developers.openai.com/api/docs/guides/rate-limits",
+        "https://developers.openai.com/api/docs/guides/reasoning",
+        "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create"
+      ]
+    },
+    {
+      "id": "xai",
+      "label": "xAI",
+      "wave": 1,
+      "baseUrl": "https://api.x.ai/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/language-models",
+        "modelsFallback": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "responses": "/responses",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://console.x.ai"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "xai",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_completion_tokens",
+        "streamOptions": null,
+        "supportsResponsesApi": true,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high", "xhigh"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning"],
+        "replayReasoning": "none",
+        "toolCallId": "any",
+        "chatCompletionsDeprecated": true
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "xAI ghi Chat Completions là deprecated và khuyên dùng Responses API (/responses) để mang được reasoning mã hóa giữa các lượt. Có công tắc chuyển sang Responses API ngay trên thẻ xAI.",
+      "docs": [
+        "https://docs.x.ai/developers/rest-api-reference/inference/chat-completions",
+        "https://docs.x.ai/developers/model-capabilities/text/best-practices",
+        "https://docs.x.ai/developers/rest-api-reference/inference/models",
+        "https://docs.x.ai/developers/model-capabilities/text/reasoning"
+      ]
+    },
+    {
+      "id": "mistral",
+      "label": "Mistral AI",
+      "wave": 1,
+      "baseUrl": "https://api.mistral.ai/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://console.mistral.ai/api-keys"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "mistral",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["none", "low", "medium", "high"]
+        },
+        "reasoningOutput": ["content_chunks_thinking", "reasoning_content", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any",
+        "stripThinkingInHistory": true
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Khi suy luận bật, Mistral trả message.content / delta.content dạng mảng chunk (thinking + text). Lịch sử gửi lên chỉ giữ phần text.",
+      "docs": [
+        "https://docs.mistral.ai/getting-started/quickstarts/developer/first-api-request",
+        "https://docs.mistral.ai/capabilities/reasoning",
+        "https://docs.mistral.ai/api/endpoint/models"
+      ]
+    },
+    {
+      "id": "deepseek",
+      "label": "DeepSeek",
+      "wave": 1,
+      "baseUrl": "https://api.deepseek.com",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://platform.deepseek.com/api_keys"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "deepseek",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": true,
+        "reasoning": {
+          "param": "deepseek_thinking",
+          "perModel": true,
+          "supportedEfforts": ["low", "high", "max"],
+          "effortMap": { "low": "low", "medium": "high", "high": "max" }
+        },
+        "reasoningOutput": ["reasoning_content", "think_tags"],
+        "replayReasoning": "reasoning_content",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Tài liệu không dùng /v1 ở Base URL. Khi có tools, reasoning_content của lượt DeepSeek trước phải được gửi lại từ ReasoningLedger; không giới hạn RPM/TPM mà theo concurrency.",
+      "docs": [
+        "https://api-docs.deepseek.com/",
+        "https://api-docs.deepseek.com/guides/thinking_mode",
+        "https://api-docs.deepseek.com/api/list-models",
+        "https://api-docs.deepseek.com/quick_start/rate_limit"
+      ]
+    },
+    {
+      "id": "openrouter",
+      "label": "OpenRouter",
+      "wave": 1,
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {
+        "HTTP-Referer": "https://antigravity.google",
+        "X-OpenRouter-Title": "Antigravity"
+      },
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": "/key"
+      },
+      "keyHint": {
+        "prefix": "sk-or-v1-",
+        "keysUrl": "https://openrouter.ai/keys"
+      },
+      "rateLimit": { "style": "openrouter_key" },
+      "metadataMap": "openrouter",
+      "isIntermediary": true,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": true,
+        "reasoning": {
+          "param": "openrouter_reasoning",
+          "perModel": true,
+          "supportedEfforts": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+        },
+        "reasoningOutput": ["reasoning_details", "reasoning", "reasoning_content"],
+        "replayReasoning": "reasoning_details",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Hạn mức/credit đọc từ GET /api/v1/key. Tự ẩn trùng Gemini/Claude mặc định (có công tắc bật lại). Giữ nguyên reasoning_details chỉ cho đúng model gốc sinh ra.",
+      "docs": [
+        "https://openrouter.ai/docs/api/reference/overview",
+        "https://openrouter.ai/docs/use-cases/reasoning-tokens",
+        "https://openrouter.ai/docs/limits",
+        "https://openrouter.ai/docs/guides/overview/models"
+      ]
+    },
+    {
+      "id": "cerebras",
+      "label": "Cerebras",
+      "wave": 1,
+      "baseUrl": "https://api.cerebras.ai/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://cloud.cerebras.ai"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_completion_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning", "reasoning_content", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any",
+        "inlineImagesOnly": true,
+        "omitImageDetail": true
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Không hỗ trợ URL ảnh ngoài và image_url.detail (tự chuyển ảnh sang data URI). Tên header hạn mức tự phát hiện lúc chạy nếu có.",
+      "docs": [
+        "https://inference-docs.cerebras.ai/resources/openai",
+        "https://inference-docs.cerebras.ai/support/rate-limits"
+      ]
+    },
+    {
+      "id": "together",
+      "label": "Together AI",
+      "wave": 2,
+      "baseUrl": "https://api.together.ai/v1",
+      "regions": [
+        { "id": "global", "label": "Toàn cầu (api.together.ai)", "baseUrl": "https://api.together.ai/v1" },
+        { "id": "us", "label": "Chỉ xử lý tại Mỹ (us-api.together.ai)", "baseUrl": "https://us-api.together.ai/v1" }
+      ],
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://api.together.ai/settings/api-keys"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": true,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning", "reasoning_content", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Endpoint chính thức https://api.together.ai/v1 (domain cũ api.together.xyz vẫn chạy). Có vùng xử lý riêng tại Mỹ (us-api.together.ai). ID model dạng <provider>/<model>.",
+      "docs": [
+        "https://docs.together.ai/docs/openai-api-compatibility"
+      ]
+    },
+    {
+      "id": "fireworks",
+      "label": "Fireworks AI",
+      "wave": 2,
+      "baseUrl": "https://api.fireworks.ai/inference/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://fireworks.ai/account/api-keys"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": true,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "ID model dạng accounts/fireworks/models/... Hỗ trợ tương thích OpenAI Chat Completions tốc độ cao.",
+      "docs": [
+        "https://docs.fireworks.ai/tools-sdks/openai-compatibility"
+      ]
+    },
+    {
+      "id": "deepinfra",
+      "label": "DeepInfra",
+      "wave": 2,
+      "baseUrl": "https://api.deepinfra.com/v1/openai",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://deepinfra.com/dash/api_keys"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": true,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Endpoint tương thích OpenAI tại https://api.deepinfra.com/v1/openai. Tự phát hiện header hạn mức lúc chạy.",
+      "docs": [
+        "https://docs.deepinfra.com/chat/overview"
+      ]
+    },
+    {
+      "id": "sambanova",
+      "label": "SambaNova",
+      "wave": 2,
+      "baseUrl": "https://api.sambanova.ai/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://cloud.sambanova.ai/apis"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Tương thích OpenAI Chat Completions trên hạ tầng SambaNova Cloud.",
+      "docs": [
+        "https://docs.sambanova.ai/docs/en/get-started/api-keys-urls"
+      ]
+    },
+    {
+      "id": "huggingface",
+      "label": "Hugging Face",
+      "wave": 2,
+      "baseUrl": "https://router.huggingface.co/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://huggingface.co/settings/tokens"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": true,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Hugging Face Inference Providers router. Hỗ trợ chọn nhà chạy model qua hậu tố model:provider (vd :groq, :cheapest).",
+      "docs": [
+        "https://huggingface.co/docs/inference-providers/index"
+      ]
+    },
+    {
+      "id": "nvidia",
+      "label": "NVIDIA NIM",
+      "wave": 2,
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://build.nvidia.com"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": true,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "API NVIDIA Build / NIM tương thích OpenAI tại https://integrate.api.nvidia.com/v1.",
+      "docs": [
+        "https://build.nvidia.com"
+      ]
+    },
+    {
+      "id": "qwen",
+      "label": "Qwen (DashScope)",
+      "wave": 2,
+      "baseUrl": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "regions": [
+        { "id": "sg", "label": "Singapore (Quốc tế)", "baseUrl": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1" },
+        { "id": "us", "label": "Virginia (Mỹ)", "baseUrl": "https://dashscope-us.aliyuncs.com/compatible-mode/v1" },
+        { "id": "cn-bj", "label": "Bắc Kinh (Trung Quốc)", "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1" },
+        { "id": "cn-hk", "label": "Hồng Kông", "baseUrl": "https://cn-hongkong.dashscope.aliyuncs.com/compatible-mode/v1" }
+      ],
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://modelstudio.console.alibabacloud.com/?tab=playground#/api-key"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": true,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Mỗi vùng Alibaba Model Studio (Singapore, Virginia, Bắc Kinh, Hồng Kông) dùng khóa API riêng. Cũng có thể nhập Base URL workspace riêng ({WorkspaceId}....maas.aliyuncs.com).",
+      "docs": [
+        "https://www.alibabacloud.com/help/en/model-studio/base-url"
+      ]
+    },
+    {
+      "id": "moonshot",
+      "label": "Moonshot (Kimi)",
+      "wave": 2,
+      "baseUrl": "https://api.moonshot.ai/v1",
+      "regions": [
+        { "id": "intl", "label": "Quốc tế (api.moonshot.ai)", "baseUrl": "https://api.moonshot.ai/v1" },
+        { "id": "cn", "label": "Trung Quốc (api.moonshot.cn)", "baseUrl": "https://api.moonshot.cn/v1" }
+      ],
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://platform.moonshot.ai/console/api-keys"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "moonshot_thinking",
+          "perModel": true,
+          "supportedEfforts": ["none", "low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "think_tags"],
+        "replayReasoning": "reasoning_content",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Hỗ trợ vùng Quốc tế (api.moonshot.ai) và Trung Quốc (api.moonshot.cn). Bật/tắt chế độ thinking cho Kimi qua tham số thinking.",
+      "docs": [
+        "https://platform.kimi.ai/docs/api/overview"
+      ]
+    },
+    {
+      "id": "zai",
+      "label": "Z.ai (Zhipu GLM)",
+      "wave": 2,
+      "baseUrl": "https://api.z.ai/api/paas/v4",
+      "regions": [
+        { "id": "intl", "label": "Quốc tế (api.z.ai)", "baseUrl": "https://api.z.ai/api/paas/v4" },
+        { "id": "cn", "label": "Trung Quốc (open.bigmodel.cn)", "baseUrl": "https://open.bigmodel.cn/api/paas/v4" },
+        { "id": "coding", "label": "Gói Coding (api.z.ai/api/coding)", "baseUrl": "https://api.z.ai/api/coding/paas/v4" }
+      ],
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://z.ai/manage-apikey/apikey-list"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "moonshot_thinking",
+          "perModel": true,
+          "supportedEfforts": ["none", "low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Hỗ trợ 3 vùng: Quốc tế, Trung Quốc (BigModel) và gói Coding. Lưu ý: khóa gói Coding bắt buộc chọn vùng Coding.",
+      "docs": [
+        "https://docs.z.ai/api-reference/introduction"
+      ]
+    },
+    {
+      "id": "minimax",
+      "label": "MiniMax",
+      "wave": 2,
+      "baseUrl": "https://api.minimax.io/v1",
+      "regions": [
+        { "id": "intl", "label": "Quốc tế (api.minimax.io)", "baseUrl": "https://api.minimax.io/v1" },
+        { "id": "cn", "label": "Trung Quốc (api.minimaxi.com)", "baseUrl": "https://api.minimaxi.com/v1" }
+      ],
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://platform.minimax.io/user-center/basic-information/interface-key"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Hỗ trợ vùng Quốc tế (api.minimax.io) và Trung Quốc (api.minimaxi.com), có tham số reasoning_effort.",
+      "docs": [
+        "https://platform.minimax.io/docs/guides/text-generation"
+      ]
+    },
+    {
+      "id": "cohere",
+      "label": "Cohere",
+      "wave": 2,
+      "baseUrl": "https://api.cohere.ai/compatibility/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://dashboard.cohere.com/api-keys"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": false,
+        "reasoning": {
+          "param": "none",
+          "perModel": false
+        },
+        "reasoningOutput": ["reasoning_content", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Endpoint tương thích OpenAI của Cohere không nhận stream_options (mặc định tắt streamOptions, vẫn xác minh qua Kiểm tra sâu).",
+      "docs": [
+        "https://docs.cohere.com/docs/compatibility-api"
+      ]
+    },
+    {
+      "id": "perplexity",
+      "label": "Perplexity",
+      "wave": 2,
+      "baseUrl": "https://api.perplexity.ai/v2",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://www.perplexity.ai/settings/api"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": false,
+      "verifiedAt": "2026-12-12",
+      "notes": "Lưu ý: Sonar Chat Completions đã ngừng từ 27/09/2026. Tài liệu mới dùng https://api.perplexity.ai/v2; chỉ phục vụ trò chuyện (Chỉ chat, không dùng cho Agent).",
+      "docs": [
+        "https://docs.perplexity.ai/docs/sonar/openai-compatibility"
+      ]
+    },
+    {
+      "id": "github",
+      "label": "GitHub Models",
+      "wave": 2,
+      "baseUrl": "https://models.github.ai/inference",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      "endpoints": {
+        "models": "/models",
+        "modelsOriginPath": "/catalog/models",
+        "modelsFallback": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://github.com/settings/tokens"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "github",
+      "isIntermediary": true,
+      "quirks": {
+        "maxTokensField": "max_completion_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "GitHub PAT cần quyền models: read. Danh sách mô hình đọc từ GET https://models.github.ai/catalog/models, gọi suy luận tại /inference/chat/completions.",
+      "docs": [
+        "https://docs.github.com/en/rest/models/inference"
+      ]
+    },
+    {
+      "id": "azure_openai",
+      "label": "Azure OpenAI (v1)",
+      "wave": 3,
+      "baseUrl": "https://{resource}.openai.azure.com/openai/v1",
+      "regions": [
+        { "id": "azure-openai", "label": "Azure OpenAI (*.openai.azure.com)", "baseUrl": "https://{resource}.openai.azure.com/openai/v1" },
+        { "id": "azure-foundry", "label": "Azure AI Foundry (*.services.ai.azure.com)", "baseUrl": "https://{resource}.services.ai.azure.com/openai/v1" }
+      ],
+      "auth": { "style": "header", "name": "api-key" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "responses": "/responses",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://ai.azure.com"
+      },
+      "rateLimit": { "style": "openai_headers" },
+      "metadataMap": "basic",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_completion_tokens",
+        "streamOptions": true,
+        "supportsResponsesApi": true,
+        "stripQueryParams": ["api-version"],
+        "requiresDeploymentModel": true,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Azure OpenAI API v1 KHÔNG dùng tham số api-version (tự loại bỏ nếu có). Thay {resource} bằng tên resource Azure của bạn; tên model = tên deployment.",
+      "docs": [
+        "https://learn.microsoft.com/azure/foundry/openai/api-version-lifecycle"
+      ]
+    },
+    {
+      "id": "ollama",
+      "label": "Ollama (Cục bộ)",
+      "wave": 3,
+      "baseUrl": "http://localhost:11434/v1",
+      "regions": null,
+      "auth": { "style": "none" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "modelDetailOriginPath": "/api/show",
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://ollama.com/download"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "ollama",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": true,
+        "defaultDummyApiKey": "ollama",
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning", "reasoning_content", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Chạy mô hình cục bộ qua Ollama (không cần khóa API, tự gửi Bearer ollama). Tự đọc khả năng tools / vision / thinking và context_length từ POST /api/show.",
+      "docs": [
+        "https://docs.ollama.com/api/openai-compatibility"
+      ]
+    },
+    {
+      "id": "lmstudio",
+      "label": "LM Studio (Cục bộ)",
+      "wave": 3,
+      "baseUrl": "http://localhost:1234/v1",
+      "regions": null,
+      "auth": { "style": "none" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelsOriginPath": "/api/v1/models",
+        "modelsFallback": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": "https://lmstudio.ai"
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "lmstudio",
+      "isIntermediary": false,
+      "quirks": {
+        "maxTokensField": "max_tokens",
+        "streamOptions": true,
+        "defaultDummyApiKey": "lm-studio",
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Chạy mô hình cục bộ qua LM Studio Server (>= 0.4.0, không cần khóa API). Tự đọc metadata chi tiết từ GET /api/v1/models (fallback /v1/models).",
+      "docs": [
+        "https://lmstudio.ai/docs/developer/openai-api",
+        "https://lmstudio.ai/docs/app/api/endpoints/rest"
+      ]
+    },
+    {
+      "id": "amdplus_gateway",
+      "label": "AMD+ Gateway",
+      "wave": 3,
+      "baseUrl": "http://127.0.0.1:8317/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": null
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": true,
+      "quirks": {
+        "maxTokensField": "max_completion_tokens",
+        "streamOptions": true,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning_content", "reasoning", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Kết nối trực tiếp tới cổng Local Access (Dịch vụ API cục bộ) đang chạy trong ứng dụng AMD+ trên loopback 127.0.0.1 để dùng lại các tài khoản đã cấu hình.",
+      "docs": []
+    },
+    {
+      "id": "custom",
+      "label": "OpenAI-Compatible",
+      "wave": 1,
+      "baseUrl": "https://api.openai.com/v1",
+      "regions": null,
+      "auth": { "style": "bearer" },
+      "extraHeaders": {},
+      "endpoints": {
+        "models": "/models",
+        "modelDetail": null,
+        "chat": "/chat/completions",
+        "keyInfo": null
+      },
+      "keyHint": {
+        "prefix": null,
+        "keysUrl": null
+      },
+      "rateLimit": { "style": "none" },
+      "metadataMap": "basic",
+      "isIntermediary": true,
+      "quirks": {
+        "maxTokensField": "max_completion_tokens",
+        "streamOptions": null,
+        "reasoning": {
+          "param": "reasoning_effort",
+          "perModel": true,
+          "supportedEfforts": ["low", "medium", "high"]
+        },
+        "reasoningOutput": ["reasoning", "reasoning_content", "think_tags"],
+        "replayReasoning": "none",
+        "toolCallId": "any"
+      },
+      "agentReady": true,
+      "verifiedAt": "2026-12-12",
+      "notes": "Nhà cung cấp OpenAI-Compatible tùy chỉnh. Hỗ trợ tự tải icon từ domain gốc (bật mặc định) và đo thử khả năng model.",
+      "docs": []
+    }
+  ]
+}

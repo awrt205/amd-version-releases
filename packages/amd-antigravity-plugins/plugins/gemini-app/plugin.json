@@ -1,0 +1,106 @@
+{
+  "name": "Gemini App",
+  "description": "Antigravity restyled after the Gemini app: the left sidebar, the model selector, the prompt box, and the conversation, with short model names on the prompt box pill and the agent's tools in the plus menu.",
+  "version": "2.0.0",
+  "author": "AMD+",
+  "main": "index.js",
+  "styles": "styles/gemini-app.css",
+  "patches": [
+    {
+      "note": "The hook behind the fading edges of every scrolling area watches the scroller and each of its children for resizes, and watches for rows being added or removed. Coalesce the notifications to one measurement per frame so switching chats and collapsing the rail measure at most once per paint.",
+      "find": "startThreshold",
+      "replace": [
+        {
+          "match": "var (\\w+)=new ResizeObserver\\((\\w+)\\);\\1\\.observe\\((\\w+)\\);Array\\.from\\(\\3\\.children\\)\\.forEach\\((\\w+)=>\\1\\.observe\\(\\4\\)\\);",
+          "with": "var bgFrame=0,bgSoon=function(){bgFrame||(bgFrame=requestAnimationFrame(function(){bgFrame=0;$2()}))};var $1=new ResizeObserver(bgSoon);$1.observe($3);Array.from($3.children).forEach($4=>$1.observe($4));"
+        },
+        {
+          "match": "\\b(\\w+) instanceof Element&&(\\w+)\\.unobserve\\(\\1\\)\\}\\);(\\w+)\\(\\)\\}\\);(\\w+)\\.observe\\((\\w+),\\s*\\{childList:!0\\}\\);\\3\\(\\);return\\(\\)=>\\{\\2\\.disconnect\\(\\);\\4\\.disconnect\\(\\)\\}",
+          "with": "$1 instanceof Element&&$2.unobserve($1)});bgSoon()});$4.observe($5,{childList:!0});$3();return()=>{bgFrame&&cancelAnimationFrame(bgFrame);$2.disconnect();$4.disconnect()}"
+        }
+      ]
+    },
+    {
+      "note": "Group native conversation-list row measurements before notifying React of their sizes. Ref attachment, ResizeObserver registration, existing size caches, scrolling rules, and measured values are unchanged. Jobs run in a microtask before paint; removed or reused rows are ignored. Other virtual lists keep the native path.",
+      "find": "this.elementsCache=new Map",
+      "replace": [
+        {
+          "match": "var (\\w+)=class\\{constructor\\((\\w+)\\)\\{this\\.unsubs=\\[\\];this\\.targetWindow=this\\.scrollElement=null;",
+          "with": "var bgRowJobs=null;function bgRowCurrent(instance,node,job){return node.isConnected&&instance.elementsCache.get(job.key)===node&&instance.indexFromElement(node)===job.index&&instance.options.getItemKey(job.index)===job.key}function bgRowRun(){var jobs=bgRowJobs;bgRowJobs=null;var reads=[];jobs.forEach(function(nodes,instance){nodes.forEach(function(job,node){if(bgRowCurrent(instance,node,job)&&(!instance.isScrolling||instance.scrollState)&&instance.shouldMeasureDuringScroll(job.index))reads.push([instance,node,job,instance.options.measureElement(node,void 0,instance)])})});for(var read of reads)if(bgRowCurrent(read[0],read[1],read[2]))read[0].resizeItem(read[2].index,read[3])}function bgRowMeasure(instance,node,index){var id=instance.scrollElement?.getAttribute?.(\"data-testid\");if(id!==\"conversation-list-sidebar\"&&id!==\"conversation-list-history\"){instance.resizeItem(index,instance.options.measureElement(node,void 0,instance));return}if(!bgRowJobs){bgRowJobs=new Map();queueMicrotask(bgRowRun)}var jobs=bgRowJobs.get(instance);if(!jobs)bgRowJobs.set(instance,jobs=new Map());jobs.set(node,{index:index,key:instance.options.getItemKey(index)})}var $1=class{constructor($2){this.unsubs=[];this.targetWindow=this.scrollElement=null;"
+        },
+        {
+          "match": "this\\.resizeItem\\((\\w+),this\\.options\\.measureElement\\((\\w+),\\s*void 0,this\\)\\)",
+          "with": "bgRowMeasure(this,$2,$1)"
+        }
+      ]
+    },
+    {
+      "note": "Disable automatic following of growing responses and steps inside conversations while Gemini App is running (Antigravity 2.40+ hN scroll hook). Preserves initial positioning, explicit jump-to-bottom, native user-scroll handling, and smooth/instant behavior. Remaining scroll requests are coalesced and all layout reads precede writes.",
+      "find": "showScrollTopButton:",
+      "replace": [
+        {
+          "match": "(var \\w+=\\(\\{threshold:\\w+=25,smoothScroll:(\\w+)=!1,[\\s\\S]{1,1200}?)(\\w+)=\\(0,(\\w+)\\.useCallback\\)\\(\\((\\w+)=!1\\)=>\\{var (\\w+)=(\\w+)\\.current;if\\(\\6\\)\\{var (\\w+)=\\6\\.scrollHeight,(\\w+)=Math\\.max\\(0,\\8-\\6\\.clientHeight\\),(\\w+)=Math\\.min\\((\\w+)\\.current,\\6\\.scrollTop\\);\\2\\?\\6\\.scrollTo\\(\\{top:\\8,behavior:\"smooth\"\\}\\):\\s*\\6\\.scrollTo\\(\\{top:\\8,behavior:\"instant\"\\}\\);\\8=\\6\\.scrollTop;\\11\\.current=\\8;(\\w+)\\.current=\\9;\\5&&\\(\\5=\\8!==\\10\\?\\8:\\9,\\5>\\10\\+\\.5&&(\\w+)\\.set\\(\\6,\\{minTop:\\10,targetTop:\\5,smooth:\\2,markedAt:performance\\.now\\(\\)\\}\\)\\)\\}\\},\\[\\2\\]\\)([\\s\\S]{1,2800}?)(\\w+=\\(0,\\4\\.useCallback\\)\\(\\(\\)=>\\{[\\s\\S]{1,260}?\\w+\\.current\\|\\|\\s*)\\3\\(\\)(\\},\\[\\3,[\\w,]+\\]\\);[\\s\\S]{1,350}?return\\{viewportRef:\\7,contentRef:\\w+,forceScrollToBottom:\\w+,forceScrollToTop:\\w+,stopAutoScroll:\\w+,isFollowing:\\w+,showScrollButton:\\w+,showScrollTopButton:\\w+\\}\\};)",
+          "with": "var bgScrollJobs=null,bgScrollSeen=new WeakSet();function bgScrollAllowed(node,manual){return !globalThis.__bettergravityGeminiSendEntrance?.ownsViewport(node)&&(manual||!globalThis.__bettergravityGeminiManualScroll||!node.closest('[data-testid=\"conversation-view\"]'))}function bgScrollRun(){var jobs=bgScrollJobs;bgScrollJobs=null;var reads=[];jobs.forEach(function(job){if(job.ref.current===job.node&&job.node.isConnected&&bgScrollAllowed(job.node,job.manual))reads.push([job,job.node.scrollHeight,job.node.clientHeight,job.node.scrollTop])});for(var read of reads){var job=read[0],node=job.node;if(job.ref.current===node&&node.isConnected&&bgScrollAllowed(node,job.manual))job.apply(node,read[1],read[2],read[3])}}function bgScrollSoon(ref,smooth,manual,apply){var node=ref.current;if(!node)return;manual===!0&&globalThis.__bettergravityGeminiSendEntrance?.interruptScroll(node);var initial=!bgScrollSeen.has(node);bgScrollSeen.add(node);manual=!!manual||initial;if(!bgScrollAllowed(node,manual))return;if(!bgScrollJobs){bgScrollJobs=new Map();queueMicrotask(bgScrollRun)}var previous=bgScrollJobs.get(ref);bgScrollJobs.set(ref,{ref:ref,node:node,smooth:smooth,manual:manual||!!(previous&&previous.node===node&&previous.manual),apply:apply})}$1$3=(0,$4.useCallback)(($5=!1,bgManual=!1)=>{bgScrollSoon($7,$2,bgManual,($6,$8,bgH,bgTop)=>{var $9=Math.max(0,$8-bgH),$10=Math.min($11.current,bgTop);$2?$6.scrollTo({top:$8,behavior:\"smooth\"}):$6.scrollTo({top:$8,behavior:\"instant\"});$8=$6.scrollTop;$11.current=$8;$12.current=$9;$5&&($5=$8!==$10?$8:$9,$5>$10+.5&&$13.set($6,{minTop:$10,targetTop:$5,smooth:$2,markedAt:performance.now()}))})},[$2])$14$15$3(!1,!0)$16"
+        }
+      ]
+    },
+    {
+      "note": "Reuse the native artifact and command-palette projections when revisiting an unchanged artifact list. Each projection owns a separate cache with weak array keys and at most four recent lists. Entry identity, URI, timestamp object/fields, ordering, and workspace are checked before reuse.",
+      "find": "Failed to get ARI for artifact:",
+      "replace": [
+        {
+          "match": "(var \\w+=)(\\(\\)=>\\{var (\\w+)=\\w+\\(\\);\\3=\\w+\\(\\3\\);var (\\w+)=\\w+\\(\\3,\\w+\\),(\\w+)=\\w+\\(\\);return\\(0,\\w+\\.useMemo\\)\\()(\\(\\)=>\\4\\?\\4\\.map\\(\\w+=>\\{try\\{var \\w+=\\w+\\(\\w+\\.artifactAbsoluteUri,\\5\\)\\}catch\\{console\\.error\\(\"Failed to get ARI for artifact:\",\\w+\\.artifactAbsoluteUri\\);return\\}[\\s\\S]{1,350}?\\}\\)\\.filter\\(\\w+=>\\w+!==void 0\\):\\[\\])(,\\[\\4,\\5\\]\\)\\})",
+          "with": "$1(()=>{var bgArtifactProjection=((function artifactCache(sorted){const cache=new WeakMap;let recent=[];const plain=value=>value&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null);const field=(value,key)=>{const descriptor=Object.getOwnPropertyDescriptor(value,key);if(descriptor&&!(\"value\"in descriptor))throw 0;return descriptor?.value};const inspect=(list,previous)=>{if(previous&&previous.length!==list.length*5)return null;const rows=previous?null:[];for(let i=0;i<list.length;i++){const item=field(list,i);if(!plain(item))return null;const uri=field(item,\"artifactAbsoluteUri\");if(typeof uri!==\"string\")return null;const edited=sorted?field(item,\"lastEdited\"):void 0;if(edited!=null&&!plain(edited))return null;const seconds=edited==null?void 0:field(edited,\"seconds\");const nanos=edited==null?void 0:field(edited,\"nanos\");if(seconds!=null&&(typeof seconds===\"object\"||typeof seconds===\"function\")||nanos!=null&&(typeof nanos===\"object\"||typeof nanos===\"function\"))return null;const offset=i*5;if(previous){if(item!==previous[offset]||uri!==previous[offset+1]||edited!==previous[offset+2]||!Object.is(seconds,previous[offset+3])||!Object.is(nanos,previous[offset+4]))return null}else rows.push(item,uri,edited,seconds,nanos)}return previous||rows};return(list,workspace,build)=>{if(!Array.isArray(list)||typeof WeakRef!==\"function\"||workspace!=null&&typeof workspace!==\"string\")return build();let entry=cache.get(list);try{if(entry&&Object.is(entry.workspace,workspace)&&inspect(list,entry.rows)){recent=recent.filter(ref=>ref.deref()&&ref.deref()!==list);recent.push(new WeakRef(list));return entry.value}}catch{}cache.delete(list);const value=build();if(!sorted&&value.length!==list.length)return value;try{const rows=inspect(list);if(rows){recent=recent.filter(ref=>ref.deref()&&ref.deref()!==list);recent.push(new WeakRef(list));if(recent.length>4){const oldest=recent.shift().deref();if(oldest)cache.delete(oldest)}cache.set(list,{workspace,rows,value})}}catch{}return value}}))(!1);return $2()=>bgArtifactProjection($4,$5,$6)$7})()"
+        },
+        {
+          "match": "(var \\w+=)(\\(\\{collapsible:\\w+,showCountBadge:\\w+,cascadeId:\\w+\\}\\)=>\\{var \\w+=\\w+\\(\\w+\\),(\\w+)=\\w+\\(\\w+,\\w+\\),\\w+=\\w+\\(\\w+\\),\\w+=\\(0,\\w+\\.useMemo\\)\\()(\\(\\)=>\\{if\\(\\3\\)return\\[\\.\\.\\.\\3\\][\\s\\S]{1,400}?\\.sort\\(\\(\\w+,\\w+\\)=>\\(\\w+\\.lastEdited\\?\\w+\\(\\w+\\.lastEdited\\)\\.getTime\\(\\):0\\)-\\(\\w+\\.lastEdited\\?\\w+\\(\\w+\\.lastEdited\\)\\.getTime\\(\\):0\\)\\)\\})(,\\[\\3\\]\\);return \\w+\\?\\w+\\.createElement\\(\\w+,\\{title:\"Artifacts\"[\\s\\S]{1,250}?:null\\})",
+          "with": "$1(()=>{var bgArtifactProjection=((function artifactCache(sorted){const cache=new WeakMap;let recent=[];const plain=value=>value&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null);const field=(value,key)=>{const descriptor=Object.getOwnPropertyDescriptor(value,key);if(descriptor&&!(\"value\"in descriptor))throw 0;return descriptor?.value};const inspect=(list,previous)=>{if(previous&&previous.length!==list.length*5)return null;const rows=previous?null:[];for(let i=0;i<list.length;i++){const item=field(list,i);if(!plain(item))return null;const uri=field(item,\"artifactAbsoluteUri\");if(typeof uri!==\"string\")return null;const edited=sorted?field(item,\"lastEdited\"):void 0;if(edited!=null&&!plain(edited))return null;const seconds=edited==null?void 0:field(edited,\"seconds\");const nanos=edited==null?void 0:field(edited,\"nanos\");if(seconds!=null&&(typeof seconds===\"object\"||typeof seconds===\"function\")||nanos!=null&&(typeof nanos===\"object\"||typeof nanos===\"function\"))return null;const offset=i*5;if(previous){if(item!==previous[offset]||uri!==previous[offset+1]||edited!==previous[offset+2]||!Object.is(seconds,previous[offset+3])||!Object.is(nanos,previous[offset+4]))return null}else rows.push(item,uri,edited,seconds,nanos)}return previous||rows};return(list,workspace,build)=>{if(!Array.isArray(list)||typeof WeakRef!==\"function\"||workspace!=null&&typeof workspace!==\"string\")return build();let entry=cache.get(list);try{if(entry&&Object.is(entry.workspace,workspace)&&inspect(list,entry.rows)){recent=recent.filter(ref=>ref.deref()&&ref.deref()!==list);recent.push(new WeakRef(list));return entry.value}}catch{}cache.delete(list);const value=build();if(!sorted&&value.length!==list.length)return value;try{const rows=inspect(list);if(rows){recent=recent.filter(ref=>ref.deref()&&ref.deref()!==list);recent.push(new WeakRef(list));if(recent.length>4){const oldest=recent.shift().deref();if(oldest)cache.delete(oldest)}cache.set(list,{workspace,rows,value})}}catch{}return value}}))(!0);return $2()=>bgArtifactProjection($3,null,$4)$5})()"
+        }
+      ]
+    },
+    {
+      "note": "Opt the native CustomMarkdown renderer into Gemini's streaming reveal while this plugin is running (Antigravity 2.40+ TN component). Composes bgGeminiReveal.ref safely with the native container ref, wires rehype/components, and falls back to native when Gemini App is disabled.",
+      "find": "displayName=\"CustomMarkdown\"",
+      "replace": [
+        {
+          "match": "((?:var |,)(\\w+)=(\\w+)\\.memo\\(\\(\\{)(markdown:\\w+,MermaidDiagram:[\\s\\S]{1,6500}?Provider,\\{value:null\\},)(\\w+)(\\?\\5\\.map\\([\\s\\S]{1,350}?\\):\\3\\.createElement\\([\\w.]+,\\{remarkPlugins:\\w+,rehypePlugins:)([^,]+)(,urlTransform:\\w+,components:)(\\w+)(\\},\\w+\\)\\),\\[)([\\w,]+)(\\]\\);[\\s\\S]{1,650}?return \\3\\.createElement\\(\"div\",\\{ref:)(\\w+)(,dir:[\\s\\S]{1,1200}?\\}\\);\\2\\.displayName=\"CustomMarkdown\";)",
+          "with": "$1bgGeminiReveal:bgGeminiReveal,$4!bgGeminiReveal&&$5$6(bgGeminiReveal?($7).concat(bgGeminiReveal.rehype):$7)$8(bgGeminiReveal?bgGeminiReveal.components:$9)$10$11,bgGeminiReveal$12bgEl=>{$13.current=bgEl;bgGeminiReveal?.ref?.(bgEl)}$14$2=(function(Native,components,React){var Wrapped=React.memo(function(props){var bridge=globalThis.__bettergravityGeminiReveal;return bridge?bridge.render(React,Native,components,props):React.createElement(Native,props)});Wrapped.displayName=\"CustomMarkdown\";return Wrapped})($2,$9,$3);"
+        }
+      ]
+    },
+    {
+      "note": "Let Gemini App own the scroll entrance associated with a newly submitted user turn (Antigravity 2.40+ Ovd hook). Passes conversationId via the options object and falls back cleanly to the native animation and jump when disabled or unclaimed.",
+      "find": "isLastStepOptimistic:",
+      "replace": [
+        {
+          "match": "(function (\\w+)\\((\\w+),(\\w+),(\\w+),(\\w+)\\)\\{var )([\\s\\S]{1,1500}?if\\((\\w+)\\|\\|(\\w+)\\)\\{)([\\s\\S]{1,950}?\\5\\?\\.\\(\\)\\})([\\s\\S]{1,650}?,\\[)([\\w,]+)(\\]\\)\\};)",
+          "with": "$1bgConversationId=$6?.bgConversationId,$7var bgEntrance=globalThis.__bettergravityGeminiSendEntrance;if(!bgEntrance||!bgEntrance.nativeSend(bgConversationId)){$10}$11$12,bgConversationId$13"
+        },
+        {
+          "match": "(\\b\\w+\\()(\\w+)(\\.totalStepsLength,\\2\\.lastStepType,\\s*\\w+,\\{)(lastStep:)",
+          "with": "$1$2$3bgConversationId:$2.conversationId,$4"
+        }
+      ]
+    },
+    {
+      "note": "Reuse the native changed-file URI projection when its ordered paths and workspace are unchanged, including across conversation mounts.",
+      "find": "Failed to match URI authority:",
+      "replace": [
+        {
+          "match": "(\\b\\w+=\\{selector:)(function\\((\\w+),(\\w+)\\)\\{return\\(\\3=(\\w+)\\(\\3\\)\\)\\?)(\\3\\.map\\(\\w+=>\\{try\\{return \\w+\\(\\w+\\.uri,\\4\\)\\.toString\\(\\)\\}catch\\(\\w+\\)\\{return console\\.error\\(\"Failed to match URI authority:\",\\s*\\w+\\.uri,\\4,\\w+\\),null\\}\\}\\)\\.filter\\(\\w+=>\\w+!==null\\))(:\\[\\]\\})(,equalityFn:\\w+\\})",
+          "with": "$1(()=>{var bgFileDiffUris=(function createFileDiffUriCache(){const recent=[];let paths=0;function inspect(list,previous){if(previous&&previous.length!==list.length)return null;const values=previous?null:[];for(let index=0;index<list.length;index++){const row=Object.getOwnPropertyDescriptor(list,index)?.value;if(!row||typeof row!==\"object\")return null;const uri=Object.getOwnPropertyDescriptor(row,\"uri\")?.value;if(typeof uri!==\"string\")return null;if(previous){if(uri!==previous[index])return null}else values.push(uri)}return previous||values}function intact(entry){if(entry.value.length!==entry.output.length||Object.getPrototypeOf(entry.value)!==Array.prototype)return false;for(let index=0;index<entry.output.length;index++){if(Object.getOwnPropertyDescriptor(entry.value,index)?.value!==entry.output[index])return false}return true}return(list,workspace,build)=>{if(!Array.isArray(list)||list.length>8192||workspace!=null&&typeof workspace!==\"string\")return build();for(let index=recent.length-1;index>=0;index--){const entry=recent[index];if(!Object.is(entry.workspace,workspace))continue;try{if(inspect(list,entry.input)&&intact(entry)){if(index!==recent.length-1){recent.splice(index,1);recent.push(entry)}return entry.value}}catch{}}const value=build();if(!Array.isArray(value)||value.length!==list.length)return value;try{const input=inspect(list);if(input){recent.push({workspace,input,value,output:value.slice()});paths+=input.length;while(recent.length>4||paths>8192)paths-=recent.shift().input.length}}catch{}return value}})();return $2bgFileDiffUris($3,$4,()=>$6)$7})()$8"
+        }
+      ]
+    },
+    {
+      "note": "Reuse only the string labels and relative paths of unchanged file suggestions across composer renders and mounts (Antigravity 2.40+ K_c hook). Bounded to 4,096 entries and 1,048,576 string characters.",
+      "find": "synthesizedRelevantOptions",
+      "replace": [
+        {
+          "match": "(\\bvar \\w+=)(\\(\\)=>\\{[\\s\\S]{1,360}?return\\(0,\\w+\\.useMemo\\)\\(\\(\\)=>\\{var \\w+=new Set;for\\(let \\w+ of \\w+\\)\\w+\\.add\\(\\w+\\);for\\(let \\w+ of \\w+\\)\\w+\\.add\\(\\w+\\);return Array\\.from\\(\\w+\\)\\.map\\((\\w+)=>\\{)(var (\\w+)=\\w+\\(\\3\\),(\\w+)=(\\w+)\\.length===1\\?\\w+\\(\\w+\\(\\7\\[0\\]\\),\\5\\)\\?\\?\\5\\.path:\\5\\.path;\\5=\\w+\\(\\5\\);)return\\{type:\"basic\",item:\\{id:\\3,label:\\5,icon:(\\w+\\.createElement\\(\\w+,\\{uri:\\3,size:20,isDirectory:null\\}\\)),description:(\\w+\\(\\6\\)),descriptionOrientation:\"horizontal\",\\s*path:\\6\\}\\}(\\}\\)\\},\\[\\w+,\\w+,\\7\\]\\)\\})",
+          "with": "$1(()=>{var bgFileLabels=(function createFileLabelCache(){const scopes=new Map;const recent=new Set;let characters=0;return(uri,folders,build)=>{if(typeof uri!==\"string\"||!Array.isArray(folders))return build();let base=null;if(folders.length===1){base=Object.getOwnPropertyDescriptor(folders,0)?.value;if(typeof base!==\"string\")return build()}let scope=scopes.get(base);const cached=scope?.get(uri);if(cached){recent.delete(cached);recent.add(cached);return cached.value}const value=build();if(typeof value.label!==\"string\"||typeof value.path!==\"string\"||typeof value.description!==\"string\")return value;const size=uri.length+(base?.length||0)+value.label.length+value.path.length+value.description.length;if(size>1048576)return value;if(!scope)scopes.set(base,scope=new Map);const entry={uri,base,value,size};scope.set(uri,entry);recent.add(entry);characters+=size;while(recent.size>4096||characters>1048576){const oldest=recent.values().next().value;recent.delete(oldest);characters-=oldest.size;const oldScope=scopes.get(oldest.base);oldScope.delete(oldest.uri);if(!oldScope.size)scopes.delete(oldest.base)}return value}})();return $2var bgFileLabel=bgFileLabels($3,$7,()=>{$4return{label:$5,path:$6,description:$9}});return{type:\"basic\",item:{id:$3,label:bgFileLabel.label,icon:$8,description:bgFileLabel.description,descriptionOrientation:\"horizontal\",path:bgFileLabel.path}}$10})()"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "_comment": "Sao chep thanh signing.local.json (da gitignore) va dien thong tin chung chi ky so / VMProtect cua ban.",
+  "signtoolPath": "",
+  "pfxPath": "",
+  "pfxPassword": "",
+  "certSha1": "",
+  "certSubject": "",
+  "timestampUrl": "http://timestamp.digicert.com",
+  "allowSelfSigned": false,
+  "vmprotectCli": "",
+  "vmprotectProject": "scripts/windows/amd-plus.vmp",
+  "themidaCli": "",
+  "themidaProject": ""
+}

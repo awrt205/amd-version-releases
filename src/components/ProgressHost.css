@@ -1,0 +1,128 @@
+.app-progress-overlay {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  z-index: 13900;
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-family: var(--font-sans);
+  animation: app-progress-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.app-progress-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(440px, calc(100vw - 48px));
+  padding: 14px 16px;
+  border-radius: 16px;
+  /* Không chặn thao tác bên dưới (vd nút Hủy trong popup đang chờ) */
+  pointer-events: none;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-card, #fff) 90%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, #6366f1 30%, var(--border, rgba(148, 163, 184, 0.3)));
+  box-shadow:
+    0 22px 48px -20px rgba(15, 23, 42, 0.5),
+    0 4px 14px -6px rgba(15, 23, 42, 0.22);
+}
+
+.app-progress-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(140deg, #3b82f6, #6366f1);
+  box-shadow: 0 8px 18px -8px #6366f1, inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.app-progress-spin {
+  animation: app-progress-rotate 0.9s linear infinite;
+}
+
+.app-progress-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-progress-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.app-progress-count,
+.app-progress-percent {
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4f46e5;
+  background: rgba(99, 102, 241, 0.14);
+}
+
+.app-progress-percent {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-progress-text {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-progress-track {
+  position: relative;
+  height: 5px;
+  margin-top: 9px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, #6366f1 14%, transparent);
+}
+
+.app-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  transition: width 0.3s ease;
+}
+
+.app-progress-track.is-indeterminate .app-progress-fill {
+  position: absolute;
+  width: 38%;
+  animation: app-progress-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes app-progress-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes app-progress-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes app-progress-slide {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-progress-overlay,
+  .app-progress-spin,
+  .app-progress-track.is-indeterminate .app-progress-fill {
+    animation: none;
+  }
+}

@@ -1,0 +1,45 @@
+[package]
+name = "amds-engine"
+description = "AMD+ Studio engine: playback with the audio clock as master, background preview and rendering to files."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.amdstudio]
+layer = 5
+
+[dependencies]
+amds-core.workspace = true
+amds-color.workspace = true
+amds-timeline.workspace = true
+amds-media.workspace = true
+amds-png.workspace = true
+amds-image.workspace = true
+amds-wav.workspace = true
+amds-flac.workspace = true
+amds-prores.workspace = true
+amds-mf.workspace = true
+amds-mp4.workspace = true
+amds-mpeg2.workspace = true
+amds-dvd.workspace = true
+amds-wic.workspace = true
+amds-render.workspace = true
+amds-mixer.workspace = true
+amds-gpu.workspace = true
+amds-ofx.workspace = true
+amds-cuda.workspace = true
+amds-effects.workspace = true
+amds-fx.workspace = true
+amds-track.workspace = true
+amds-platform.workspace = true
+cpal = "0.18"
+serde.workspace = true
+
+[dev-dependencies]
+amds-media.workspace = true
+amds-ofx-testplug = { path = "../ofx-testplug" }
+
+[lints]
+workspace = true

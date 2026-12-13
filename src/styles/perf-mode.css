@@ -1,0 +1,74 @@
+/* ============================================================================
+ * AMD+ GPU Performance Mode (GPUI Standard)
+ *
+ * - Active by default under `html[data-perf="optimized"]`.
+ * - Switching to "Đầy đủ" sets `html[data-perf="full"]`, bypassing all
+ *   `html[data-perf="optimized"]` overrides to restore 100% original visuals.
+ * - `html[data-window-idle="true"]` and `[data-offscreen="true"]` pause
+ *   continuous GPU animations when the window is hidden/unfocused or cards are
+ *   scrolled out of view (zero visual impact while actively viewing).
+ * ============================================================================ */
+
+/* 1. Eliminate redundant multi-layer backdrop-filter / blur compositing in optimized mode,
+      while keeping backdrop blur on the single active top-level modal overlay. */
+html[data-perf="optimized"] :not(.modal-overlay):not(.app-dialog-overlay):not(.close-confirm-overlay):not(.app-progress-overlay):not(.resource-install-guard-overlay) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Preserve readable translucent surfaces where glass panels relied on backdrop-filter */
+html[data-perf="optimized"] .side-nav,
+html[data-perf="optimized"] .account-card,
+html[data-perf="optimized"] .codex-account-card,
+html[data-perf="optimized"] .stat-card,
+html[data-perf="optimized"] .quick-settings-popover,
+html[data-perf="optimized"] .single-select-menu,
+html[data-perf="optimized"] .app-toast,
+html[data-perf="optimized"] #amd-floating-tooltip {
+  background-color: var(--bg-card, rgba(255, 255, 255, 0.94));
+}
+
+html[data-perf="optimized"][data-theme="dark"] .side-nav,
+html[data-perf="optimized"][data-theme="dark"] .account-card,
+html[data-perf="optimized"][data-theme="dark"] .codex-account-card,
+html[data-perf="optimized"][data-theme="dark"] .stat-card,
+html[data-perf="optimized"][data-theme="dark"] .quick-settings-popover,
+html[data-perf="optimized"][data-theme="dark"] .single-select-menu,
+html[data-perf="optimized"][data-theme="dark"] .app-toast,
+html[data-perf="optimized"][data-theme="dark"] #amd-floating-tooltip {
+  background-color: var(--bg-card, rgba(17, 22, 34, 0.94));
+}
+
+/* 2. Pause ALL continuous/infinite animations when window is hidden/idle or element is offscreen */
+html[data-window-idle="true"] *,
+html[data-window-idle="true"] *::before,
+html[data-window-idle="true"] *::after,
+[data-offscreen="true"],
+[data-offscreen="true"] *,
+[data-offscreen="true"]::before,
+[data-offscreen="true"]::after,
+.app-page-keep-alive[hidden] *,
+.app-page-keep-alive[hidden] *::before,
+.app-page-keep-alive[hidden] *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-nav-update-progress-ripple,
+  .side-nav-update-progress-ripple-b {
+    animation-play-state: paused !important;
+  }
+}
+
+/* 3. Content-visibility & layout/paint containment on long card grids (disabled during drag sort) */
+html[data-perf="optimized"] .accounts-grid:not(.is-dragging) > .account-card,
+html[data-perf="optimized"] .codex-accounts-grid:not(.is-dragging) > .codex-account-card {
+  content-visibility: auto;
+  contain: layout paint;
+  contain-intrinsic-size: auto 240px;
+}
+
+/* 4. Stop animated studio wallpaper decoding when window is hidden/idle */
+html[data-window-idle="true"] .amd-studio-wp-media.is-animated-image {
+  visibility: hidden;
+}
