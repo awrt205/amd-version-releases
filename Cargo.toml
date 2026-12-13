@@ -7,7 +7,7 @@ members = [
     "amd-studio/crates/*",
 ]
 resolver = "2"
-exclude = ["vendor/tao", "vendor/muda", "crates/amdpit-native"]
+exclude = ["vendor/tao", "vendor/muda", "vendor/gpui", "crates/amdpit-native"]
 
 [workspace.package]
 # Chỉ các crate AMD+ Studio dùng (`version.workspace = true` ...); crate AMD+ khai riêng.
