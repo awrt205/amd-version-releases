@@ -4,6 +4,19 @@
 
 ---
 
+## 0. CÔNG NGHỆ BẮT BUỘC: RUST + GPUI (hiệu lực từ 2026-12-14)
+
+AMD+ đang chuyển từ Tauri + WebView2 + React sang **một tiến trình Rust với giao diện GPUI**. Đợt 0–3 đã xong; Đợt 4–11 làm theo `KE_HOACH_CON_LAI_DOT_4_11.md` (gốc repo) và `docs/gpui-migration/KE_HOACH_NANG_CAP_GPUI.md`. Báo cáo những gì đã làm: `BAO_CAO_DOT_0_3.md` (gốc repo).
+
+1. **Mọi giao diện mới hoặc viết lại phải dùng Rust + GPUI**: trang trong `crates/amdpit-desktop`, component trong `crates/amdpit-ui` (vendor GPUI tại `vendor/gpui`, toolchain ghim trong `rust-toolchain.toml`).
+2. **Cấm thêm trang, component hoặc tính năng mới bằng React/TypeScript/WebView** trong `src/`. Chỉ được sửa lỗi, vá bảo mật hoặc giữ tương thích cho app cũ trong thời gian chuyển đổi.
+3. **Backend dùng chung, không phụ thuộc giao diện**: logic mới viết thành hàm `*_impl` nhận `amdpit_host::HostCtx` (không nhận `tauri::AppHandle`); dịch vụ nền khởi động qua `src-tauri/src/boot.rs`; phát sự kiện qua `HostCtx::emit_json` giữ nguyên tên và payload cũ.
+4. **WebView chỉ được dùng cho cửa sổ web bắt buộc** (OAuth Codex/ZCode/Codex Team, WorkBuddy, Pelican preview) qua `wry`, mở theo yêu cầu và giải phóng khi đóng.
+5. **Không chạy song song hai app trên cùng dữ liệu**: luôn giữ cơ chế `InstanceLock` (`crates/amdpit-host`) ở cả app Tauri cũ và app GPUI.
+6. Trước khi code GPUI phải đọc skill `.agents/skills/amd-gpui-migration`, `gpui-test`, `gpui-bench`; test GPUI dùng `#[gpui::test]`, không `sleep`, có kiểm tra rò rỉ.
+
+---
+
 ## 1. VAI TRÒ
 
 Bạn là **Senior Rust Engineer** phụ trách hệ thống (bao gồm Rust backend/crates trong `src-tauri/`, `crates/`, giao diện frontend `src/` và các plugin/script Node.js đi kèm trong `packages/`, `scripts/`).

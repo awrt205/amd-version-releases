@@ -8,6 +8,16 @@
 
 <a id="nen"></a>
 
+
+> ## Cập nhật trạng thái sau khi hoàn tất Đợt 0–3 (2026-12-14 05:10) — ĐỌC TRƯỚC
+>
+> - Đợt 0–3 đã xong toàn bộ. Báo cáo: `BAO_CAO_DOT_0_3.md` (gốc repo). Phiếu tổng đã làm: `docs/gpui-migration/tasks/antigravity-final-0-3.md` + báo cáo `docs/gpui-migration/tasks/final/*.report.md`.
+> - Đã có sẵn để dùng ngay: `crates/amdpit-host` (Host/HostCtx, RuntimeBridge, InstanceLock), `src-tauri/src/boot.rs` (`start_background_services`), `crates/amdpit-ui` (40 test, đủ component kể cả VirtualTable/Chart/Sortable), `crates/amdpit-desktop` (vỏ app GPUI, router 48 trang dạng placeholder, khay, close_behavior, single-instance). Cách chạy: `docs/gpui-migration/RUN_GPUI.md`.
+> - **Các thư mục backup cũ (`..\amd+_backups`, `..\amd+_testdata`, `..\amd+_perf`) đã bị xóa** theo yêu cầu. Trước Đợt 4 phải chạy lại `scripts/gpui-migration/backup-wave.ps1 -Wave 4` để tạo backup + bản sao dữ liệu test mới.
+> - Codex đã dừng; người dùng sẽ đổi tài khoản Antigravity để tiếp tục. Quy trình: Claude soạn phiếu theo mục "Phiếu mẫu", Antigravity code, Claude build `build_test.bat` + chạy thật + commit.
+> - Việc tồn đọng bổ sung (xem `BAO_CAO_DOT_0_3.md` mục 5): CPU khi mở cửa sổ ~11% (poll React + luồng Discord; app GPUI rảnh vẫn ~7–8% ở dịch vụ nền) — nên làm một phiếu tối ưu dịch vụ nền trước Đợt 4; hộp cảnh báo khóa dữ liệu cần thử tay; component QR chưa làm; binary đang tên `amdpit-desktop.exe`.
+> - `AGENT.md` mục 0 đã bắt buộc: giao diện mới chỉ bằng Rust + GPUI, logic mới viết `*_impl` nhận `HostCtx`.
+
 ## 1. Điều kiện nền trước khi nhận Đợt 4
 
 | Đợt | Bằng chứng đã có | Điều kiện để tiếp tục |
