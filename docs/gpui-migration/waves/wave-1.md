@@ -16,3 +16,4 @@ Bản build thử: `build_test.bat` 21:08–21:12 đạt, AMD+.exe SHA-256 5947A
 | Thời điểm | Codex (5 giờ / tuần còn) | Antigravity (5 giờ / tuần còn) | Hành động |
 |---|---|---|---|
 | 2026-12-13 22:37 | 47% / 92% | 83% / 53% | Cả hai tiếp tục |
+| 2026-12-13 22:48 | 38% / 90% | 83% / 53% | Cả hai tiếp tục; Codex giảm nhanh → kiểm tra 4 phút/lần |
