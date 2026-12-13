@@ -1,14 +1,17 @@
 use amdpit_ui::{
     Assets, Badge, BadgeKind, Button, ButtonSize, ButtonVariant, Card, Checkbox, Divider, Icon,
-    IconButton, IconName, NumberInput, NumberOptions, RadioGroup, SearchBox, Switch, Tabs,
-    TextArea, TextInput, TextInputEvent, Theme, ThemeMode, Tooltip,
+    IconButton, IconName, ModalAction, ModalHost, MultiSelect, NumberInput, NumberOptions, Popover,
+    ProgressCancelled, ProgressHost, RadioGroup, SearchBox, Select, Switch, Tabs, TextArea,
+    TextInput, TextInputEvent, Theme, ThemeMode, ToastHost, ToastKind, Tooltip, confirm,
 };
 use gpui::{
-    App, Bounds, Context, Div, Entity, FontWeight, SharedString, Subscription, Window,
+    App, Bounds, Context, Div, Entity, FontWeight, SharedString, Subscription, Task, Window,
     WindowBounds, WindowOptions, div, prelude::*, px, size,
 };
+use std::time::Duration;
 
 struct Gallery {
+    overlays: Entity<OverlayDemo>,
     fields: Entity<Fields>,
     tab: usize,
     frequency: usize,
@@ -16,6 +19,180 @@ struct Gallery {
     in_app: bool,
     clicks: usize,
     last_action: Option<&'static str>,
+}
+
+struct OverlayDemo {
+    popup: Entity<Popover>,
+    single: Entity<Select<usize>>,
+    multi: Entity<MultiSelect<usize>>,
+    modal: Entity<ModalHost>,
+    progress: Entity<ProgressHost>,
+    toasts: Entity<ToastHost>,
+    work: Option<Task<()>>,
+    _cancel: Subscription,
+}
+
+impl OverlayDemo {
+    fn new(window: &mut Window, cx: &mut Context<'_, Self>) -> Self {
+        let progress = cx.new(|_| ProgressHost::default());
+        let cancel = cx.subscribe(&progress, |this, _, _: &ProgressCancelled, cx| {
+            this.work = None;
+            this.toast(ToastKind::Warning, "Đã hủy tác vụ mẫu", cx);
+        });
+        Self {
+            popup: cx.new(|cx| {
+                Popover::new(
+                    "Trợ giúp",
+                    |_, _| {
+                        div()
+                            .w(px(230.))
+                            .p(Theme::SPACE_SM)
+                            .child("Dùng ↑ ↓ để chọn, Enter để xác nhận và Esc để đóng.")
+                    },
+                    cx,
+                )
+            }),
+            single: cx.new(|cx| {
+                Select::new(
+                    "Chọn dự án",
+                    (1..=150).map(|i| (i, format!("Dự án {i:03}"))),
+                    true,
+                    window,
+                    cx,
+                )
+            }),
+            multi: cx.new(|cx| {
+                MultiSelect::new(
+                    "Chọn nhãn",
+                    ["Công việc", "Cá nhân", "Ưu tiên", "Đã duyệt"]
+                        .into_iter()
+                        .enumerate(),
+                    false,
+                    window,
+                    cx,
+                )
+            }),
+            modal: cx.new(|_| ModalHost::default()),
+            toasts: cx.new(|_| ToastHost::default()),
+            progress,
+            work: None,
+            _cancel: cancel,
+        }
+    }
+
+    fn toast(&self, kind: ToastKind, message: &'static str, cx: &mut App) {
+        self.toasts.update(cx, |host, cx| {
+            host.push(kind, message, Duration::from_secs(4), cx)
+        });
+    }
+
+    fn start(&mut self, cx: &mut Context<'_, Self>) {
+        self.progress.update(cx, |host, cx| {
+            host.show("demo", "Chuẩn bị dữ liệu mẫu", None, cx)
+        });
+        self.work = Some(cx.spawn(async move |this, cx| {
+            for step in 1..=5 {
+                cx.background_executor().timer(Duration::from_secs(1)).await;
+                if this
+                    .update(cx, |this, cx| {
+                        if step == 5 {
+                            this.progress.update(cx, |host, cx| host.hide("demo", cx));
+                            this.toast(ToastKind::Success, "Đã hoàn tất tác vụ mẫu", cx);
+                        } else {
+                            this.progress.update(cx, |host, cx| {
+                                host.show("demo", "Xử lý dữ liệu mẫu", Some(step as f32 * 20.), cx)
+                            });
+                        }
+                    })
+                    .is_err()
+                {
+                    break;
+                }
+            }
+        }));
+    }
+
+    fn show_modal(&self, cx: &mut App) {
+        let parent = self.modal.downgrade();
+        let toasts = self.toasts.downgrade();
+        let nested = ModalAction::new("Mở xác nhận", ButtonVariant::Primary, move |_, cx| {
+            let toasts = toasts.clone();
+            let save = ModalAction::new("Lưu", ButtonVariant::Primary, move |_, cx| {
+                let _ = toasts.update(cx, |host, cx| {
+                    host.push(
+                        ToastKind::Success,
+                        "Đã xác nhận lưu mẫu",
+                        Duration::from_secs(3),
+                        cx,
+                    )
+                });
+            });
+            let _ = parent.update(cx, |host, cx| {
+                host.open(
+                    cx,
+                    confirm(
+                        "Xác nhận",
+                        "Lưu thay đổi mẫu?",
+                        [ModalAction::cancel(), save],
+                    ),
+                )
+            });
+        })
+        .keep_open();
+        let dialog = confirm(
+            "Thiết lập dự án",
+            "Mở thêm một hộp thoại, rồi nhấn Esc để quay lại đây.",
+            [nested],
+        );
+        self.modal.update(cx, |host, cx| host.open(cx, dialog));
+    }
+}
+
+impl Render for OverlayDemo {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+        Card::new()
+            .title("Lựa chọn và lớp phủ")
+            .child(
+                row()
+                    .child(div().flex_1().min_w_0().child(self.single.clone()))
+                    .child(div().flex_1().min_w_0().child(self.multi.clone())),
+            )
+            .child(
+                row()
+                    .child(self.popup.clone())
+                    .child(
+                        Button::new("dialog", "Hộp thoại")
+                            .on_click(cx.listener(|this, _, _, cx| this.show_modal(cx))),
+                    )
+                    .child(
+                        Button::new("progress", "Tiến trình")
+                            .variant(ButtonVariant::Secondary)
+                            .on_click(cx.listener(|this, _, _, cx| this.start(cx))),
+                    ),
+            )
+            .child(
+                row().children(
+                    [
+                        ("Thành công", ToastKind::Success, "Đã lưu thay đổi mẫu"),
+                        (
+                            "Thông tin",
+                            ToastKind::Info,
+                            "Di chuột vào đây để giữ thông báo",
+                        ),
+                        ("Cảnh báo", ToastKind::Warning, "Vui lòng kiểm tra lựa chọn"),
+                        ("Lỗi", ToastKind::Error, "Không thể tải dự án mẫu"),
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, (label, kind, msg))| {
+                        Button::new(("toast", i), label)
+                            .size(ButtonSize::Sm)
+                            .variant(ButtonVariant::Secondary)
+                            .on_click(cx.listener(move |this, _, _, cx| this.toast(kind, msg, cx)))
+                    }),
+                ),
+            )
+    }
 }
 
 struct Fields {
@@ -262,7 +439,7 @@ impl Render for Gallery {
             None => "Bấm thử một nút để xem phản hồi tại đây.".to_string(),
         };
 
-        div()
+        let content = div()
             .id("gallery")
             .size_full()
             .overflow_y_scroll()
@@ -321,6 +498,7 @@ impl Render for Gallery {
                             ),
                     ),
             )
+            .child(self.overlays.clone())
             .child(self.fields.clone())
             .child(self.icon_tabs(cx))
             .child(self.controls(cx))
@@ -350,7 +528,14 @@ impl Render for Gallery {
                     .text_size(Theme::TEXT_SM)
                     .text_color(theme.info)
                     .child(status),
-            )
+            );
+        let demo = self.overlays.read(cx);
+        div()
+            .size_full()
+            .child(content)
+            .child(demo.modal.clone())
+            .child(demo.progress.clone())
+            .child(demo.toasts.clone())
     }
 }
 
@@ -369,6 +554,7 @@ fn main() {
                 |window, cx| {
                     window.set_window_title("AMD+ · Bộ giao diện");
                     cx.new(|cx| Gallery {
+                        overlays: cx.new(|cx| OverlayDemo::new(window, cx)),
                         fields: cx.new(|cx| Fields::new(window, cx)),
                         tab: 0,
                         frequency: 0,
