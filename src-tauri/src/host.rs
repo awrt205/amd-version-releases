@@ -149,6 +149,11 @@ pub fn init(app: tauri::AppHandle) -> &'static HostCtx {
     HOST_CTX.get_or_init(|| HostCtx::new(Arc::new(TauriHost::new(app))))
 }
 
+/// Khởi tạo `HostCtx` toàn cục từ bản cài đặt `Host` tùy biến (dùng cho `amdpit-desktop` GPUI).
+pub fn init_custom(host: HostCtx) -> &'static HostCtx {
+    HOST_CTX.get_or_init(|| host)
+}
+
 /// Truy cập `HostCtx` toàn cục sau khi ứng dụng đã khởi tạo trong `.setup`.
 pub fn ctx() -> Option<&'static HostCtx> {
     HOST_CTX.get()

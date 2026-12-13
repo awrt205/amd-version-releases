@@ -5,6 +5,7 @@ members = [
     "crates/amdpit-cli",
     "crates/amdpit-host",
     "crates/amdpit-ui",
+    "crates/amdpit-desktop",
     # AMD+ Studio (trình dựng video tích hợp trong AMD+.exe).
     "amd-studio/crates/*",
 ]

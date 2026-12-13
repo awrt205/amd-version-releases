@@ -9,6 +9,8 @@
 //!   khởi động và thứ tự dòng log `[Startup]` → `[Updater]` → `[TokenKeeper]` → `[Tray]` →
 //!   `[WorkbuddyAutoCheckin]`.
 
+use std::collections::BTreeMap;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
 
@@ -18,6 +20,75 @@ use tracing::info;
 use crate::commands;
 use crate::modules;
 use crate::modules::logger;
+
+pub use crate::modules::config::CloseWindowBehavior;
+pub use crate::modules::main_window_state::MainWindowState;
+
+/// Cấu hình cửa sổ & giao diện dùng chung giữa Tauri và GPUI (đọc trực tiếp từ `config.json`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct UserWindowPreferences {
+    pub theme: String,
+    pub remember_main_window_state: bool,
+    pub close_behavior: CloseWindowBehavior,
+    pub show_tray_icon: bool,
+}
+
+/// Thư mục dữ liệu chính thức (tôn trọng `AMDPIT_TOOLS_DATA_DIR`).
+pub fn resolve_data_dir() -> PathBuf {
+    modules::config::get_data_dir().unwrap_or_else(|_| modules::config::get_shared_dir())
+}
+
+/// Đăng ký `HostCtx` toàn cục cho tiến trình GPUI trước khi khởi chạy dịch vụ nền.
+pub fn init_host(host: HostCtx) -> &'static HostCtx {
+    crate::host::init_custom(host)
+}
+
+/// Đọc cấu hình cửa sổ/khay/giao diện hiện hành từ `config.json` (không đổi định dạng).
+pub fn user_window_preferences() -> UserWindowPreferences {
+    let cfg = modules::config::get_user_config();
+    UserWindowPreferences {
+        theme: cfg.theme,
+        remember_main_window_state: cfg.remember_main_window_state,
+        close_behavior: cfg.close_behavior,
+        show_tray_icon: cfg.show_tray_icon,
+    }
+}
+
+/// Lưu lựa chọn hành vi đóng cửa sổ (`ask`/`minimize`/`quit`) vào `config.json` (giữ nguyên schema).
+pub fn set_close_behavior(behavior: CloseWindowBehavior) -> Result<(), String> {
+    modules::config::patch_user_config(|config| {
+        config.close_behavior = behavior;
+        Ok(())
+    })
+    .map(|_| ())
+}
+
+/// Đọc trạng thái vị trí/kích thước cửa sổ chính từ `main_window_state.json`.
+pub fn load_main_window_state() -> Option<MainWindowState> {
+    modules::main_window_state::load_main_window_state()
+}
+
+/// Lưu trạng thái vị trí/kích thước cửa sổ chính xuống `main_window_state.json`.
+pub fn save_main_window_state(state: &MainWindowState) -> Result<(), String> {
+    modules::main_window_state::save_main_window_state(state)
+}
+
+/// Đọc toàn bộ khóa bền vững từ `ui_preferences.json` (thứ tự/ẩn hiện SideNav, bố cục nền tảng...).
+pub fn load_ui_preferences() -> BTreeMap<String, String> {
+    modules::ui_preferences::load_ui_preferences()
+        .map(|prefs| prefs.values)
+        .unwrap_or_default()
+}
+
+/// Ghi nhật ký mức info dùng chung luồng log của backend.
+pub fn log_info(message: &str) {
+    logger::log_info(message);
+}
+
+/// Ghi nhật ký mức warn dùng chung luồng log của backend.
+pub fn log_warn(message: &str) {
+    logger::log_warn(message);
+}
 
 static SHARED_RUNTIME_BOUND: OnceLock<()> = OnceLock::new();
 static EARLY_SERVICES_STARTED: AtomicBool = AtomicBool::new(false);
