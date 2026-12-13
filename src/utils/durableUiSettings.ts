@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { CODEX_PELICAN_MAX_PROMPT_LENGTH } from '../types/codexPelican';
+import { MAIN_WINDOW_NAVIGABLE_PAGES } from '../types/navigation';
 import { ALL_PLATFORM_IDS, type PlatformId } from '../types/platform';
 import { readClassicPlatformSections } from './sideNavPlatformEntries';
 import {
@@ -51,6 +52,48 @@ const jsonArrayOrNull = (value: string) => {
   }
 };
 
+// Hydration runs on the UI thread. Bound parsing as for the preload slices,
+// and pass the original string to migration only if the entire value is valid.
+function legacyJson(check: (parsed: unknown) => boolean) {
+  return (value: string): boolean => {
+    if (value.length > 260_000) return false;
+    try {
+      return check(JSON.parse(value));
+    } catch {
+      return false;
+    }
+  };
+}
+
+function stringList(value: unknown): boolean {
+  return Array.isArray(value) && value.every(item => typeof item === 'string' && item.trim().length > 0);
+}
+
+function geminiOverview(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  return Object.entries(value).every(([field, item]) => {
+    switch (field) {
+      case 'view': return item === 'cards' || item === 'list';
+      case 'sort': return ['default', 'created', 'fiveHour', 'weekly', 'credits', 'lastSwitched'].includes(item);
+      case 'groupByTag': return typeof item === 'boolean';
+      case 'plans':
+      case 'tags': return stringList(item);
+      case 'plan':
+      case 'tag': return typeof item === 'string'; // Earlier single-selection format.
+      default: return false;
+    }
+  });
+}
+
+function codexLaunchInstances(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const account = /^codex_(?:(?:apikey|agent_identity|grok|workbuddy|zcode)_)?[a-f0-9]{32}$/;
+  const instance = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+  return Object.entries(value).every(([key, id]) =>
+    (key === '__api_service__' || account.test(key)) &&
+    typeof id === 'string' && (id === '__default__' || instance.test(id)));
+}
+
 type SettingSpec = {
   valid: (value: string) => boolean;
   event?: string;
@@ -59,6 +102,23 @@ type SettingSpec = {
 };
 
 const settings = {
+  'agtools.active_page': {
+    valid: value => MAIN_WINDOW_NAVIGABLE_PAGES.some(page => page === value)
+      || ['instances', 'wakeup', 'verification'].includes(value),
+    portable: false,
+  },
+  'agtools.antigravity.token_usage.range.v1': {
+    valid: value => ['today', '7d', '30d', 'month', 'all'].includes(value),
+    portable: false,
+  },
+  'agtools.codex.launch_preview.last_instance.v1': { valid: legacyJson(codexLaunchInstances), portable: false },
+  'agtools.gemini_desktop.launch_on_switch': {
+    valid: value => value === 'true' || value === 'false',
+    portable: false,
+  },
+  'agtools.gemini_desktop.overview.v1': { valid: legacyJson(geminiOverview), portable: false },
+  'agtools.workbuddy.probe_models.v1': { valid: legacyJson(stringList), portable: false },
+  'amd_codex_team_warning_ack_v1': { valid: value => value === '1', portable: false },
   [CUSTOM_BROWSERS_KEY]: { valid: jsonArrayOrNull, portable: false },
   [CODEX_PELICAN_PINNED_PROMPT_KEY]: {
     valid: value => value === '' || (value.length <= CODEX_PELICAN_MAX_PROMPT_LENGTH && value.trim().length > 0),
