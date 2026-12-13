@@ -11,3 +11,8 @@
 | antigravity-03 — điều tra CPU nhàn rỗi | Antigravity | Đã giao, chạy sau 02 | — |
 
 Bản build thử: `build_test.bat` 21:08–21:12 đạt, AMD+.exe SHA-256 5947A6DD…498449D.
+
+## Nhật ký hạn mức agent (quy tắc: < 30% ở bất kỳ cửa sổ nào → dừng app đó, giao hết cho app còn lại)
+| Thời điểm | Codex (5 giờ / tuần còn) | Antigravity (5 giờ / tuần còn) | Hành động |
+|---|---|---|---|
+| 2026-12-13 22:37 | 47% / 92% | 83% / 53% | Cả hai tiếp tục |
