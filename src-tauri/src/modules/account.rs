@@ -4,7 +4,7 @@ use crate::modules::antigravity_account_index_store::{
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -62,12 +62,13 @@ static LIST_ACCOUNTS_LOAD_LOCK: std::sync::LazyLock<Mutex<()>> =
 static LIST_ACCOUNTS_CACHE_VERSION: AtomicU64 = AtomicU64::new(0);
 
 const QUOTA_ALERT_COOLDOWN_SECONDS: i64 = 300;
-const LIST_ACCOUNTS_CACHE_TTL_MS: u64 = 800;
+const LIST_ACCOUNTS_CACHE_TTL_MS: u64 = 5_000;
 
 const ACCOUNTS_DIR: &str = "accounts";
 
 #[derive(Clone)]
 struct ListAccountsCacheEntry {
+    data_dir: PathBuf,
     cached_at: Instant,
     accounts: Vec<Account>,
 }
@@ -79,7 +80,7 @@ fn invalidate_list_accounts_cache() {
     }
 }
 
-fn read_list_accounts_cache() -> Option<Vec<Account>> {
+fn read_list_accounts_cache(data_dir: &Path) -> Option<Vec<Account>> {
     let Ok(cache) = LIST_ACCOUNTS_CACHE.lock() else {
         return None;
     };
@@ -88,6 +89,10 @@ fn read_list_accounts_cache() -> Option<Vec<Account>> {
         return None;
     };
 
+    if entry.data_dir != data_dir {
+        return None;
+    }
+
     if entry.cached_at.elapsed() > Duration::from_millis(LIST_ACCOUNTS_CACHE_TTL_MS) {
         return None;
     }
@@ -95,10 +100,11 @@ fn read_list_accounts_cache() -> Option<Vec<Account>> {
     Some(entry.accounts.clone())
 }
 
-fn write_list_accounts_cache(accounts: &[Account], version: u64) {
+fn write_list_accounts_cache(data_dir: PathBuf, accounts: &[Account], version: u64) {
     if let Ok(mut cache) = LIST_ACCOUNTS_CACHE.lock() {
         if LIST_ACCOUNTS_CACHE_VERSION.load(Ordering::Relaxed) == version {
             *cache = Some(ListAccountsCacheEntry {
+                data_dir,
                 cached_at: Instant::now(),
                 accounts: accounts.to_vec(),
             });
@@ -693,7 +699,8 @@ fn load_accounts_in_index_order(ids: &[&str]) -> Vec<Result<Account, String>> {
 }
 
 pub fn list_accounts() -> Result<Vec<Account>, String> {
-    if let Some(accounts) = read_list_accounts_cache() {
+    let data_dir = get_data_dir()?;
+    if let Some(accounts) = read_list_accounts_cache(&data_dir) {
         return Ok(accounts);
     }
 
@@ -703,7 +710,7 @@ pub fn list_accounts() -> Result<Vec<Account>, String> {
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
 
-    if let Some(accounts) = read_list_accounts_cache() {
+    if let Some(accounts) = read_list_accounts_cache(&data_dir) {
         return Ok(accounts);
     }
 
@@ -736,7 +743,7 @@ pub fn list_accounts() -> Result<Vec<Account>, String> {
         ));
     }
 
-    write_list_accounts_cache(&accounts, version);
+    write_list_accounts_cache(data_dir, &accounts, version);
     Ok(accounts)
 }
 
@@ -1212,6 +1219,7 @@ fn save_account_quota(mut account: Account, mut quota: QuotaData) -> Result<(), 
     );
     if let Some(ref quota) = account.quota {
         let _ = modules::quota_cache::write_quota_cache("authorized", &account.email, quota);
+        invalidate_list_accounts_cache();
     }
     Ok(())
 }
@@ -3515,5 +3523,47 @@ mod quota_alert_label_tests {
         assert_eq!(quota_alert_platform_label("antigravity"), "Antigravity IDE");
         // Only the unknown case may fall back to the default platform.
         assert_eq!(quota_alert_platform_label("qoder-typo"), "Antigravity IDE");
+    }
+}
+
+#[cfg(test)]
+mod list_accounts_cache_tests {
+    use super::*;
+
+    #[test]
+    fn list_accounts_cache_hits_expires_invalidates_and_isolates_data_dir() {
+        let dir_a = PathBuf::from("test-data-dir-a");
+        let dir_b = PathBuf::from("test-data-dir-b");
+
+        invalidate_list_accounts_cache();
+        let version = LIST_ACCOUNTS_CACHE_VERSION.load(Ordering::Relaxed);
+        write_list_accounts_cache(dir_a.clone(), &[], version);
+
+        // Fresh hit within 5_000 ms TTL for same data_dir.
+        assert!(read_list_accounts_cache(&dir_a).is_some());
+        // Different data_dir must miss.
+        assert!(read_list_accounts_cache(&dir_b).is_none());
+
+        // Expired entry (> 5_000 ms) must miss without sleeping.
+        {
+            let mut guard = LIST_ACCOUNTS_CACHE.lock().unwrap();
+            if let Some(entry) = guard.as_mut() {
+                entry.cached_at =
+                    Instant::now() - Duration::from_millis(LIST_ACCOUNTS_CACHE_TTL_MS + 1);
+            }
+        }
+        assert!(read_list_accounts_cache(&dir_a).is_none());
+
+        // Stale version write after invalidate must be rejected.
+        invalidate_list_accounts_cache();
+        write_list_accounts_cache(dir_a.clone(), &[], version);
+        assert!(read_list_accounts_cache(&dir_a).is_none());
+
+        // Fresh version write succeeds and invalidate clears it immediately.
+        let fresh_ver = LIST_ACCOUNTS_CACHE_VERSION.load(Ordering::Relaxed);
+        write_list_accounts_cache(dir_a.clone(), &[], fresh_ver);
+        assert!(read_list_accounts_cache(&dir_a).is_some());
+        invalidate_list_accounts_cache();
+        assert!(read_list_accounts_cache(&dir_a).is_none());
     }
 }

@@ -242,12 +242,150 @@ const BETTERGRAVITY_CATALOG_JSON: &str =
 const BUNDLED_RUNTIME_VERSION: &str = "2.0.0";
 const BUNDLED_ARCHIVE_REV: &str = "2.0.0-r4-multi-api-groq-byok";
 
+static PATCHER_ARCHIVE_REVISION_TAG: OnceLock<String> = OnceLock::new();
+static COMMUNITY_ARCHIVE_REVISION_TAG: OnceLock<String> = OnceLock::new();
+
 fn archive_revision_tag(bytes: &[u8]) -> String {
     use sha2::{Digest, Sha256};
     let mut hasher = Sha256::new();
     hasher.update(bytes);
     let digest = format!("{:x}", hasher.finalize());
     format!("{}-{}", BUNDLED_ARCHIVE_REV, &digest[..16])
+}
+
+fn patcher_archive_revision_tag() -> &'static str {
+    PATCHER_ARCHIVE_REVISION_TAG
+        .get_or_init(|| archive_revision_tag(BETTERGRAVITY_PATCHER_ZIP))
+        .as_str()
+}
+
+fn community_archive_revision_tag() -> &'static str {
+    COMMUNITY_ARCHIVE_REVISION_TAG
+        .get_or_init(|| archive_revision_tag(BETTERGRAVITY_COMMUNITY_ZIP))
+        .as_str()
+}
+
+fn model_quota_eq(
+    a: &crate::models::quota::ModelQuota,
+    b: &crate::models::quota::ModelQuota,
+) -> bool {
+    let crate::models::quota::ModelQuota {
+        name,
+        display_name,
+        percentage,
+        reset_time,
+        summary_exhausted,
+    } = a;
+    name == &b.name
+        && display_name == &b.display_name
+        && *percentage == b.percentage
+        && reset_time == &b.reset_time
+        && *summary_exhausted == b.summary_exhausted
+}
+
+fn credit_info_eq(a: &crate::models::quota::CreditInfo, b: &crate::models::quota::CreditInfo) -> bool {
+    let crate::models::quota::CreditInfo {
+        credit_type,
+        credit_amount,
+        minimum_credit_amount_for_usage,
+    } = a;
+    credit_type == &b.credit_type
+        && credit_amount == &b.credit_amount
+        && minimum_credit_amount_for_usage == &b.minimum_credit_amount_for_usage
+}
+
+fn quota_summary_window_eq(
+    a: &crate::models::quota::QuotaSummaryWindow,
+    b: &crate::models::quota::QuotaSummaryWindow,
+) -> bool {
+    let crate::models::quota::QuotaSummaryWindow {
+        id,
+        period,
+        percentage,
+        reset_time,
+        summary_exhausted,
+    } = a;
+    id == &b.id
+        && period == &b.period
+        && *percentage == b.percentage
+        && reset_time == &b.reset_time
+        && *summary_exhausted == b.summary_exhausted
+}
+
+fn quota_summary_group_eq(
+    a: &crate::models::quota::QuotaSummaryGroup,
+    b: &crate::models::quota::QuotaSummaryGroup,
+) -> bool {
+    let crate::models::quota::QuotaSummaryGroup {
+        id,
+        name,
+        models,
+        windows,
+    } = a;
+    id == &b.id
+        && name == &b.name
+        && models == &b.models
+        && windows.len() == b.windows.len()
+        && windows
+            .iter()
+            .zip(b.windows.iter())
+            .all(|(lhs, rhs)| quota_summary_window_eq(lhs, rhs))
+}
+
+/// Compares semantic `QuotaData` fields while ignoring pure wall-clock refresh timestamps
+/// (`last_updated`, `quota_summary_updated_at`). Destructures every field so the compiler
+/// catches future additions to `QuotaData`.
+fn quota_content_unchanged(
+    prev: &crate::models::quota::QuotaData,
+    next: &crate::models::quota::QuotaData,
+) -> bool {
+    let crate::models::quota::QuotaData {
+        models,
+        last_updated: _,
+        queried_with_agy,
+        quota_data_stale,
+        quota_summary_stale,
+        quota_summary_updated_at: _,
+        quota_summary_groups,
+        is_forbidden,
+        subscription_tier,
+        credits,
+        tier_id,
+        is_gcp_tos,
+        project_id,
+    } = prev;
+
+    let groups_equal = match (quota_summary_groups, &next.quota_summary_groups) {
+        (Some(lhs), Some(rhs)) => {
+            lhs.len() == rhs.len()
+                && lhs
+                    .iter()
+                    .zip(rhs.iter())
+                    .all(|(a, b)| quota_summary_group_eq(a, b))
+        }
+        (None, None) => true,
+        _ => false,
+    };
+
+    models.len() == next.models.len()
+        && models
+            .iter()
+            .zip(next.models.iter())
+            .all(|(a, b)| model_quota_eq(a, b))
+        && *queried_with_agy == next.queried_with_agy
+        && *quota_data_stale == next.quota_data_stale
+        && *quota_summary_stale == next.quota_summary_stale
+        && groups_equal
+        && *is_forbidden == next.is_forbidden
+        && subscription_tier == &next.subscription_tier
+        && credits.len() == next.credits.len()
+        && credits
+            .iter()
+            .zip(next.credits.iter())
+            .all(|(a, b)| credit_info_eq(a, b))
+        && tier_id == &next.tier_id
+        && *is_gcp_tos == next.is_gcp_tos
+        && project_id == &next.project_id
 }
 const AMD_UNIFIED_MAIN_MARKER: &str = "/*__AMD_UNIFIED_RUNTIME_1_0_7__*/";
 const AMD_UNIFIED_PETS_MARKER: &str = "/*__AMD_UNIFIED_PETS_1_7_0__*/";
@@ -551,7 +689,7 @@ fn find_node_executable_uncached() -> Option<String> {
 fn ensure_extracted_patcher(user_data_dir: &Path) -> Result<PathBuf, String> {
     let patcher_dir = user_data_dir.join(".amd-patcher");
     let marker_file = patcher_dir.join(".amd_version");
-    let expected_rev = archive_revision_tag(BETTERGRAVITY_PATCHER_ZIP);
+    let expected_rev = patcher_archive_revision_tag();
     let needs_extract = !patcher_dir.join("patcher-cli.cjs").is_file()
         || !patcher_dir.join("runtime").join("main.cjs").is_file()
         || fs::read_to_string(&marker_file)
@@ -1137,7 +1275,7 @@ pub fn ensure_builtin_catalog_extracted(user_data_dir: &Path) -> Result<PathBuf,
     let builtin_dir = user_data_dir.join(".amd-builtin");
     let marker_file = builtin_dir.join(".amd_builtin_version");
     let catalog_file = builtin_dir.join("catalog.json");
-    let expected_rev = archive_revision_tag(BETTERGRAVITY_COMMUNITY_ZIP);
+    let expected_rev = community_archive_revision_tag();
     let needs_extract = !catalog_file.is_file()
         || fs::read_to_string(&marker_file)
             .map(|s| s.trim() != expected_rev)
@@ -1413,6 +1551,7 @@ pub fn spawn_settings_sync_watcher(app_handle: tauri::AppHandle) {
             let mut last_storage_sig = file_sig(&storage_path);
             let mut last_bridge_sig = file_sig(&live_quota_bridge_path);
             let mut last_usage_sig = file_sig(&daily_usage_path);
+            let mut pending_ui_state_emit = false;
 
             loop {
                 let poll_ms = if super::process_memory::is_main_window_visible() {
@@ -1424,25 +1563,52 @@ pub fn spawn_settings_sync_watcher(app_handle: tauri::AppHandle) {
                 if !super::process_memory::background_work_allowed() {
                     continue;
                 }
+                let visible = super::process_memory::is_main_window_visible();
                 let cur_settings_sig = file_sig(&settings_path);
                 let cur_storage_sig = file_sig(&storage_path);
                 let cur_bridge_sig = file_sig(&live_quota_bridge_path);
                 let cur_usage_sig = file_sig(&daily_usage_path);
                 if cur_settings_sig != last_settings_sig || cur_storage_sig != last_storage_sig {
+                    let settings_changed = cur_settings_sig != last_settings_sig;
                     last_settings_sig = cur_settings_sig;
                     last_storage_sig = cur_storage_sig;
                     invalidate_state_cache();
+                    if settings_changed {
+                        let settings = read_settings(&user_data_dir);
+                        if !settings
+                            .plugins
+                            .enabled
+                            .iter()
+                            .any(|id| id == "discord-rich-presence")
+                        {
+                            super::discord_user_presence::disconnect_sync();
+                        }
+                    }
+                    if visible {
+                        pending_ui_state_emit = false;
+                        if let Ok(fresh) = get_state(None) {
+                            let _ = app_handle.emit("antigravity-ui-state-changed", &fresh);
+                        }
+                    } else {
+                        pending_ui_state_emit = true;
+                    }
+                } else if visible && pending_ui_state_emit {
+                    pending_ui_state_emit = false;
                     if let Ok(fresh) = get_state(None) {
                         let _ = app_handle.emit("antigravity-ui-state-changed", &fresh);
                     }
                 }
                 if cur_usage_sig != last_usage_sig && cur_usage_sig.is_some() {
                     last_usage_sig = cur_usage_sig;
-                    let _ = app_handle.emit("antigravity:token-usage-live-updated", ());
+                    if visible {
+                        let _ = app_handle.emit("antigravity:token-usage-live-updated", ());
+                    }
                 }
                 if cur_bridge_sig != last_bridge_sig && cur_bridge_sig.is_some() {
                     last_bridge_sig = cur_bridge_sig;
-                    let _ = app_handle.emit("antigravity:token-usage-live-updated", ());
+                    if visible {
+                        let _ = app_handle.emit("antigravity:token-usage-live-updated", ());
+                    }
                     if let Ok(Some(mut active_acc)) = super::account::get_current_account() {
                         if let Some(mut live_quota) =
                             super::quota::read_fresh_antigravity_live_quota_for_email(
@@ -1466,9 +1632,17 @@ pub fn spawn_settings_sync_watcher(app_handle: tauri::AppHandle) {
                                     live_quota.is_gcp_tos = prev.is_gcp_tos;
                                 }
                             }
+                            let prev_quota = active_acc.quota.clone();
                             active_acc.update_quota(live_quota);
-                            let _ = super::account::save_account(&active_acc);
-                            let _ = app_handle.emit("antigravity:live-quota-bridge-updated", &active_acc.id);
+                            let unchanged = prev_quota
+                                .as_ref()
+                                .zip(active_acc.quota.as_ref())
+                                .is_some_and(|(prev, next)| quota_content_unchanged(prev, next));
+                            if !unchanged {
+                                let _ = super::account::save_account(&active_acc);
+                                let _ = app_handle
+                                    .emit("antigravity:live-quota-bridge-updated", &active_acc.id);
+                            }
                         }
                     }
                 }
@@ -3871,4 +4045,85 @@ pub fn sync_langpack_config(
     let _ = sync_amd_runtime_to_installation(custom_path);
     invalidate_state_cache();
     get_state(custom_path)
+}
+
+#[cfg(test)]
+mod ui_upgrade_perf_tests {
+    use super::*;
+    use crate::models::quota::{
+        CreditInfo, ModelQuota, QuotaData, QuotaSummaryGroup, QuotaSummaryWindow,
+    };
+
+    #[test]
+    fn memoized_archive_revision_tags_match_fresh_computation() {
+        assert_eq!(
+            patcher_archive_revision_tag(),
+            archive_revision_tag(BETTERGRAVITY_PATCHER_ZIP)
+        );
+        assert_eq!(
+            community_archive_revision_tag(),
+            archive_revision_tag(BETTERGRAVITY_COMMUNITY_ZIP)
+        );
+        assert!(std::ptr::eq(
+            patcher_archive_revision_tag(),
+            patcher_archive_revision_tag()
+        ));
+        assert!(std::ptr::eq(
+            community_archive_revision_tag(),
+            community_archive_revision_tag()
+        ));
+    }
+
+    #[test]
+    fn quota_content_unchanged_ignores_timestamps_and_detects_semantic_changes() {
+        let mut base = QuotaData::new();
+        base.last_updated = 100;
+        base.quota_summary_updated_at = Some(100);
+        base.subscription_tier = Some("PRO".to_string());
+        base.models.push(ModelQuota {
+            name: "gemini-3-pro".to_string(),
+            display_name: Some("Gemini 3 Pro".to_string()),
+            percentage: 80,
+            reset_time: "2026-12-14T10:00:00Z".to_string(),
+            summary_exhausted: Some(false),
+        });
+        base.credits.push(CreditInfo {
+            credit_type: "PROMPT".to_string(),
+            credit_amount: Some("500".to_string()),
+            minimum_credit_amount_for_usage: None,
+        });
+        base.quota_summary_groups = Some(vec![QuotaSummaryGroup {
+            id: "gemini".to_string(),
+            name: "Gemini".to_string(),
+            models: vec!["gemini-3-pro".to_string()],
+            windows: vec![QuotaSummaryWindow {
+                id: "gemini_5h".to_string(),
+                period: "5h".to_string(),
+                percentage: 80,
+                reset_time: "2026-12-14T10:00:00Z".to_string(),
+                summary_exhausted: Some(false),
+            }],
+        }]);
+
+        let mut same_semantic = base.clone();
+        same_semantic.last_updated = 999;
+        same_semantic.quota_summary_updated_at = Some(999);
+        assert!(quota_content_unchanged(&base, &same_semantic));
+
+        let mut pct_changed = same_semantic.clone();
+        pct_changed.models[0].percentage = 79;
+        assert!(!quota_content_unchanged(&base, &pct_changed));
+
+        let mut window_changed = same_semantic.clone();
+        window_changed.quota_summary_groups.as_mut().unwrap()[0].windows[0].percentage = 75;
+        assert!(!quota_content_unchanged(&base, &window_changed));
+
+        let mut credit_changed = same_semantic.clone();
+        credit_changed.credits[0].credit_amount = Some("490".to_string());
+        assert!(!quota_content_unchanged(&base, &credit_changed));
+
+        let mut forbidden_changed = same_semantic.clone();
+        forbidden_changed.is_forbidden = true;
+        assert!(!quota_content_unchanged(&base, &forbidden_changed));
+    }
 }

@@ -6,6 +6,8 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, Mutex};
+use std::time::{Duration, Instant, UNIX_EPOCH};
 
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
@@ -538,6 +540,152 @@ fn check_host_ready() -> bool {
     val.get("ws_port").and_then(Value::as_u64).unwrap_or(0) > 0
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct FileStamp {
+    exists: bool,
+    len: u64,
+    mtime_ns: u128,
+}
+
+impl FileStamp {
+    fn from_path(path: &Path) -> Self {
+        match fs::metadata(path) {
+            Ok(meta) => {
+                let mtime_ns = meta
+                    .modified()
+                    .ok()
+                    .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                    .map(|d| d.as_nanos())
+                    .unwrap_or(0);
+                Self {
+                    exists: true,
+                    len: meta.len(),
+                    mtime_ns,
+                }
+            }
+            Err(_) => Self {
+                exists: false,
+                len: 0,
+                mtime_ns: 0,
+            },
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct TargetStamp {
+    id: &'static str,
+    detect_root_exists: bool,
+    config_sig: FileStamp,
+    skill_is_file: bool,
+}
+
+#[derive(Debug, Clone)]
+struct McpOverviewCacheKey {
+    home: PathBuf,
+    cli_path: Option<String>,
+    cli_sig: FileStamp,
+    server_status_sig: FileStamp,
+    target_sigs: Vec<TargetStamp>,
+}
+
+impl PartialEq for McpOverviewCacheKey {
+    fn eq(&self, other: &Self) -> bool {
+        let Self {
+            home,
+            cli_path,
+            cli_sig,
+            server_status_sig,
+            target_sigs,
+        } = self;
+        home == &other.home
+            && cli_path == &other.cli_path
+            && cli_sig == &other.cli_sig
+            && server_status_sig == &other.server_status_sig
+            && target_sigs == &other.target_sigs
+    }
+}
+
+impl Eq for McpOverviewCacheKey {}
+
+struct McpOverviewCacheEntry {
+    key: McpOverviewCacheKey,
+    cached_at: Instant,
+    overview: McpBridgeOverview,
+}
+
+const MCP_OVERVIEW_CACHE_TTL: Duration = Duration::from_secs(30);
+
+static MCP_OVERVIEW_CACHE: LazyLock<Mutex<Option<McpOverviewCacheEntry>>> =
+    LazyLock::new(|| Mutex::new(None));
+
+pub(crate) fn invalidate_overview_cache() {
+    if let Ok(mut guard) = MCP_OVERVIEW_CACHE.lock() {
+        *guard = None;
+    }
+}
+
+fn build_overview_cache_key(
+    home: &Path,
+    cli_path: &Option<String>,
+    specs: &[BridgeTargetSpec],
+) -> McpOverviewCacheKey {
+    let cli_sig = cli_path
+        .as_deref()
+        .map(|p| FileStamp::from_path(Path::new(p)))
+        .unwrap_or(FileStamp {
+            exists: false,
+            len: 0,
+            mtime_ns: 0,
+        });
+    let server_status_sig = config::get_server_status_path()
+        .ok()
+        .map(|p| FileStamp::from_path(&p))
+        .unwrap_or(FileStamp {
+            exists: false,
+            len: 0,
+            mtime_ns: 0,
+        });
+    let target_sigs = specs
+        .iter()
+        .map(|spec| TargetStamp {
+            id: spec.id,
+            detect_root_exists: spec.detect_root.exists(),
+            config_sig: FileStamp::from_path(&spec.config_path),
+            skill_is_file: spec.skill_path.as_ref().is_some_and(|p| p.is_file()),
+        })
+        .collect();
+    McpOverviewCacheKey {
+        home: home.to_path_buf(),
+        cli_path: cli_path.clone(),
+        cli_sig,
+        server_status_sig,
+        target_sigs,
+    }
+}
+
+fn read_overview_cache(key: &McpOverviewCacheKey) -> Option<McpBridgeOverview> {
+    let guard = MCP_OVERVIEW_CACHE.lock().ok()?;
+    let entry = guard.as_ref()?;
+    if entry.cached_at.elapsed() >= MCP_OVERVIEW_CACHE_TTL {
+        return None;
+    }
+    if entry.key == *key {
+        return Some(entry.overview.clone());
+    }
+    None
+}
+
+fn write_overview_cache(key: McpOverviewCacheKey, overview: &McpBridgeOverview) {
+    if let Ok(mut guard) = MCP_OVERVIEW_CACHE.lock() {
+        *guard = Some(McpOverviewCacheEntry {
+            key,
+            cached_at: Instant::now(),
+            overview: overview.clone(),
+        });
+    }
+}
+
 pub fn get_overview() -> Result<McpBridgeOverview, String> {
     let home = dirs::home_dir().ok_or("Không xác định được thư mục người dùng.")?;
     let (cli_path, cli_installed) =
@@ -545,8 +693,16 @@ pub fn get_overview() -> Result<McpBridgeOverview, String> {
             Ok((path, ok)) => (Some(path.to_string_lossy().to_string()), ok),
             Err(_) => (None, false),
         };
+    let specs = build_target_specs(&home);
+    let cache_key = build_overview_cache_key(&home, &cli_path, &specs);
+    if let Some(cached) = read_overview_cache(&cache_key) {
+        if cached.cli_installed == cli_installed {
+            return Ok(cached);
+        }
+    }
+
     let host_ready = check_host_ready();
-    let targets = build_target_specs(&home)
+    let targets = specs
         .into_iter()
         .map(|spec| {
             let detected = spec.detect_root.exists() || spec.config_path.is_file();
@@ -576,12 +732,14 @@ pub fn get_overview() -> Result<McpBridgeOverview, String> {
         })
         .collect();
 
-    Ok(McpBridgeOverview {
+    let overview = McpBridgeOverview {
         cli_installed,
         cli_path,
         host_ready,
         targets,
-    })
+    };
+    write_overview_cache(cache_key, &overview);
+    Ok(overview)
 }
 
 pub fn connect_target(target_id: &str) -> Result<McpBridgeOverview, String> {
@@ -614,6 +772,7 @@ pub fn connect_target(target_id: &str) -> Result<McpBridgeOverview, String> {
         let _ = install_amd_plus_v2_antigravity_plugin(&home, &cmd);
     }
 
+    invalidate_overview_cache();
     super::handoff_mesh_store::emit_mesh_updated("bridge");
     get_overview()
 }
@@ -644,6 +803,7 @@ pub fn disconnect_target(target_id: &str) -> Result<McpBridgeOverview, String> {
         }
     }
 
+    invalidate_overview_cache();
     super::handoff_mesh_store::emit_mesh_updated("bridge");
     get_overview()
 }
@@ -699,5 +859,52 @@ mod tests {
         let after = fs::read_to_string(&cfg).unwrap();
         assert!(after.contains("# user comment"));
         assert!(after.contains("[mcp_servers.other]"));
+    }
+
+    #[test]
+    fn overview_cache_respects_file_stamp_ttl_and_invalidate() {
+        let dir = tempfile::tempdir().unwrap();
+        let cfg_path = dir.path().join("mcp_config.json");
+        fs::write(&cfg_path, r#"{"mcpServers":{}}"#).unwrap();
+
+        let spec = BridgeTargetSpec {
+            id: "test_target",
+            name: "Test Target",
+            kind: ConfigKind::JsonMcpServers,
+            detect_root: dir.path().to_path_buf(),
+            config_path: cfg_path.clone(),
+            skill_path: None,
+        };
+
+        invalidate_overview_cache();
+        let key1 = build_overview_cache_key(dir.path(), &None, std::slice::from_ref(&spec));
+        let overview = McpBridgeOverview {
+            cli_installed: true,
+            cli_path: None,
+            host_ready: true,
+            targets: Vec::new(),
+        };
+        write_overview_cache(key1.clone(), &overview);
+        assert!(read_overview_cache(&key1).is_some());
+
+        fs::write(&cfg_path, r#"{"mcpServers":{"amdpit-mesh":{"command":"x"}}}"#).unwrap();
+        let key2 = build_overview_cache_key(dir.path(), &None, std::slice::from_ref(&spec));
+        assert_ne!(key1, key2);
+        assert!(read_overview_cache(&key2).is_none());
+
+        {
+            let mut guard = MCP_OVERVIEW_CACHE.lock().unwrap();
+            *guard = Some(McpOverviewCacheEntry {
+                key: key2.clone(),
+                cached_at: Instant::now() - MCP_OVERVIEW_CACHE_TTL - Duration::from_secs(1),
+                overview: overview.clone(),
+            });
+        }
+        assert!(read_overview_cache(&key2).is_none());
+
+        write_overview_cache(key2.clone(), &overview);
+        assert!(read_overview_cache(&key2).is_some());
+        invalidate_overview_cache();
+        assert!(read_overview_cache(&key2).is_none());
     }
 }

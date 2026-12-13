@@ -200,9 +200,9 @@ fn scan_antigravity_sessions(settings: &HandoffMeshSettings, now_ms: i64) -> Vec
         let mut ctx_pct = 0.0f64;
 
         if let Ok(detail_resp) =
-            super::antigravity_token_usage::get_conversation_detail(&conv.conversation_id)
+            super::antigravity_token_usage::get_conversation_detail_arc(&conv.conversation_id)
         {
-            let audit = detail_resp.conversation.audit;
+            let audit = &detail_resp.conversation.audit;
             latest_ctx = if audit.latest_context_tokens > 0 {
                 audit.latest_context_tokens
             } else {
@@ -1001,6 +1001,28 @@ fn evaluate_watchdog_cycle() {
     }
 }
 
+fn compute_watchdog_interval_secs(
+    base_secs: u64,
+    visible: bool,
+    watchdog_on: bool,
+    resource_saver: bool,
+) -> u64 {
+    if visible {
+        return base_secs;
+    }
+    if watchdog_on {
+        if resource_saver {
+            base_secs.max(60)
+        } else {
+            base_secs.max(45)
+        }
+    } else if resource_saver {
+        base_secs.max(180)
+    } else {
+        base_secs.max(60)
+    }
+}
+
 pub fn start_watchdog() {
     if WATCHDOG_STARTED.set(()).is_err() {
         return;
@@ -1033,16 +1055,12 @@ pub fn start_watchdog() {
                 .as_ref()
                 .map(|s| s.watchdog_enabled)
                 .unwrap_or(false);
-            let interval_secs =
-                if !super::process_memory::is_main_window_visible() && !watchdog_on {
-                    if super::process_memory::is_resource_saver_active() {
-                        base_secs.max(180)
-                    } else {
-                        base_secs.max(60)
-                    }
-                } else {
-                    base_secs
-                };
+            let interval_secs = compute_watchdog_interval_secs(
+                base_secs,
+                super::process_memory::is_main_window_visible(),
+                watchdog_on,
+                super::process_memory::is_resource_saver_active(),
+            );
             tokio::time::sleep(Duration::from_secs(interval_secs)).await;
             if !super::process_memory::background_work_allowed() {
                 super::perf_metrics::record_skip("handoff.scan");
@@ -1137,5 +1155,16 @@ mod tests {
         assert_eq!(eff_inc.latest_ctx, eff_full.latest_ctx);
         assert_eq!(eff_inc.latest_ctx, 30_000);
         assert_eq!(eff_inc.model, eff_full.model);
+    }
+
+    #[test]
+    fn watchdog_interval_stretches_when_hidden_even_with_watchdog_enabled() {
+        assert_eq!(compute_watchdog_interval_secs(20, true, true, false), 20);
+        assert_eq!(compute_watchdog_interval_secs(20, true, false, true), 20);
+        assert_eq!(compute_watchdog_interval_secs(20, false, true, false), 45);
+        assert_eq!(compute_watchdog_interval_secs(20, false, true, true), 60);
+        assert_eq!(compute_watchdog_interval_secs(90, false, true, false), 90);
+        assert_eq!(compute_watchdog_interval_secs(20, false, false, false), 60);
+        assert_eq!(compute_watchdog_interval_secs(20, false, false, true), 180);
     }
 }

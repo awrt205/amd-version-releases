@@ -212,8 +212,10 @@ fn collect_snapshot() -> AmdLiveTelemetry {
             let mut ctx_limit = 1_000_000u64;
             let mut ctx_pct = 0.0f64;
 
-            if let Ok(detail) = antigravity_token_usage::get_conversation_detail(&item.conversation_id) {
-                let audit = detail.conversation.audit;
+            if let Ok(detail) =
+                antigravity_token_usage::get_conversation_detail_arc(&item.conversation_id)
+            {
+                let audit = &detail.conversation.audit;
                 latest_ctx = audit.latest_context_tokens;
                 if audit.context_limit_tokens > 0 {
                     ctx_limit = audit.context_limit_tokens;

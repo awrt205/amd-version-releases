@@ -28,13 +28,15 @@ pub use quota_calibration::{
     analyze_quota_capacity, QuotaCalibrationRequest, QuotaCalibrationResponse,
 };
 
+use std::collections::HashMap;
 #[cfg(target_os = "windows")]
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, OnceLock, RwLock};
-use std::time::{Duration, Instant};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, LazyLock, Mutex, OnceLock, RwLock};
+use std::time::{Duration, Instant, UNIX_EPOCH};
 
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
@@ -56,6 +58,158 @@ const STORAGE_SUBDIR: &str = "antigravity_token_usage";
 const SETTINGS_FILE_NAME: &str = "settings.json";
 const RESET_CUTOFF_FILE_NAME: &str = "reset_cutoff.json";
 const RECENT_SCAN_REUSE_WINDOW: Duration = Duration::from_millis(2_500);
+const MAX_CONVERSATION_DETAIL_CACHE_ENTRIES: usize = 32;
+
+static SNAPSHOT_GENERATION: AtomicU64 = AtomicU64::new(1);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct DetailFileStamp {
+    exists: bool,
+    len: u64,
+    mtime_ns: u128,
+}
+
+impl DetailFileStamp {
+    fn from_path(path: &Path) -> Self {
+        match fs::metadata(path) {
+            Ok(meta) => {
+                let mtime_ns = meta
+                    .modified()
+                    .ok()
+                    .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                    .map(|d| d.as_nanos())
+                    .unwrap_or(0);
+                Self {
+                    exists: true,
+                    len: meta.len(),
+                    mtime_ns,
+                }
+            }
+            Err(_) => Self {
+                exists: false,
+                len: 0,
+                mtime_ns: 0,
+            },
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+struct ConversationDetailCacheKey {
+    scan_generation: u64,
+    effective_root: PathBuf,
+    db: DetailFileStamp,
+    wal: DetailFileStamp,
+    rpc: DetailFileStamp,
+    transcript: DetailFileStamp,
+}
+
+impl PartialEq for ConversationDetailCacheKey {
+    fn eq(&self, other: &Self) -> bool {
+        let Self {
+            scan_generation,
+            effective_root,
+            db,
+            wal,
+            rpc,
+            transcript,
+        } = self;
+        *scan_generation == other.scan_generation
+            && effective_root == &other.effective_root
+            && *db == other.db
+            && *wal == other.wal
+            && *rpc == other.rpc
+            && *transcript == other.transcript
+    }
+}
+
+impl Eq for ConversationDetailCacheKey {}
+
+struct ConversationDetailCacheEntry {
+    key: ConversationDetailCacheKey,
+    last_accessed: Instant,
+    response: Arc<ConversationDetailResponse>,
+}
+
+static CONVERSATION_DETAIL_CACHE: LazyLock<Mutex<HashMap<String, ConversationDetailCacheEntry>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+fn clear_conversation_detail_cache() {
+    if let Ok(mut guard) = CONVERSATION_DETAIL_CACHE.lock() {
+        guard.clear();
+    }
+}
+
+fn build_conversation_detail_cache_key(
+    scan_generation: u64,
+    effective_root: &Path,
+    conversation_id: &str,
+) -> ConversationDetailCacheKey {
+    let conv_dir = effective_root.join("conversations");
+    let db_path = conv_dir.join(format!("{conversation_id}.db"));
+    let wal_path = conv_dir.join(format!("{conversation_id}.db-wal"));
+    let rpc_path = effective_root
+        .join(".token-monitor")
+        .join("rpc-cache")
+        .join("v1")
+        .join(conversation_id)
+        .join("usage.jsonl");
+    let tr_path = effective_root
+        .join("brain")
+        .join(conversation_id)
+        .join(".system_generated")
+        .join("logs")
+        .join("transcript.jsonl");
+    ConversationDetailCacheKey {
+        scan_generation,
+        effective_root: effective_root.to_path_buf(),
+        db: DetailFileStamp::from_path(&db_path),
+        wal: DetailFileStamp::from_path(&wal_path),
+        rpc: DetailFileStamp::from_path(&rpc_path),
+        transcript: DetailFileStamp::from_path(&tr_path),
+    }
+}
+
+fn read_conversation_detail_cache(
+    conversation_id: &str,
+    key: &ConversationDetailCacheKey,
+) -> Option<Arc<ConversationDetailResponse>> {
+    let mut guard = CONVERSATION_DETAIL_CACHE.lock().ok()?;
+    let entry = guard.get_mut(conversation_id)?;
+    if entry.key == *key {
+        entry.last_accessed = Instant::now();
+        return Some(Arc::clone(&entry.response));
+    }
+    None
+}
+
+fn write_conversation_detail_cache(
+    conversation_id: &str,
+    key: ConversationDetailCacheKey,
+    response: Arc<ConversationDetailResponse>,
+) {
+    if let Ok(mut guard) = CONVERSATION_DETAIL_CACHE.lock() {
+        if guard.len() >= MAX_CONVERSATION_DETAIL_CACHE_ENTRIES
+            && !guard.contains_key(conversation_id)
+        {
+            if let Some(oldest_key) = guard
+                .iter()
+                .min_by_key(|(_, entry)| entry.last_accessed)
+                .map(|(k, _)| k.clone())
+            {
+                guard.remove(&oldest_key);
+            }
+        }
+        guard.insert(
+            conversation_id.to_string(),
+            ConversationDetailCacheEntry {
+                key,
+                last_accessed: Instant::now(),
+                response,
+            },
+        );
+    }
+}
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct ResetCutoffFile {
@@ -105,6 +259,7 @@ pub fn clear_in_memory_cache() {
     if let Ok(mut guard) = coordinator_lock().lock() {
         *guard = None;
     }
+    clear_conversation_detail_cache();
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -116,6 +271,7 @@ struct PersistedTokenUsageSettings {
 
 #[derive(Clone)]
 struct SnapshotEntry {
+    generation: u64,
     storage_dir: PathBuf,
     custom_data_dir: Option<String>,
     completed_at: Instant,
@@ -400,6 +556,7 @@ fn run_coordinated_scan(
 
     let scan = Arc::new(scan_with_companions(state, rebuild));
     let entry = SnapshotEntry {
+        generation: SNAPSHOT_GENERATION.fetch_add(1, Ordering::AcqRel),
         storage_dir,
         custom_data_dir: state.custom_data_dir.clone(),
         completed_at: Instant::now(),
@@ -408,6 +565,9 @@ fn run_coordinated_scan(
 
     if let Ok(mut snap_guard) = snapshot_lock().write() {
         *snap_guard = Some(entry.clone());
+    }
+    if rebuild {
+        clear_conversation_detail_cache();
     }
 
     Ok(entry)
@@ -444,10 +604,12 @@ pub fn sync_token_usage(
     ))
 }
 
-/// Extracts full per-turn breakdown for a single conversation on demand (~1–2 ms) without blocking scans.
-pub fn get_conversation_detail(
+/// Shared cached conversation detail path returning `Arc<ConversationDetailResponse>` so
+/// background consumers (`handoff_watchdog`, `amd_live_telemetry`) avoid re-opening SQLite /
+/// re-parsing `transcript.jsonl` and avoid cloning `turns` when source files are unchanged.
+pub fn get_conversation_detail_arc(
     conversation_id: &str,
-) -> Result<ConversationDetailResponse, String> {
+) -> Result<Arc<ConversationDetailResponse>, String> {
     let id = conversation_id.trim();
     if id.is_empty() {
         return Err("conversation_id is required".to_string());
@@ -457,11 +619,31 @@ pub fn get_conversation_detail(
         Some(hit) => hit,
         None => run_coordinated_scan(storage_dir, false, true)?,
     };
+    let effective_root = entry
+        .scan
+        .companion_data_dirs
+        .get(id)
+        .map(AsRef::as_ref)
+        .unwrap_or(&entry.scan.data_dir);
+    let cache_key = build_conversation_detail_cache_key(entry.generation, effective_root, id);
+    if let Some(hit) = read_conversation_detail_cache(id, &cache_key) {
+        return Ok(hit);
+    }
+
     let conversation = build_conversation_detail(&entry.scan, id)?;
-    Ok(ConversationDetailResponse {
+    let response = Arc::new(ConversationDetailResponse {
         scan: entry.scan.scan.clone(),
         conversation,
-    })
+    });
+    write_conversation_detail_cache(id, cache_key, Arc::clone(&response));
+    Ok(response)
+}
+
+/// Extracts full per-turn breakdown for a single conversation on demand (~1–2 ms) without blocking scans.
+pub fn get_conversation_detail(
+    conversation_id: &str,
+) -> Result<ConversationDetailResponse, String> {
+    get_conversation_detail_arc(conversation_id).map(|arc| (*arc).clone())
 }
 
 pub fn get_token_usage_settings() -> Result<AntigravityTokenUsageSettings, String> {
@@ -510,6 +692,7 @@ pub fn set_custom_data_dir(
     *coord_guard = Some(next_state);
 
     let entry = SnapshotEntry {
+        generation: SNAPSHOT_GENERATION.fetch_add(1, Ordering::AcqRel),
         storage_dir,
         custom_data_dir: next_custom,
         completed_at: Instant::now(),
@@ -518,6 +701,7 @@ pub fn set_custom_data_dir(
     if let Ok(mut snap_guard) = snapshot_lock().write() {
         *snap_guard = Some(entry.clone());
     }
+    clear_conversation_detail_cache();
     drop(coord_guard);
 
     Ok(build_bundle(
@@ -921,4 +1105,141 @@ pub fn query_byok_token_usage(days: Option<u32>) -> Result<ByokTokenUsageSummary
     summary.by_model = by_model;
     summary.recent_calls = recent;
     Ok(summary)
+}
+
+#[cfg(test)]
+mod detail_cache_tests {
+    use super::*;
+    use crate::modules::antigravity_token_usage::types::{
+        ClientSourceKind, ConversationContextAudit, ConversationDetail, ConversationKind,
+        ConversationSummaryItem, DataSourceKind, EstimatedTokenTotals, ExactTokenTotals,
+        ScanMetadata,
+    };
+
+    fn dummy_detail_response(id: &str) -> Arc<ConversationDetailResponse> {
+        Arc::new(ConversationDetailResponse {
+            scan: ScanMetadata {
+                data_dir: String::new(),
+                data_dir_exists: false,
+                scanned_at: String::new(),
+                scan_duration_ms: 0,
+                total_db_files: 0,
+                cache_hits: 0,
+                cache_misses: 0,
+                rpc_cache_sessions_found: 0,
+                brain_dirs_found: 0,
+                cli_sessions_found: 0,
+                instance_data_dirs: Vec::new(),
+                warnings: Vec::new(),
+            },
+            conversation: ConversationDetail {
+                summary: ConversationSummaryItem {
+                    conversation_id: id.to_string(),
+                    title: String::new(),
+                    display_title: String::new(),
+                    preview: String::new(),
+                    kind: ConversationKind::Main,
+                    client_source: ClientSourceKind::Desktop,
+                    has_swarm_children: false,
+                    agent_name: String::new(),
+                    parent_conversation_id: String::new(),
+                    parent_title: String::new(),
+                    nesting_depth: 0,
+                    workspace_uri: String::new(),
+                    workspace_path: String::new(),
+                    workspace_name: String::new(),
+                    project_id: String::new(),
+                    status: String::new(),
+                    created_at: None,
+                    last_modified_time: String::new(),
+                    step_count: 0,
+                    turn_count: 0,
+                    exact_turn_count: 0,
+                    estimated_turn_count: 0,
+                    primary_model_id: String::new(),
+                    primary_model_display_name: String::new(),
+                    models: Vec::new(),
+                    model_display_names: Vec::new(),
+                    data_source: DataSourceKind::SqliteDb,
+                    exact: ExactTokenTotals::default(),
+                    estimated: EstimatedTokenTotals::default(),
+                    estimated_cost_usd: 0.0,
+                    cache_savings_usd: 0.0,
+                },
+                model_breakdown: Vec::new(),
+                turns: Vec::new(),
+                children: Vec::new(),
+                audit: ConversationContextAudit::default(),
+            },
+        })
+    }
+
+    #[test]
+    fn detail_cache_hits_unchanged_and_misses_on_db_wal_transcript_gen_or_clear() {
+        let dir = tempfile::tempdir().unwrap();
+        let conv_id = "conv-cache-test";
+        let conv_dir = dir.path().join("conversations");
+        let log_dir = dir
+            .path()
+            .join("brain")
+            .join(conv_id)
+            .join(".system_generated")
+            .join("logs");
+        fs::create_dir_all(&conv_dir).unwrap();
+        fs::create_dir_all(&log_dir).unwrap();
+        let db_path = conv_dir.join(format!("{conv_id}.db"));
+        let wal_path = conv_dir.join(format!("{conv_id}.db-wal"));
+        let tr_path = log_dir.join("transcript.jsonl");
+        fs::write(&db_path, b"db-v1").unwrap();
+        fs::write(&wal_path, b"wal-v1").unwrap();
+        fs::write(&tr_path, b"{\"type\":\"USER_INPUT\"}\n").unwrap();
+
+        clear_conversation_detail_cache();
+        let k1 = build_conversation_detail_cache_key(1, dir.path(), conv_id);
+        let resp = dummy_detail_response(conv_id);
+        write_conversation_detail_cache(conv_id, k1.clone(), Arc::clone(&resp));
+
+        let hit = read_conversation_detail_cache(conv_id, &k1).expect("cache hit");
+        assert!(Arc::ptr_eq(&hit, &resp));
+
+        // Mutating .db-wal must invalidate cache key immediately.
+        fs::write(&wal_path, b"wal-v2-updated").unwrap();
+        let k_wal = build_conversation_detail_cache_key(1, dir.path(), conv_id);
+        assert_ne!(k1, k_wal);
+        assert!(read_conversation_detail_cache(conv_id, &k_wal).is_none());
+
+        // Mutating transcript.jsonl must invalidate cache key immediately.
+        write_conversation_detail_cache(conv_id, k_wal.clone(), Arc::clone(&resp));
+        fs::write(&tr_path, b"{\"type\":\"USER_INPUT\"}\n{\"type\":\"PLANNER_RESPONSE\"}\n")
+            .unwrap();
+        let k_tr = build_conversation_detail_cache_key(1, dir.path(), conv_id);
+        assert_ne!(k_wal, k_tr);
+        assert!(read_conversation_detail_cache(conv_id, &k_tr).is_none());
+
+        // Advancing scan_generation must invalidate cache key immediately.
+        write_conversation_detail_cache(conv_id, k_tr.clone(), Arc::clone(&resp));
+        let k_gen = build_conversation_detail_cache_key(2, dir.path(), conv_id);
+        assert_ne!(k_tr, k_gen);
+        assert!(read_conversation_detail_cache(conv_id, &k_gen).is_none());
+
+        // clear_conversation_detail_cache clears all entries.
+        write_conversation_detail_cache(conv_id, k_gen.clone(), Arc::clone(&resp));
+        assert!(read_conversation_detail_cache(conv_id, &k_gen).is_some());
+        clear_conversation_detail_cache();
+        assert!(read_conversation_detail_cache(conv_id, &k_gen).is_none());
+    }
+
+    #[test]
+    fn detail_cache_evicts_oldest_when_exceeding_capacity() {
+        let dir = tempfile::tempdir().unwrap();
+        clear_conversation_detail_cache();
+        for idx in 0..(MAX_CONVERSATION_DETAIL_CACHE_ENTRIES + 5) {
+            let id = format!("evict-conv-{idx}");
+            let key = build_conversation_detail_cache_key(1, dir.path(), &id);
+            write_conversation_detail_cache(&id, key, dummy_detail_response(&id));
+        }
+        let len = CONVERSATION_DETAIL_CACHE.lock().unwrap().len();
+        assert_eq!(len, MAX_CONVERSATION_DETAIL_CACHE_ENTRIES);
+        clear_conversation_detail_cache();
+    }
 }

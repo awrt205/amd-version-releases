@@ -2993,17 +2993,37 @@ pub fn is_pid_running(pid: u32) -> bool {
         }
         true
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "windows")]
     {
+        use windows::Win32::Foundation::{CloseHandle, ERROR_ACCESS_DENIED, STILL_ACTIVE};
+        use windows::Win32::System::Threading::{
+            GetExitCodeProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+        };
+
+        // O(1) live kernel check: avoids full-system NtQuerySystemInformation enumeration
+        // while remaining immediately accurate on process-close/kill verification loops.
+        unsafe {
+            match OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) {
+                Ok(handle) => {
+                    let mut exit_code: u32 = 0;
+                    let ok = GetExitCodeProcess(handle, &mut exit_code).is_ok();
+                    let _ = CloseHandle(handle);
+                    ok && exit_code == STILL_ACTIVE.0 as u32
+                }
+                Err(err) => err.code() == ERROR_ACCESS_DENIED.to_hresult(),
+            }
+        }
+    }
+    #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+    {
+        let target_pid = Pid::from(pid as usize);
         let mut system = System::new();
         system.refresh_processes_specifics(
-            sysinfo::ProcessesToUpdate::All,
+            sysinfo::ProcessesToUpdate::Some(&[target_pid]),
             true,
-            ProcessRefreshKind::nothing()
-                .with_exe(UpdateKind::OnlyIfNotSet)
-                .with_cmd(UpdateKind::OnlyIfNotSet),
+            ProcessRefreshKind::nothing(),
         );
-        let process = system.process(Pid::from(pid as usize));
+        let process = system.process(target_pid);
         #[cfg(target_os = "linux")]
         return process.is_some_and(|process| linux_process_status_is_running(process.status()));
         #[cfg(not(target_os = "linux"))]
@@ -3509,4 +3529,29 @@ fn is_linux_antigravity_process_candidate(
         exe_path_lower,
         expected_executable_match,
     )
+}
+
+#[cfg(test)]
+mod is_pid_running_tests {
+    use super::is_pid_running;
+
+    #[test]
+    fn reports_zero_false_current_true_and_exited_child_false() {
+        assert!(!is_pid_running(0));
+        assert!(is_pid_running(std::process::id()));
+
+        #[cfg(target_os = "windows")]
+        let mut child = std::process::Command::new("cmd")
+            .args(["/C", "exit", "0"])
+            .spawn()
+            .expect("spawn child");
+        #[cfg(not(target_os = "windows"))]
+        let mut child = std::process::Command::new("true")
+            .spawn()
+            .expect("spawn child");
+
+        let child_pid = child.id();
+        let _ = child.wait();
+        assert!(!is_pid_running(child_pid));
+    }
 }

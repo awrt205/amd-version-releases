@@ -9,6 +9,7 @@ mod platform;
 
 #[cfg(any(target_os = "macos", windows))]
 use std::{
+    collections::HashMap,
     fs,
     io::{self, Read, Write},
     path::{Path, PathBuf},
@@ -16,7 +17,7 @@ use std::{
         atomic::{AtomicU8, Ordering},
         Arc, LazyLock, Mutex,
     },
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime},
 };
 
 #[cfg(windows)]
@@ -350,6 +351,8 @@ pub(crate) async fn desktop_cli_uninstall() -> Result<CliStatus, String> {
                 fs::remove_file(&installed)
                     .map_err(|e| format!("Không thể gỡ amdpit-cli (có thể đang chạy): {e}"))?;
             }
+            invalidate_file_sha256_cache(Some(&installed));
+            crate::modules::mcp_bridge_installer::invalidate_overview_cache();
             platform::remove_from_path(&directory)
                 .map_err(|e| format!("Gỡ amdpit-cli khỏi PATH thất bại: {e}"))?;
             // Chỉ xóa thư mục khi đã trống.
@@ -691,6 +694,8 @@ impl CliPaths {
                 .persist(&self.installed)
                 .map_err(|_| "CLI_INSTALL_IO".to_string())?;
         }
+        invalidate_file_sha256_cache(Some(&self.installed));
+        crate::modules::mcp_bridge_installer::invalidate_overview_cache();
         Ok(())
     }
 }
@@ -811,29 +816,92 @@ fn persist_with_retry(mut staged: tempfile::TempPath, target: &Path) -> Result<(
 }
 
 #[cfg(any(target_os = "macos", windows))]
+#[derive(Debug, Clone)]
+struct FileSha256CacheEntry {
+    len: u64,
+    mtime: SystemTime,
+    sha256: String,
+}
+
+#[cfg(any(target_os = "macos", windows))]
+impl FileSha256CacheEntry {
+    fn matches(&self, len: u64, mtime: SystemTime) -> bool {
+        let Self {
+            len: cached_len,
+            mtime: cached_mtime,
+            sha256: _,
+        } = self;
+        *cached_len == len && *cached_mtime == mtime
+    }
+}
+
+#[cfg(any(target_os = "macos", windows))]
+const FILE_SHA256_CACHE_MAX_ENTRIES: usize = 16;
+
+#[cfg(any(target_os = "macos", windows))]
+static FILE_SHA256_CACHE: LazyLock<Mutex<HashMap<PathBuf, FileSha256CacheEntry>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+#[cfg(any(target_os = "macos", windows))]
+pub(crate) fn invalidate_file_sha256_cache(path: Option<&Path>) {
+    if let Ok(mut guard) = FILE_SHA256_CACHE.lock() {
+        match path {
+            Some(target) => {
+                guard.remove(target);
+            }
+            None => guard.clear(),
+        }
+    }
+}
+
+#[cfg(any(target_os = "macos", windows))]
 fn file_sha256_hex(path: &Path) -> io::Result<String> {
     use sha2::{Digest, Sha256};
+
+    let meta = fs::metadata(path)?;
+    let len = meta.len();
+    let mtime = meta.modified().ok();
+
+    if let Some(mt) = mtime {
+        if let Ok(guard) = FILE_SHA256_CACHE.lock() {
+            if let Some(entry) = guard.get(path) {
+                if entry.matches(len, mt) {
+                    return Ok(entry.sha256.clone());
+                }
+            }
+        }
+    }
 
     let mut file = fs::File::open(path)?;
     let mut hasher = Sha256::new();
     io::copy(&mut file, &mut hasher)?;
-    Ok(format!("{:x}", hasher.finalize()))
+    let digest = format!("{:x}", hasher.finalize());
+
+    if let Some(mt) = mtime {
+        if let Ok(mut guard) = FILE_SHA256_CACHE.lock() {
+            if guard.len() >= FILE_SHA256_CACHE_MAX_ENTRIES && !guard.contains_key(path) {
+                guard.clear();
+            }
+            guard.insert(
+                path.to_path_buf(),
+                FileSha256CacheEntry {
+                    len,
+                    mtime: mt,
+                    sha256: digest.clone(),
+                },
+            );
+        }
+    }
+
+    Ok(digest)
 }
 
 #[cfg(any(target_os = "macos", windows))]
 fn same_binary(first: &Path, second: &Path) -> io::Result<bool> {
-    use sha2::{Digest, Sha256};
-
-    let mut first = fs::File::open(first)?;
-    let mut second = fs::File::open(second)?;
-    if first.metadata()?.len() != second.metadata()?.len() {
+    if fs::metadata(first)?.len() != fs::metadata(second)?.len() {
         return Ok(false);
     }
-    let mut first_hash = Sha256::new();
-    let mut second_hash = Sha256::new();
-    io::copy(&mut first, &mut first_hash)?;
-    io::copy(&mut second, &mut second_hash)?;
-    Ok(first_hash.finalize() == second_hash.finalize())
+    Ok(file_sha256_hex(first)? == file_sha256_hex(second)?)
 }
 
 #[cfg(any(target_os = "macos", windows))]
@@ -963,5 +1031,42 @@ mod tests {
         assert!(paths.install().is_err());
         assert_eq!(fs::read_link(&paths.installed).unwrap(), foreign);
         assert_eq!(fs::read(&foreign).unwrap(), b"foreign");
+    }
+
+    #[test]
+    fn file_sha256_cache_hits_on_unchanged_and_misses_on_change_or_invalidate() {
+        use sha2::{Digest, Sha256};
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("amdpit-cli-cache-test.bin");
+        let payload_v1 = b"cli-binary-v1";
+        fs::write(&path, payload_v1).unwrap();
+        invalidate_file_sha256_cache(Some(&path));
+
+        let h1 = file_sha256_hex(&path).unwrap();
+        assert_eq!(h1, format!("{:x}", Sha256::digest(payload_v1)));
+
+        // Inject sentinel digest under identical (len, mtime) to verify cache hit avoids re-hashing.
+        {
+            let mut guard = FILE_SHA256_CACHE.lock().unwrap();
+            let entry = guard.get_mut(&path).expect("entry cached");
+            entry.sha256 = "cached-sentinel".to_string();
+        }
+        assert_eq!(file_sha256_hex(&path).unwrap(), "cached-sentinel");
+
+        // Changing length must invalidate cache automatically.
+        let payload_v2 = b"cli-binary-v2-longer";
+        fs::write(&path, payload_v2).unwrap();
+        let h2 = file_sha256_hex(&path).unwrap();
+        assert_eq!(h2, format!("{:x}", Sha256::digest(payload_v2)));
+
+        // Explicit invalidate must remove entry and recompute.
+        {
+            let mut guard = FILE_SHA256_CACHE.lock().unwrap();
+            guard.get_mut(&path).expect("entry cached").sha256 = "stale-sentinel".to_string();
+        }
+        invalidate_file_sha256_cache(Some(&path));
+        assert_eq!(file_sha256_hex(&path).unwrap(), h2);
+        invalidate_file_sha256_cache(Some(&path));
     }
 }

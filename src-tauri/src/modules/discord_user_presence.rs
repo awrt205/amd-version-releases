@@ -3,6 +3,7 @@
 //! bằng User Token cục bộ của người dùng để gắn trạng thái hoạt động trực tiếp lên Profile Discord.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -121,16 +122,76 @@ impl Default for DiscordPresenceStatus {
 }
 
 struct ActiveGateway {
+    active_id: u64,
     shutdown_tx: Option<oneshot::Sender<()>>,
     status: DiscordPresenceStatus,
 }
 
+static NEXT_CONN_ID: AtomicU64 = AtomicU64::new(1);
+
 static GATEWAY_STATE: LazyLock<Mutex<ActiveGateway>> = LazyLock::new(|| {
     Mutex::new(ActiveGateway {
+        active_id: 0,
         shutdown_tx: None,
         status: DiscordPresenceStatus::default(),
     })
 });
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum FastGatewayAction {
+    Ignore,
+    SeqOnly(Option<u64>),
+    ParseFull,
+}
+
+fn find_subslice(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    haystack.windows(needle.len()).position(|w| w == needle)
+}
+
+fn parse_u64_after_key(header: &str, key: &str) -> Option<u64> {
+    let pos = header.find(key)?;
+    let rest = header[pos + key.len()..].trim_start();
+    let digits_end = rest.bytes().take_while(|b| b.is_ascii_digit()).count();
+    if digits_end == 0 {
+        return None;
+    }
+    rest[..digits_end].parse::<u64>().ok()
+}
+
+/// Fast-path header inspection after `READY` so non-READY dispatch frames (`op: 0`)
+/// and heartbeat ACKs (`op: 11`) avoid full `serde_json` scanning of multi-KB/MB `"d"` payloads.
+/// Falls back to `ParseFull` whenever `op`/`s` are not present before `"d":`, on `op: 1`/`op: 9`,
+/// before `READY`, or on any unexpected JSON key ordering.
+fn inspect_gateway_frame_fast(txt: &str, ready_received: bool) -> FastGatewayAction {
+    const HEADER_SCAN_LIMIT: usize = 256;
+    let bytes = txt.as_bytes();
+    let scan_end = bytes.len().min(HEADER_SCAN_LIMIT);
+    let header = match find_subslice(&bytes[..scan_end], b"\"d\":") {
+        Some(d_pos) => &txt[..d_pos],
+        None if bytes.len() <= HEADER_SCAN_LIMIT => txt,
+        None => return FastGatewayAction::ParseFull,
+    };
+
+    let Some(op) = parse_u64_after_key(header, "\"op\":") else {
+        return FastGatewayAction::ParseFull;
+    };
+
+    if op == 11 {
+        return FastGatewayAction::Ignore;
+    }
+
+    if ready_received && op == 0 {
+        if header.contains("\"t\":\"READY\"") || header.contains("\"t\": \"READY\"") {
+            return FastGatewayAction::ParseFull;
+        }
+        if !header.contains("\"s\":") {
+            return FastGatewayAction::ParseFull;
+        }
+        return FastGatewayAction::SeqOnly(parse_u64_after_key(header, "\"s\":"));
+    }
+
+    FastGatewayAction::ParseFull
+}
 
 pub fn get_status() -> DiscordPresenceStatus {
     GATEWAY_STATE
@@ -139,9 +200,16 @@ pub fn get_status() -> DiscordPresenceStatus {
         .unwrap_or_default()
 }
 
-pub async fn disconnect() -> DiscordPresenceStatus {
+/// Non-blocking disconnect safe to invoke from synchronous background watchers
+/// (for example when `settings.json` disables `discord-rich-presence` on disk).
+pub fn disconnect_sync() {
     let tx = {
         if let Ok(mut g) = GATEWAY_STATE.lock() {
+            let had_activity =
+                g.shutdown_tx.is_some() || g.status.connected || g.status.connecting;
+            if had_activity {
+                g.active_id = NEXT_CONN_ID.fetch_add(1, Ordering::AcqRel);
+            }
             g.status = DiscordPresenceStatus::default();
             g.shutdown_tx.take()
         } else {
@@ -151,6 +219,10 @@ pub async fn disconnect() -> DiscordPresenceStatus {
     if let Some(sender) = tx {
         let _ = sender.send(());
     }
+}
+
+pub async fn disconnect() -> DiscordPresenceStatus {
+    disconnect_sync();
     get_status()
 }
 
@@ -320,7 +392,9 @@ pub async fn connect(cfg: DiscordPresenceConfig) -> Result<DiscordPresenceStatus
         ..Default::default()
     };
 
+    let conn_id = NEXT_CONN_ID.fetch_add(1, Ordering::AcqRel);
     if let Ok(mut g) = GATEWAY_STATE.lock() {
+        g.active_id = conn_id;
         g.shutdown_tx = Some(shutdown_tx);
         g.status = initial_status;
     }
@@ -333,9 +407,11 @@ pub async fn connect(cfg: DiscordPresenceConfig) -> Result<DiscordPresenceStatus
         let notify_err = |notifier: &mut Option<oneshot::Sender<Result<DiscordPresenceStatus, String>>>,
                           msg: String| {
             if let Ok(mut g) = GATEWAY_STATE.lock() {
-                g.status.connected = false;
-                g.status.connecting = false;
-                g.status.error = Some(msg.clone());
+                if g.active_id == conn_id {
+                    g.status.connected = false;
+                    g.status.connecting = false;
+                    g.status.error = Some(msg.clone());
+                }
             }
             if let Some(tx) = notifier.take() {
                 let _ = tx.send(Err(msg));
@@ -444,6 +520,7 @@ pub async fn connect(cfg: DiscordPresenceConfig) -> Result<DiscordPresenceStatus
         }
 
         let mut seq: Option<u64> = None;
+        let mut ready_received = false;
         let mut hb_interval = tokio::time::interval(Duration::from_millis(heartbeat_ms));
         hb_interval.tick().await; // consume immediate first tick
 
@@ -462,6 +539,16 @@ pub async fn connect(cfg: DiscordPresenceConfig) -> Result<DiscordPresenceStatus
                 incoming = ws_stream.next() => {
                     match incoming {
                         Some(Ok(Message::Text(txt))) => {
+                            match inspect_gateway_frame_fast(&txt, ready_received) {
+                                FastGatewayAction::Ignore => continue,
+                                FastGatewayAction::SeqOnly(maybe_s) => {
+                                    if let Some(s) = maybe_s {
+                                        seq = Some(s);
+                                    }
+                                    continue;
+                                }
+                                FastGatewayAction::ParseFull => {}
+                            }
                             let Ok(env) = serde_json::from_str::<GatewayEnvelope>(&txt) else { continue };
                             if let Some(s) = env.s {
                                 seq = Some(s);
@@ -479,6 +566,7 @@ pub async fn connect(cfg: DiscordPresenceConfig) -> Result<DiscordPresenceStatus
                             } else if op == 0 {
                                 let event_name = env.t.as_deref().unwrap_or("");
                                 if event_name == "READY" {
+                                    ready_received = true;
                                     let user = env.d.and_then(|d| d.user);
                                     let username = user.as_ref().and_then(|u| u.username.clone());
                                     let global_name = user.as_ref().and_then(|u| u.global_name.clone());
@@ -509,7 +597,9 @@ pub async fn connect(cfg: DiscordPresenceConfig) -> Result<DiscordPresenceStatus
                                         error: None,
                                     };
                                     if let Ok(mut g) = GATEWAY_STATE.lock() {
-                                        g.status = ready_status.clone();
+                                        if g.active_id == conn_id {
+                                            g.status = ready_status.clone();
+                                        }
                                     }
                                     if let Some(tx) = ready_notifier.take() {
                                         let _ = tx.send(Ok(ready_status));
@@ -543,9 +633,11 @@ pub async fn connect(cfg: DiscordPresenceConfig) -> Result<DiscordPresenceStatus
         }
 
         if let Ok(mut g) = GATEWAY_STATE.lock() {
-            g.status.connected = false;
-            g.status.connecting = false;
-            g.shutdown_tx = None;
+            if g.active_id == conn_id {
+                g.status.connected = false;
+                g.status.connecting = false;
+                g.shutdown_tx = None;
+            }
         }
     });
 
@@ -604,5 +696,79 @@ mod tests {
             "mp:external/abc/https/raw.githubusercontent.com/icon.png"
         );
         assert_eq!(act["assets"]["large_text"], "Antigravity");
+    }
+
+    #[test]
+    fn fast_gateway_filter_handles_ready_non_ready_ack_and_control_ops() {
+        let ready = r#"{"t":"READY","s":1,"op":0,"d":{"user":{"id":"1"}}}"#;
+        assert_eq!(
+            inspect_gateway_frame_fast(ready, false),
+            FastGatewayAction::ParseFull
+        );
+        assert_eq!(
+            inspect_gateway_frame_fast(ready, true),
+            FastGatewayAction::ParseFull
+        );
+
+        let large_body = "a".repeat(64 * 1024);
+        let msg_create =
+            format!(r#"{{"t":"MESSAGE_CREATE","s":42,"op":0,"d":{{"content":"{large_body}"}}}}"#);
+        assert_eq!(
+            inspect_gateway_frame_fast(&msg_create, false),
+            FastGatewayAction::ParseFull
+        );
+        assert_eq!(
+            inspect_gateway_frame_fast(&msg_create, true),
+            FastGatewayAction::SeqOnly(Some(42))
+        );
+
+        let passive = r#"{"t":"PASSIVE_UPDATE_V1","s":99,"op":0,"d":{"guild_id":"123"}}"#;
+        assert_eq!(
+            inspect_gateway_frame_fast(passive, true),
+            FastGatewayAction::SeqOnly(Some(99))
+        );
+
+        let ack = r#"{"t":null,"s":null,"op":11,"d":null}"#;
+        assert_eq!(
+            inspect_gateway_frame_fast(ack, true),
+            FastGatewayAction::Ignore
+        );
+
+        let hb_req = r#"{"t":null,"s":null,"op":1,"d":null}"#;
+        assert_eq!(
+            inspect_gateway_frame_fast(hb_req, true),
+            FastGatewayAction::ParseFull
+        );
+
+        let invalid_session = r#"{"t":null,"s":null,"op":9,"d":false}"#;
+        assert_eq!(
+            inspect_gateway_frame_fast(invalid_session, true),
+            FastGatewayAction::ParseFull
+        );
+
+        // Reordered JSON where `"d"` precedes `"op"`/`"s"` must fall back safely.
+        let reordered = r#"{"d":{"content":"hi"},"op":0,"s":77,"t":"MESSAGE_CREATE"}"#;
+        assert_eq!(
+            inspect_gateway_frame_fast(reordered, true),
+            FastGatewayAction::ParseFull
+        );
+    }
+
+    #[test]
+    fn disconnect_sync_invalidates_active_generation_and_signals_shutdown() {
+        let (tx, mut rx) = oneshot::channel();
+        let conn_id = NEXT_CONN_ID.fetch_add(1, Ordering::AcqRel);
+        {
+            let mut g = GATEWAY_STATE.lock().expect("lock");
+            g.active_id = conn_id;
+            g.shutdown_tx = Some(tx);
+            g.status.connected = true;
+        }
+        disconnect_sync();
+        assert!(rx.try_recv().is_ok());
+        let g = GATEWAY_STATE.lock().expect("lock");
+        assert_ne!(g.active_id, conn_id);
+        assert!(!g.status.connected);
+        assert!(g.shutdown_tx.is_none());
     }
 }
