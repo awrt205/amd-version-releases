@@ -24,6 +24,7 @@ hyper-util = { version = "0.1", features = ["tokio"] }
 
 [dependencies]
 amdpit-core = { path = "../crates/amdpit-core", default-features = false }
+amdpit-host = { path = "../crates/amdpit-host" }
 # Inspect reqwest's typed HTTP/2 keepalive failures without parsing error text.
 hyper = { version = "1", features = ["client", "http2"] }
 tempfile = "3"

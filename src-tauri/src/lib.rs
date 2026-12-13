@@ -4,6 +4,7 @@
 
 mod commands;
 pub mod error;
+pub mod host;
 mod models;
 mod modules;
 mod utils;
@@ -352,6 +353,10 @@ pub fn run() {
         .iter_mut()
         .find(|window| window.label == "main")
         .and_then(modules::main_window_state::apply_state_to_window_config);
+    // Chia sẻ một runtime tokio duy nhất giữa Tauri và `amdpit-host::RuntimeBridge`.
+    // Phải gọi trước khi bất kỳ lời gọi `tauri::async_runtime::*` hoặc `tauri::Builder` nào chạy.
+    tauri::async_runtime::set(amdpit_host::RuntimeBridge::global().handle());
+
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
@@ -383,6 +388,14 @@ pub fn run() {
             }
         }))
         .setup(move |app| {
+            // Lấy khóa dữ liệu ngay đầu `.setup` (sau khi plugin `single-instance` đã xử lý
+            // trường hợp mở lần 2 của chính app Tauri). Nếu `AMD+ Native` (GPUI) đang giữ khóa
+            // thì hiện thông báo không chặn và thoát êm trước khi khởi chạy dịch vụ nền.
+            if !host::acquire_startup_instance_lock(app.handle()) {
+                return Ok(());
+            }
+            let _ = host::init(app.handle().clone());
+
             modules::qoder_oauth::set_account_proxy_resolver(modules::platform_account_proxy::qoder_request_proxy);
             modules::startup_warmup::spawn_background_warmup(app.handle().clone());
             info!("Amdpit Tools đang khởi chạy...");
