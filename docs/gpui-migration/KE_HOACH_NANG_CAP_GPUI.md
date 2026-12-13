@@ -218,6 +218,8 @@ Mỗi đợt chỉ được đóng khi mọi dòng thuộc đợt = ✅. Các vi
 Theo yêu cầu người dùng: Claude **không tự viết code tính năng**. Claude điều khiển máy (computer-use) để giao việc cho 2 app đang mở, rồi kiểm tra và nghiệm thu.
 
 **Vai trò**
+
+> **Cập nhật vai trò (người dùng, 2026-12-13 22:53, áp dụng từ lượt giao việc kế tiếp):** **Antigravity viết toàn bộ code nâng cấp chính** (backend + giao diện GPUI). **ChatGPT/Codex chỉ build, kiểm tra, chạy test, rà soát code và sửa lặt vặt.** Phiếu đang làm dở được làm cho xong. Quy tắc hạn mức: app nào còn < 30% (5 giờ hoặc tuần) thì dừng, đóng app, giao hết cho app còn lại.
 | Ai | Việc |
 |---|---|
 | **Claude (điều phối/QA)** | Viết phiếu việc, gửi qua computer-use, theo dõi tiến độ bằng screenshot, rà `git diff`, chạy bộ test 2.2, đo hiệu năng, chạy backup/restore, mở/đóng cổng đợt, báo cáo cho người dùng. Chỉ tự sửa script hạ tầng (backup/test) và file trong `docs/gpui-migration/`. |
