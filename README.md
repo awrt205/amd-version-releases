@@ -44,7 +44,7 @@ npm run build
 
 # Chạy kiểm thử Rust lõi & tích hợp MCP
 cargo test -p amdpit-core
-cargo test -p amdpit-cli --test local_mcp
+cargo check -p amdpit-cli  # chưa có bộ test tích hợp MCP
 
 # Build nhanh AMD+.exe có nhúng sẵn giao diện (profile ci)
 $env:CARGO_TARGET_DIR = "target-amd-build"

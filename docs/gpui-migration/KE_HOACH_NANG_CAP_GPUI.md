@@ -77,7 +77,7 @@ Khôi phục: `scripts/gpui-migration/restore-wave.ps1 -Wave <N>` (giải nén r
 | Nhóm | Lệnh / cách làm | Điều kiện đạt |
 |---|---|---|
 | Biên dịch | `cargo check --workspace`; `cargo clippy -p amdpit-host -p amdpit-ui -p amdpit-desktop -- -D warnings` | 0 lỗi, 0 cảnh báo mới |
-| Unit/Integration | `cargo test -p amdpit-core -- --test-threads=1`; `cargo test -p amdpit-cli --test local_mcp`; `cargo test -p amdpit-host -p amdpit-ui -p amdpit-desktop` | Xanh 100% |
+| Unit/Integration | `cargo test -p amdpit-core -- --test-threads=1`; `cargo check -p amdpit-cli` (chưa có bộ test tích hợp MCP); `cargo test -p amdpit-host -p amdpit-ui -p amdpit-desktop` | Xanh 100% |
 | UI test GPUI | `#[gpui::test]` + `VisualTestContext` (`simulate_click/keystrokes/input`), `run_until_parked`, timer bằng executor, **không sleep**; `GPUI_LEAK_DETECTION=1` + `assert_no_new_leaks` cho mỗi trang mở/đóng | Xanh, không leak |
 | Hồi quy app cũ | `npm run typecheck` (nếu chạm `src/`), `build_test.bat` (profile `ci`) → chạy AMD+.exe cũ, smoke các trang chính | App cũ hoạt động y nguyên |
 | Build native | `cargo build --profile ci -p amdpit-desktop` → chạy `AMD+ Native.exe` với `AMDPIT_TOOLS_DATA_DIR=..\amd+_testdata\wave-<N>` | Mở được, không panic |
