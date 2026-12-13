@@ -327,6 +327,10 @@ pub fn run() {
         std::process::exit(code);
     }
     logger::init_logger();
+    // Giữ khóa dữ liệu sớm trước mọi thao tác ghi dữ liệu, cấu hình và dựng Tauri runtime.
+    // Nếu AMD+ Native (GPUI) đang chạy trên cùng thư mục dữ liệu, hiện cảnh báo Win32 thuần
+    // và thoát ngay tại đây để không dựng cửa sổ, không mở IPC, không chạy `ExitRequested`/`Exit`.
+    host::ensure_startup_instance_lock_or_exit();
     modules::activity_log::record(modules::activity_log::ActivityRecord::new("system", "Khởi động AMD+", "info"));
     modules::diagnostics::install_panic_hook();
     modules::diagnostics::start_frontend_ready_watchdog();
@@ -388,12 +392,6 @@ pub fn run() {
             }
         }))
         .setup(move |app| {
-            // Lấy khóa dữ liệu ngay đầu `.setup` (sau khi plugin `single-instance` đã xử lý
-            // trường hợp mở lần 2 của chính app Tauri). Nếu `AMD+ Native` (GPUI) đang giữ khóa
-            // thì hiện thông báo không chặn và thoát êm trước khi khởi chạy dịch vụ nền.
-            if !host::acquire_startup_instance_lock(app.handle()) {
-                return Ok(());
-            }
             let _ = host::init(app.handle().clone());
 
             modules::qoder_oauth::set_account_proxy_resolver(modules::platform_account_proxy::qoder_request_proxy);

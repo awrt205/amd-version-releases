@@ -113,6 +113,7 @@ fn instance_lock_prevents_double_acquire_reports_pid_and_reacquires_after_drop()
     let first = InstanceLock::acquire(&dir.path, UiKind::Tauri).expect("first acquire should pass");
     assert_eq!(first.info().pid, std::process::id());
     assert_eq!(first.info().ui, UiKind::Tauri);
+    assert!(first.info_published());
     assert!(first.path().ends_with(".app-instance.lock"));
 
     let second = InstanceLock::acquire(&dir.path, UiKind::Gpui);
@@ -146,6 +147,74 @@ fn instance_lock_prevents_double_acquire_reports_pid_and_reacquires_after_drop()
         InstanceLock::acquire(&dir.path, UiKind::Gpui).expect("reacquire after drop should pass");
     assert_eq!(reacquired.info().ui, UiKind::Gpui);
     assert_eq!(reacquired.info().pid, std::process::id());
+    assert!(reacquired.info_published());
+}
+
+#[test]
+fn runtime_bridge_run_aborts_task_when_future_is_dropped() {
+    struct DropSignal(Option<futures::channel::oneshot::Sender<()>>);
+    impl Drop for DropSignal {
+        fn drop(&mut self) {
+            if let Some(tx) = self.0.take() {
+                let _ = tx.send(());
+            }
+        }
+    }
+
+    let bridge = RuntimeBridge::global();
+    let (started_tx, started_rx) = futures::channel::oneshot::channel::<()>();
+    let (dropped_tx, dropped_rx) = futures::channel::oneshot::channel::<()>();
+
+    let run_fut = bridge.run(async move {
+        let _guard = DropSignal(Some(dropped_tx));
+        let _ = started_tx.send(());
+        futures::future::pending::<()>().await;
+    });
+
+    futures::executor::block_on(started_rx).expect("task should have started on tokio runtime");
+    drop(run_fut);
+    futures::executor::block_on(dropped_rx)
+        .expect("dropping RuntimeBridge::run future must abort the tokio task");
+}
+
+#[test]
+fn runtime_bridge_run_detached_continues_after_future_is_dropped() {
+    let bridge = RuntimeBridge::global();
+    let (started_tx, started_rx) = futures::channel::oneshot::channel::<()>();
+    let (release_tx, release_rx) = futures::channel::oneshot::channel::<()>();
+    let (finished_tx, finished_rx) = futures::channel::oneshot::channel::<u32>();
+
+    let detached_fut = bridge.run_detached(async move {
+        let _ = started_tx.send(());
+        let _ = release_rx.await;
+        let _ = finished_tx.send(99);
+        99
+    });
+
+    futures::executor::block_on(started_rx).expect("detached task should start");
+    drop(detached_fut);
+    release_tx
+        .send(())
+        .expect("detached task must remain alive after future drop");
+    let value = futures::executor::block_on(finished_rx)
+        .expect("detached task must finish independently");
+    assert_eq!(value, 99);
+}
+
+#[test]
+fn instance_lock_rejects_oversized_metadata_file() {
+    let dir = TempDirGuard::new("oversized-metadata");
+    let oversized = format!(
+        "{}{}",
+        " ".repeat(64 * 1024),
+        r#"{"pid":12345,"ui":"gpui","since":1700000000000}"#
+    );
+    fs::write(dir.path.join(".app-instance.lock"), &oversized).expect("write oversized lock file");
+    #[cfg(windows)]
+    fs::write(dir.path.join(".app-instance.lock.info"), &oversized)
+        .expect("write oversized mirror file");
+
+    assert_eq!(InstanceLock::read_info(&dir.path), None);
 }
 
 #[test]

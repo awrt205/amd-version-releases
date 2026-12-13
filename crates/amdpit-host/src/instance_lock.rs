@@ -2,6 +2,10 @@ use std::fmt;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+#[cfg(windows)]
+use std::sync::atomic::{AtomicU64, Ordering};
+#[cfg(windows)]
+use std::time::Duration;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use fs2::FileExt;
@@ -13,6 +17,10 @@ use crate::host::UiKind;
 const LOCK_FILE_NAME: &str = ".app-instance.lock";
 #[cfg(windows)]
 const LOCK_INFO_MIRROR_NAME: &str = ".app-instance.lock.info";
+/// Giới hạn đọc metadata tối đa 4 KiB để tránh cấp phát lớn hoặc treo trên tệp hỏng.
+pub const MAX_LOCK_INFO_BYTES: usize = 4096;
+#[cfg(windows)]
+static MIRROR_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
 /// Thông tin tiến trình đang giữ khóa thực thể ứng dụng.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -37,6 +45,7 @@ pub struct InstanceLock {
     file: File,
     path: PathBuf,
     info: LockInfo,
+    info_published: bool,
 }
 
 impl InstanceLock {
@@ -59,30 +68,48 @@ impl InstanceLock {
                     ui: owner,
                     since: current_unix_ms(),
                 };
-                if let Ok(line) = serde_json::to_string(&info) {
-                    if let Err(err) = write_lock_payload(&mut file, &line) {
+                let mut info_published = false;
+                match serde_json::to_string(&info) {
+                    Ok(line) => {
+                        let mut ok = true;
+                        if let Err(err) = write_lock_payload(&mut file, &line) {
+                            tracing::warn!(
+                                path = %path.display(),
+                                error = %err,
+                                "failed to write metadata to instance lock file"
+                            );
+                            ok = false;
+                        }
+                        // Trên Windows, `fs2::try_lock_exclusive` dùng `LockFileEx(0, !0, !0)` là khóa bắt buộc
+                        // chặn luôn `ReadFile` từ handle khác với `ERROR_LOCK_VIOLATION`. Công bố bản sao
+                        // metadata nguyên tử (ghi tệp tạm + rename) để tiến trình thứ hai không bao giờ đọc
+                        // thấy tệp cắt ngắn/nửa chừng.
+                        #[cfg(windows)]
+                        {
+                            if let Err(err) = write_mirror_atomic(data_dir, &line) {
+                                tracing::warn!(
+                                    dir = %data_dir.display(),
+                                    error = %err,
+                                    "failed to publish atomic Windows instance lock metadata mirror"
+                                );
+                                ok = false;
+                            }
+                        }
+                        info_published = ok;
+                    }
+                    Err(err) => {
                         tracing::warn!(
-                            path = %path.display(),
                             error = %err,
-                            "failed to write metadata to instance lock file"
+                            "failed to serialize instance lock metadata"
                         );
                     }
-                    // Trên Windows, `fs2::try_lock_exclusive` dùng `LockFileEx(0, !0, !0)` là khóa bắt buộc
-                    // chặn luôn `ReadFile` từ handle khác với `ERROR_LOCK_VIOLATION`. Ghi thêm bản sao
-                    // metadata khi đang giữ khóa độc quyền để tiến trình/handle thứ hai vẫn đọc được `LockInfo`.
-                    #[cfg(windows)]
-                    {
-                        let mirror_path = data_dir.join(LOCK_INFO_MIRROR_NAME);
-                        if let Err(err) = fs::write(&mirror_path, line.as_bytes()) {
-                            tracing::debug!(
-                                path = %mirror_path.display(),
-                                error = %err,
-                                "failed to write Windows instance lock metadata mirror"
-                            );
-                        }
-                    }
                 }
-                Ok(Self { file, path, info })
+                Ok(Self {
+                    file,
+                    path,
+                    info,
+                    info_published,
+                })
             }
             Err(err) if is_lock_contended(&err) => {
                 let info = read_holder_info(&mut file, data_dir);
@@ -92,12 +119,31 @@ impl InstanceLock {
         }
     }
 
+    /// Đọc metadata chủ khóa hiện tại trong `data_dir` (giới hạn ≤ 4 KiB), không lấy/nhả khóa.
+    pub fn read_info(data_dir: &Path) -> Option<LockInfo> {
+        let lock_path = data_dir.join(LOCK_FILE_NAME);
+        if let Ok(mut file) = File::open(&lock_path) {
+            return read_holder_info(&mut file, data_dir);
+        }
+        #[cfg(windows)]
+        {
+            read_mirror_info(data_dir)
+        }
+        #[cfg(not(windows))]
+        None
+    }
+
     pub fn path(&self) -> &Path {
         &self.path
     }
 
     pub fn info(&self) -> &LockInfo {
         &self.info
+    }
+
+    /// Cho biết metadata chủ khóa đã được ghi/công bố đầy đủ (gồm cả bản sao `.info` trên Windows) hay chưa.
+    pub fn info_published(&self) -> bool {
+        self.info_published
     }
 }
 
@@ -119,6 +165,7 @@ impl fmt::Debug for InstanceLock {
         f.debug_struct("InstanceLock")
             .field("path", &self.path)
             .field("info", &self.info)
+            .field("info_published", &self.info_published)
             .finish()
     }
 }
@@ -137,6 +184,46 @@ fn write_lock_payload(file: &mut File, line: &str) -> io::Result<()> {
     file.flush()
 }
 
+#[cfg(windows)]
+fn write_mirror_atomic(data_dir: &Path, line: &str) -> io::Result<()> {
+    let seq = MIRROR_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    let tmp_path = data_dir.join(format!(
+        "{LOCK_INFO_MIRROR_NAME}.{}.{seq}.tmp",
+        std::process::id()
+    ));
+    let mirror_path = data_dir.join(LOCK_INFO_MIRROR_NAME);
+
+    {
+        let mut tmp = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp_path)?;
+        if let Err(err) = tmp.write_all(line.as_bytes()).and_then(|()| tmp.flush()) {
+            drop(tmp);
+            let _ = fs::remove_file(&tmp_path);
+            return Err(err);
+        }
+    }
+
+    let mut last_err = None;
+    for attempt in 0..4 {
+        match fs::rename(&tmp_path, &mirror_path) {
+            Ok(()) => return Ok(()),
+            Err(err) if err.kind() == io::ErrorKind::PermissionDenied && attempt < 3 => {
+                last_err = Some(err);
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            Err(err) => {
+                let _ = fs::remove_file(&tmp_path);
+                return Err(err);
+            }
+        }
+    }
+
+    let _ = fs::remove_file(&tmp_path);
+    Err(last_err.unwrap_or_else(|| io::Error::other("atomic rename of lock info mirror failed")))
+}
+
 fn is_lock_contended(err: &io::Error) -> bool {
     err.kind() == io::ErrorKind::WouldBlock
         || err.raw_os_error() == fs2::lock_contended_error().raw_os_error()
@@ -150,31 +237,75 @@ fn parse_lock_info(raw: &str) -> Option<LockInfo> {
     serde_json::from_str::<LockInfo>(trimmed).ok()
 }
 
+/// Đọc tối đa `MAX_LOCK_INFO_BYTES` byte (đọc +1 byte để phát hiện vượt ngưỡng).
+/// Trả về `Err` khi có lỗi I/O (ví dụ `ERROR_LOCK_VIOLATION` trên Windows),
+/// trả về `Ok(None)` khi vượt ngưỡng, UTF-8 không hợp lệ hoặc JSON hỏng.
+fn read_bounded_lock_info<R: Read>(reader: R) -> io::Result<Option<LockInfo>> {
+    let mut buf = Vec::with_capacity(256);
+    let limit = (MAX_LOCK_INFO_BYTES as u64) + 1;
+    reader.take(limit).read_to_end(&mut buf)?;
+    if buf.len() > MAX_LOCK_INFO_BYTES {
+        tracing::warn!(
+            bytes = buf.len(),
+            max_bytes = MAX_LOCK_INFO_BYTES,
+            "instance lock metadata exceeded maximum allowed size; ignoring"
+        );
+        return Ok(None);
+    }
+    let Ok(raw) = std::str::from_utf8(&buf) else {
+        return Ok(None);
+    };
+    Ok(parse_lock_info(raw))
+}
+
+#[cfg(windows)]
+fn read_mirror_info(data_dir: &Path) -> Option<LockInfo> {
+    let mirror_path = data_dir.join(LOCK_INFO_MIRROR_NAME);
+    let file = File::open(mirror_path).ok()?;
+    read_bounded_lock_info(file).ok().flatten()
+}
+
 fn read_holder_info(file: &mut File, data_dir: &Path) -> Option<LockInfo> {
     if file.seek(SeekFrom::Start(0)).is_ok() {
-        let mut content = String::new();
-        if file.read_to_string(&mut content).is_ok() {
-            return parse_lock_info(&content);
+        match read_bounded_lock_info(Read::by_ref(file)) {
+            Ok(info) => return info,
+            Err(_) => {
+                // Trên Windows, đọc trực tiếp tệp đang bị `LockFileEx` khóa trả về `ERROR_LOCK_VIOLATION`
+                // → chuyển sang đọc bản sao `.app-instance.lock.info`.
+            }
         }
     }
 
     #[cfg(windows)]
     {
-        let mirror_path = data_dir.join(LOCK_INFO_MIRROR_NAME);
-        if let Ok(content) = fs::read_to_string(mirror_path) {
-            return parse_lock_info(&content);
-        }
+        read_mirror_info(data_dir)
     }
     #[cfg(not(windows))]
-    let _ = data_dir;
-
-    None
+    {
+        let _ = data_dir;
+        None
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::parse_lock_info;
+    use std::io::{self, Cursor, Read};
+
+    use super::{parse_lock_info, read_bounded_lock_info, MAX_LOCK_INFO_BYTES};
     use crate::UiKind;
+
+    struct CountingReader<R> {
+        inner: R,
+        bytes_read: usize,
+    }
+
+    impl<R: Read> Read for CountingReader<R> {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            let n = self.inner.read(buf)?;
+            self.bytes_read += n;
+            Ok(n)
+        }
+    }
 
     #[test]
     fn parse_lock_info_handles_corrupted_and_valid_payloads() {
@@ -188,5 +319,34 @@ mod tests {
         assert_eq!(parsed.pid, 4242);
         assert_eq!(parsed.ui, UiKind::Gpui);
         assert_eq!(parsed.since, 1_700_000_000_000);
+    }
+
+    #[test]
+    fn read_bounded_lock_info_rejects_oversized_input_and_caps_bytes_read() {
+        let mut oversized = " ".repeat(64 * 1024);
+        oversized.push_str(r#"{"pid":4242,"ui":"gpui","since":1700000000000}"#);
+        let mut reader = CountingReader {
+            inner: Cursor::new(oversized.into_bytes()),
+            bytes_read: 0,
+        };
+        let parsed = read_bounded_lock_info(&mut reader).expect("io ok");
+        assert_eq!(parsed, None);
+        assert!(
+            reader.bytes_read <= MAX_LOCK_INFO_BYTES + 1,
+            "reader consumed {} bytes, exceeding cap {}",
+            reader.bytes_read,
+            MAX_LOCK_INFO_BYTES + 1
+        );
+
+        let valid_padded = format!(
+            "{}{}",
+            " ".repeat(1024),
+            r#"{"pid":77,"ui":"tauri","since":123}"#
+        );
+        let parsed_ok = read_bounded_lock_info(Cursor::new(valid_padded.into_bytes()))
+            .expect("io ok")
+            .expect("valid within 4 KiB");
+        assert_eq!(parsed_ok.pid, 77);
+        assert_eq!(parsed_ok.ui, UiKind::Tauri);
     }
 }
