@@ -54,6 +54,7 @@ import {
   isMainWindowContentVisible,
   subscribeMainWindowContentVisibility,
 } from './utils/mainWindowContentVisibility';
+import { markWindowInteractive } from './utils/uiPerfMode';
 import { preloadAllPageChunksInIdle } from './utils/pagePreloader';
 import {
   onlineUpdaterService,
@@ -3802,6 +3803,7 @@ function MainApp() {
   useEffect(
     () =>
       subscribeTauriEvent<boolean>('window:close_requested', ({ payload }) => {
+        markWindowInteractive();
         setCloseDialogTrayVisible(payload);
       }),
     [],

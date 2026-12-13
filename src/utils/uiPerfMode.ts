@@ -25,6 +25,7 @@ const WINDOW_IDLE_ATTR = 'data-window-idle';
 const BLUR_IDLE_DELAY_MS = 15_000;
 
 let runtimeInstalled = false;
+let blurTimer: number | null = null;
 let offscreenObserver: IntersectionObserver | null = null;
 const observedElements = new WeakSet<Element>();
 
@@ -59,6 +60,19 @@ function setWindowIdle(idle: boolean): void {
   } else if (document.documentElement.hasAttribute(WINDOW_IDLE_ATTR)) {
     document.documentElement.removeAttribute(WINDOW_IDLE_ATTR);
   }
+}
+
+function clearBlurTimer(): void {
+  if (blurTimer !== null) {
+    window.clearTimeout(blurTimer);
+    blurTimer = null;
+  }
+}
+
+/** Native title-bar actions may not focus the WebView. */
+export function markWindowInteractive(): void {
+  clearBlurTimer();
+  setWindowIdle(false);
 }
 
 function ensureOffscreenObserver(): IntersectionObserver | null {
@@ -106,14 +120,6 @@ export function installUiPerfRuntime(): () => void {
     return () => {};
   }
   runtimeInstalled = true;
-
-  let blurTimer: number | null = null;
-  const clearBlurTimer = () => {
-    if (blurTimer !== null) {
-      window.clearTimeout(blurTimer);
-      blurTimer = null;
-    }
-  };
 
   const syncVisibility = (visible: boolean) => {
     if (!visible) {

@@ -28,6 +28,11 @@
   animation: slideUp 0.3s ease;
 }
 
+html[data-window-idle="true"] .close-dialog-overlay,
+html[data-window-idle="true"] .close-dialog {
+  animation: none !important;
+}
+
 .close-dialog-x {
   position: absolute;
   top: 16px;
