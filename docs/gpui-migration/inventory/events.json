@@ -1,0 +1,1524 @@
+[
+  {
+    "name": "accounts:changed",
+    "emit": [
+      "src-tauri/src/commands/account_auto_refresh.rs:233",
+      "src-tauri/src/commands/codex_account_commands.rs:2205",
+      "src-tauri/src/commands/cursor.rs:224",
+      "src-tauri/src/commands/kiro_import_refresh.rs:70",
+      "src-tauri/src/commands/workbuddy_ai.rs:94",
+      "src-tauri/src/modules/antigravity_background_quota_refresh.rs:74",
+      "src-tauri/src/modules/antigravity_background_quota_refresh.rs:86",
+      "src-tauri/src/modules/antigravity_composer_status.rs:513",
+      "src-tauri/src/modules/antigravity_composer_status.rs:549",
+      "src-tauri/src/modules/auto_local_import.rs:810",
+      "src-tauri/src/modules/codex_quota.rs:1252",
+      "src-tauri/src/modules/codex_workbuddy_models.rs:67",
+      "src-tauri/src/modules/tray_gemini_desktop.rs:9"
+    ],
+    "listen": [
+      "src/App.tsx:3946",
+      "src/hooks/useAntigravityQuotaCapsuleSyncStatus.ts:45",
+      "src/hooks/useAutoRefresh.ts:973",
+      "src/hooks/useCodexAccountSync.ts:21",
+      "src/hooks/useCodexQuotaSync.ts:20",
+      "src/hooks/useCodexWorkbuddyCredits.ts:35",
+      "src/pages/CursorAccountsPage.tsx:126",
+      "src/pages/FloatingCardWindow.tsx:613",
+      "src/pages/WorkbuddyAiAccountsPage.tsx:83"
+    ],
+    "pages": [
+      "codex",
+      "cursor",
+      "settings",
+      "workbuddy_ai"
+    ]
+  },
+  {
+    "name": "accounts:current-changed",
+    "emit": [],
+    "listen": [
+      "src/App.tsx:3958",
+      "src/hooks/useAutoRefresh.ts:1015",
+      "src/hooks/useCodexAccountSync.ts:22",
+      "src/hooks/useCodexAccountWindowStats.ts:44",
+      "src/pages/FloatingCardWindow.tsx:630",
+      "src/pages/TraeAccountsPage.tsx:231"
+    ],
+    "pages": [
+      "codex",
+      "trae",
+      "trae-cn",
+      "trae-solo",
+      "trae-solo-cn"
+    ]
+  },
+  {
+    "name": "accounts:extension-import-progress",
+    "emit": [
+      "src-tauri/src/modules/import.rs:64"
+    ],
+    "listen": [
+      "src/pages/AccountsPage.tsx:2008"
+    ],
+    "pages": [
+      "accounts",
+      "overview"
+    ]
+  },
+  {
+    "name": "accounts:file-import-progress",
+    "emit": [
+      "src-tauri/src/modules/import.rs:977"
+    ],
+    "listen": [
+      "src/pages/AccountsPage.tsx:1953"
+    ],
+    "pages": [
+      "accounts",
+      "overview"
+    ]
+  },
+  {
+    "name": "accounts:refresh",
+    "emit": [
+      "src-tauri/src/modules/websocket.rs:393"
+    ],
+    "listen": [
+      "src/App.tsx:3810",
+      "src/pages/AccountsPage.tsx:1317"
+    ],
+    "pages": [
+      "accounts",
+      "overview"
+    ]
+  },
+  {
+    "name": "activity-log-appended",
+    "emit": [
+      "src-tauri/src/modules/activity_log.rs:239"
+    ],
+    "listen": [
+      "src/pages/ActivityHistoryPage.tsx:192"
+    ],
+    "pages": [
+      "activity-history"
+    ]
+  },
+  {
+    "name": "antigravity-ui-state-changed",
+    "emit": [
+      "src-tauri/src/modules/antigravity_ui_upgrade.rs:1436"
+    ],
+    "listen": [
+      "src/pages/AntigravityUiUpgradePage.tsx:503",
+      "src/stores/useAppPreloadStore.ts:473"
+    ],
+    "pages": [
+      "antigravity-ui-upgrade",
+      "free-claude",
+      "handoff-mesh",
+      "jailbreaks",
+      "muse",
+      "qwen",
+      "settings",
+      "skills-plugins"
+    ]
+  },
+  {
+    "name": "antigravity:auto-switched",
+    "emit": [
+      "src-tauri/src/modules/antigravity_auto_switch_notify.rs:82"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "antigravity:desktop-usage-changed",
+    "emit": [
+      "src-tauri/src/commands/antigravity_legacy_instance_accounts.rs:187"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "antigravity:live-quota-bridge-updated",
+    "emit": [
+      "src-tauri/src/modules/antigravity_ui_upgrade.rs:1471"
+    ],
+    "listen": [
+      "src/App.tsx:3882",
+      "src/pages/AntigravityTokenUsagePage.tsx:377"
+    ],
+    "pages": [
+      "antigravity-usage"
+    ]
+  },
+  {
+    "name": "antigravity:quota-capsule-sync-changed",
+    "emit": [
+      "src-tauri/src/modules/antigravity_composer_status.rs:68"
+    ],
+    "listen": [
+      "src/hooks/useAntigravityQuotaCapsuleSyncStatus.ts:44"
+    ],
+    "pages": [
+      "settings"
+    ]
+  },
+  {
+    "name": "antigravity:token-usage-live-updated",
+    "emit": [
+      "src-tauri/src/modules/antigravity_ui_upgrade.rs:1441",
+      "src-tauri/src/modules/antigravity_ui_upgrade.rs:1445"
+    ],
+    "listen": [
+      "src/pages/AntigravityTokenUsagePage.tsx:376"
+    ],
+    "pages": [
+      "antigravity-usage"
+    ]
+  },
+  {
+    "name": "app:path_missing",
+    "emit": [
+      "src-tauri/src/commands/account.rs:820",
+      "src-tauri/src/commands/codebuddy.rs:327",
+      "src-tauri/src/commands/codebuddy_cn.rs:370",
+      "src-tauri/src/commands/codex_path_recovery_commands.rs:79",
+      "src-tauri/src/commands/codex_path_recovery_commands.rs:112",
+      "src-tauri/src/commands/cursor.rs:285",
+      "src-tauri/src/commands/github_copilot.rs:271",
+      "src-tauri/src/commands/kiro.rs:285",
+      "src-tauri/src/commands/minimax_code.rs:146",
+      "src-tauri/src/commands/qoder.rs:261",
+      "src-tauri/src/commands/t3code.rs:98",
+      "src-tauri/src/commands/t3code.rs:132",
+      "src-tauri/src/commands/trae.rs:450",
+      "src-tauri/src/commands/windsurf.rs:336",
+      "src-tauri/src/commands/workbuddy.rs:327",
+      "src-tauri/src/commands/workbuddy.rs:351",
+      "src-tauri/src/commands/workbuddy_ai.rs:216",
+      "src-tauri/src/commands/zcode.rs:122",
+      "src-tauri/src/commands/zcode.rs:143",
+      "src-tauri/src/commands/zed.rs:180",
+      "src-tauri/src/commands/zed.rs:208",
+      "src-tauri/src/modules/opencode_auth.rs:332"
+    ],
+    "listen": [
+      "src/App.tsx:3542"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "auto_local_import:completed",
+    "emit": [
+      "src-tauri/src/modules/auto_local_import.rs:804"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "automation:codebuddy-rate-limits",
+    "emit": [
+      "src-tauri/src/modules/automation/rate_limits.rs:72"
+    ],
+    "listen": [
+      "src/utils/workbuddyLogLimits.ts:312"
+    ],
+    "pages": [
+      "workbuddy"
+    ]
+  },
+  {
+    "name": "backup-directory-migration-progress",
+    "emit": [
+      "src-tauri/src/commands/system_backup_webdav.rs:914"
+    ],
+    "listen": [
+      "src/components/SettingsAccountTransferSection.tsx:691"
+    ],
+    "pages": [
+      "settings"
+    ]
+  },
+  {
+    "name": "chatgpt-plan-updated",
+    "emit": [
+      "src-tauri/src/modules/chatgpt_plan_status.rs:35"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "claude:desktop-login-progress",
+    "emit": [
+      "src-tauri/src/modules/claude_account_desktop_profile.rs:2833"
+    ],
+    "listen": [
+      "src/pages/ClaudeAccountsPage.tsx:1476"
+    ],
+    "pages": [
+      "claude",
+      "claude-cli"
+    ]
+  },
+  {
+    "name": "cli-deep-scan-updated",
+    "emit": [
+      "src-tauri/src/modules/cli_discovery.rs:1225",
+      "src-tauri/src/modules/cli_discovery.rs:1235"
+    ],
+    "listen": [
+      "src/App.tsx:3927"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "client-initialization-progress",
+    "emit": [
+      "src-tauri/src/modules/client_initialization.rs:24"
+    ],
+    "listen": [
+      "src/components/ClientInitializationStatus.tsx:18"
+    ],
+    "pages": [
+      "accounts",
+      "codebuddy",
+      "codebuddy-cn",
+      "dashboard",
+      "overview",
+      "qoder"
+    ]
+  },
+  {
+    "name": "codex-device-auth-error",
+    "emit": [
+      "src-tauri/src/modules/codex_oauth.rs:624"
+    ],
+    "listen": [
+      "src/pages/useCodexAccountsOAuthController.ts:1446"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex-j2team-cookie-import-progress",
+    "emit": [
+      "src-tauri/src/modules/codex_cookie_import.rs:928",
+      "src-tauri/src/modules/codex_cookie_import.rs:1066",
+      "src-tauri/src/modules/codex_cookie_import.rs:1084"
+    ],
+    "listen": [
+      "src/services/codexCookieImportService.ts:111"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex-local-access-chat-test-stream",
+    "emit": [
+      "src-tauri/src/modules/codex_local_access_probe_chat.rs:94"
+    ],
+    "listen": [
+      "src/components/CodexLocalAccessModal.tsx:1945",
+      "src/pages/CodexApiServicePage.tsx:1777"
+    ],
+    "pages": [
+      "codex-api-service"
+    ]
+  },
+  {
+    "name": "codex-local-access-model-pricing-reprice",
+    "emit": [
+      "src-tauri/src/modules/codex_local_access_request_logs.rs:1385"
+    ],
+    "listen": [
+      "src/pages/CodexApiServicePage.tsx:1272"
+    ],
+    "pages": [
+      "codex-api-service"
+    ]
+  },
+  {
+    "name": "codex-local-access-recovery-result",
+    "emit": [
+      "src-tauri/src/modules/codex_local_access_sidecar_runtime.rs:718"
+    ],
+    "listen": [
+      "src/components/CodexAccountPoolHealthModal.tsx:277"
+    ],
+    "pages": [
+      "codex-api-service"
+    ]
+  },
+  {
+    "name": "codex-local-access-state-updated",
+    "emit": [
+      "src-tauri/src/modules/automation/mod.rs:269",
+      "src-tauri/src/modules/automation/mod.rs:285",
+      "src-tauri/src/modules/chatgpt_plan_binding_cache.rs:222",
+      "src-tauri/src/modules/chatgpt_plan_service.rs:33",
+      "src-tauri/src/modules/chatgpt_plan_status.rs:36",
+      "src-tauri/src/modules/codex_local_access_sidecar_runtime.rs:463"
+    ],
+    "listen": [
+      "src/components/codex/ChatGptPlanAccounts.tsx:107",
+      "src/components/codex/CodexRequestPayloadSetting.tsx:53",
+      "src/hooks/useChatGptPlanOverview.ts:44",
+      "src/hooks/useCodexAccountWindowStats.ts:47"
+    ],
+    "pages": [
+      "codex",
+      "codex-api-service"
+    ]
+  },
+  {
+    "name": "codex-local-access-usage-committed",
+    "emit": [
+      "src-tauri/src/modules/codex_local_access_usage_writer.rs:25"
+    ],
+    "listen": [
+      "src/hooks/useCodexAccountWindowStats.ts:48"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex-model-config-apply-error",
+    "emit": [
+      "src-tauri/src/modules/codex_local_access_model_config_transfer.rs:153"
+    ],
+    "listen": [
+      "src/components/codex/CodexModelConfigTransferModal.tsx:55"
+    ],
+    "pages": [
+      "codex-instances"
+    ]
+  },
+  {
+    "name": "codex-oauth-login-completed",
+    "emit": [
+      "src-tauri/src/commands/codex_account_commands.rs:2653",
+      "src-tauri/src/modules/codex_oauth.rs:590",
+      "src-tauri/src/modules/codex_oauth.rs:1763"
+    ],
+    "listen": [
+      "src/pages/useCodexAccountsOAuthController.ts:1385"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex-oauth-login-timeout",
+    "emit": [
+      "src-tauri/src/modules/codex_oauth.rs:520",
+      "src-tauri/src/modules/codex_oauth.rs:1809"
+    ],
+    "listen": [
+      "src/pages/useCodexAccountsOAuthController.ts:1417"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex-session-usage-projects-updated",
+    "emit": [
+      "src-tauri/src/modules/codex_session_usage_projects.rs:113"
+    ],
+    "listen": [
+      "src/components/codex/CodexSessionUsagePanel.tsx:507"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex-team-email-check-progress",
+    "emit": [
+      "src-tauri/src/modules/codex_team/email_check.rs:659",
+      "src-tauri/src/modules/codex_team/email_check.rs:715",
+      "src-tauri/src/modules/codex_team/email_check.rs:730"
+    ],
+    "listen": [
+      "src/services/codexTeamService.ts:211"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex://model-provider-test-progress",
+    "emit": [
+      "src-tauri/src/commands/codex_model_provider_commands.rs:337"
+    ],
+    "listen": [
+      "src/components/codex/CodexModelProviderManager.tsx:1088"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex://pelican-progress",
+    "emit": [
+      "src-tauri/src/modules/codex_pelican.rs:211",
+      "src-tauri/src/modules/codex_pelican.rs:230",
+      "src-tauri/src/modules/codex_pelican.rs:365"
+    ],
+    "listen": [
+      "src/components/codex/pelican/CodexPelicanHost.tsx:44"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex://wakeup-history-changed",
+    "emit": [
+      "src-tauri/src/modules/codex_wakeup.rs:2450"
+    ],
+    "listen": [
+      "src/hooks/useCodexAccountWakeupResults.ts:36"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex://wakeup-progress",
+    "emit": [
+      "src-tauri/src/modules/codex_wakeup.rs:2786"
+    ],
+    "listen": [
+      "src/components/codex/CodexWakeupContent.tsx:1534"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex://wakeup-quota-refreshed",
+    "emit": [
+      "src-tauri/src/modules/codex_wakeup_scheduler.rs:323"
+    ],
+    "listen": [
+      "src/components/codex/CodexWakeupContent.tsx:1527"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex://wakeup-task-finished",
+    "emit": [
+      "src-tauri/src/modules/codex_wakeup_scheduler.rs:420"
+    ],
+    "listen": [
+      "src/components/codex/CodexWakeupContent.tsx:1520"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:batch-import-completed",
+    "emit": [
+      "src-tauri/src/modules/codex_account_import.rs:2223"
+    ],
+    "listen": [
+      "src/pages/useCodexAccountsAccessController.tsx:1693"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:batch-import-preview",
+    "emit": [
+      "src-tauri/src/modules/codex_account_import.rs:2228"
+    ],
+    "listen": [
+      "src/pages/useCodexAccountsAccessController.tsx:1729"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:batch-import-progress",
+    "emit": [
+      "src-tauri/src/modules/codex_account_import.rs:2218"
+    ],
+    "listen": [
+      "src/pages/useCodexAccountsAccessController.tsx:1682"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:cli-daemon-restart-required",
+    "emit": [
+      "src-tauri/src/modules/codex_cli_daemon.rs:339"
+    ],
+    "listen": [
+      "src/components/CodexCliDaemonNotice.tsx:52"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:country-check",
+    "emit": [
+      "src-tauri/src/modules/codex_proxy_country_reports.rs:155"
+    ],
+    "listen": [
+      "src/components/codex/CodexProxyCountryGuard.tsx:55",
+      "src/components/useCodexCountryProgress.ts:9"
+    ],
+    "pages": [
+      "codex",
+      "proxy-management"
+    ]
+  },
+  {
+    "name": "codex:device-restrictions-changed",
+    "emit": [
+      "src-tauri/src/modules/codex_device_restrictions.rs:34"
+    ],
+    "listen": [
+      "src/components/codex/CodexDeviceRestrictions.tsx:57"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:file-import-progress",
+    "emit": [
+      "src-tauri/src/modules/codex_account_mutations_quota.rs:141",
+      "src-tauri/src/modules/codex_account_mutations_quota.rs:186"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "codex:instance-launch-progress",
+    "emit": [
+      "src-tauri/src/commands/codex_instance.rs:206"
+    ],
+    "listen": [
+      "src/components/CodexInstanceLaunchProgressModal.tsx:319"
+    ],
+    "pages": [
+      "codex-instances"
+    ]
+  },
+  {
+    "name": "codex:mixed-model-routing-unavailable",
+    "emit": [
+      "src-tauri/src/commands/codex_instance_gateway_watchdog.rs:317"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "codex:model-config-imported",
+    "emit": [
+      "src-tauri/src/commands/codex_account_commands.rs:1074",
+      "src-tauri/src/commands/codex_account_commands.rs:1083"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "codex:proxy-direct-hosts-changed",
+    "emit": [
+      "src-tauri/src/commands/codex_client_proxy.rs:43"
+    ],
+    "listen": [
+      "src/components/codex/CodexProxyDirectHosts.tsx:20"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:quota-history-cleaned",
+    "emit": [
+      "src-tauri/src/modules/codex_quota_history.rs:347"
+    ],
+    "listen": [
+      "src/components/codex/CodexQuotaHistoryPage.tsx:105"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:quota-history-recorded",
+    "emit": [
+      "src-tauri/src/modules/codex_quota_history.rs:347"
+    ],
+    "listen": [
+      "src/components/codex/CodexQuotaHistoryPage.tsx:99"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:quota-history-settings-changed",
+    "emit": [
+      "src-tauri/src/modules/codex_quota_history.rs:347"
+    ],
+    "listen": [
+      "src/components/codex/CodexQuotaHistoryPage.tsx:75",
+      "src/components/codex/CodexQuotaHistorySettings.tsx:177"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:quota-recovery-settings-changed",
+    "emit": [
+      "src-tauri/src/modules/codex_quota_recovery.rs:151"
+    ],
+    "listen": [
+      "src/components/codex/CodexQuotaRecoverySettings.tsx:40"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:quota-updated",
+    "emit": [
+      "src-tauri/src/modules/codex_quota_sync.rs:80"
+    ],
+    "listen": [
+      "src/hooks/useCodexAccountWindowStats.ts:41",
+      "src/hooks/useCodexQuotaSync.ts:13"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:relay-balance-changed",
+    "emit": [
+      "src-tauri/src/commands/system_network_general.rs:836"
+    ],
+    "listen": [
+      "src/hooks/useCodexRelayBalanceDisabled.ts:10"
+    ],
+    "pages": [
+      "codex-instances"
+    ]
+  },
+  {
+    "name": "codex:reset-automation-updated",
+    "emit": [
+      "src-tauri/src/modules/codex_reset_automation.rs:159"
+    ],
+    "listen": [
+      "src/hooks/useCodexResetHistory.ts:59"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:session-transfer-progress",
+    "emit": [
+      "src-tauri/src/commands/codex_instance.rs:1713",
+      "src-tauri/src/commands/codex_instance.rs:1766"
+    ],
+    "listen": [
+      "src/components/codex/CodexSessionManager.tsx:744"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:session_visibility_repair_progress",
+    "emit": [
+      "src-tauri/src/commands/codex_instance_history_repair.rs:45"
+    ],
+    "listen": [
+      "src/components/codex/CodexSessionVisibilityRepairModal.tsx:463"
+    ],
+    "pages": [
+      "codex-instances"
+    ]
+  },
+  {
+    "name": "codex:ssh-sync-result",
+    "emit": [
+      "src-tauri/src/commands/codex_account_commands.rs:1740",
+      "src-tauri/src/modules/ssh_server_api_service.rs:256"
+    ],
+    "listen": [
+      "src/components/codex/CodexSshServersPanel.tsx:133"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:subscription-updated",
+    "emit": [
+      "src-tauri/src/modules/codex_subscription_refresh.rs:216"
+    ],
+    "listen": [
+      "src/hooks/useCodexQuotaSync.ts:16"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:switch-progress",
+    "emit": [
+      "src-tauri/src/commands/codex_account_commands.rs:139",
+      "src-tauri/src/commands/codex_account_commands.rs:157",
+      "src-tauri/src/commands/codex_account_commands.rs:1374",
+      "src-tauri/src/commands/codex_account_commands.rs:1592",
+      "src-tauri/src/commands/codex_account_commands.rs:1602",
+      "src-tauri/src/commands/codex_account_commands.rs:1698",
+      "src-tauri/src/commands/codex_account_commands.rs:1817",
+      "src-tauri/src/commands/codex_account_commands.rs:1858",
+      "src-tauri/src/commands/codex_account_commands.rs:1877"
+    ],
+    "listen": [
+      "src/components/CodexInstanceLaunchProgressModal.tsx:325",
+      "src/components/CodexSwitchProgressModal.tsx:250"
+    ],
+    "pages": [
+      "codex",
+      "codex-instances"
+    ]
+  },
+  {
+    "name": "codex:temp-login-progress",
+    "emit": [
+      "src-tauri/src/modules/codex_temp_login.rs:204"
+    ],
+    "listen": [
+      "src/services/codexTempLoginService.ts:80"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:wakeup-confirmation",
+    "emit": [
+      "src-tauri/src/modules/codex_wakeup_confirmation.rs:188"
+    ],
+    "listen": [
+      "src/components/CodexWakeupConfirmation.tsx:54"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "codex:wakeup-confirmation-ended",
+    "emit": [
+      "src-tauri/src/modules/codex_wakeup_confirmation.rs:86"
+    ],
+    "listen": [
+      "src/components/CodexWakeupConfirmation.tsx:56"
+    ],
+    "pages": [
+      "codex"
+    ]
+  },
+  {
+    "name": "cursor:index-recovered",
+    "emit": [
+      "src-tauri/src/modules/cursor_account.rs:452"
+    ],
+    "listen": [
+      "src/App.tsx:3879"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "discord-presence-status-changed",
+    "emit": [
+      "src-tauri/src/modules/startup_warmup.rs:116"
+    ],
+    "listen": [
+      "src/pages/AntigravityUiUpgradePage.tsx:512"
+    ],
+    "pages": [
+      "antigravity-ui-upgrade"
+    ]
+  },
+  {
+    "name": "external:provider-import",
+    "emit": [
+      "src-tauri/src/modules/external_import.rs:288"
+    ],
+    "listen": [
+      "src/App.tsx:3966"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "floating-card:appearance-changed",
+    "emit": [
+      "src-tauri/src/commands/system_app_commands.rs:534",
+      "src-tauri/src/commands/system_network_general.rs:843"
+    ],
+    "listen": [
+      "src/hooks/useFloatingCardAppearance.ts:40"
+    ],
+    "pages": [
+      "settings"
+    ]
+  },
+  {
+    "name": "floating-card:context-changed",
+    "emit": [
+      "src-tauri/src/modules/floating_card_window.rs:138"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "ghcp-oauth-login-completed",
+    "emit": [
+      "src-tauri/src/commands/codex_account_commands.rs:2654",
+      "src-tauri/src/modules/codex_oauth.rs:1769"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "ghcp-oauth-login-timeout",
+    "emit": [
+      "src-tauri/src/modules/codex_oauth.rs:1817"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "handoff-mesh-updated",
+    "emit": [],
+    "listen": [
+      "src/stores/useAppPreloadStore.ts:464"
+    ],
+    "pages": [
+      "antigravity-ui-upgrade",
+      "free-claude",
+      "handoff-mesh",
+      "jailbreaks",
+      "muse",
+      "qwen",
+      "settings",
+      "skills-plugins"
+    ]
+  },
+  {
+    "name": "handoff-mesh:auto-handoff-created",
+    "emit": [
+      "src-tauri/src/modules/handoff_mesh_store.rs:228"
+    ],
+    "listen": [
+      "src/services/handoffMeshService.ts:360",
+      "src/services/handoffMeshService.ts:370"
+    ],
+    "pages": [
+      "handoff-mesh"
+    ]
+  },
+  {
+    "name": "handoff-mesh:updated",
+    "emit": [
+      "src-tauri/src/modules/handoff_mesh_store.rs:222"
+    ],
+    "listen": [
+      "src/services/handoffMeshService.ts:355",
+      "src/services/handoffMeshService.ts:365"
+    ],
+    "pages": [
+      "handoff-mesh"
+    ]
+  },
+  {
+    "name": "http-toolkit:update",
+    "emit": [
+      "src-tauri/src/modules/http_toolkit/mod.rs:578"
+    ],
+    "listen": [
+      "src/components/httpToolkit/HttpToolkitPanel.tsx:247"
+    ],
+    "pages": [
+      "antigravity-ui-upgrade"
+    ]
+  },
+  {
+    "name": "in-app-terminal:exit",
+    "emit": [
+      "src-tauri/src/modules/in_app_terminal.rs:384"
+    ],
+    "listen": [
+      "src/stores/useInAppTerminalStore.ts:135"
+    ],
+    "pages": [
+      "free-claude",
+      "handoff-mesh"
+    ]
+  },
+  {
+    "name": "in-app-terminal:output",
+    "emit": [
+      "src-tauri/src/modules/in_app_terminal.rs:310"
+    ],
+    "listen": [
+      "src/stores/useInAppTerminalStore.ts:127"
+    ],
+    "pages": [
+      "free-claude",
+      "handoff-mesh"
+    ]
+  },
+  {
+    "name": "main-window-content-visibility",
+    "emit": [
+      "src-tauri/src/modules/process_memory.rs:83"
+    ],
+    "listen": [
+      "src/utils/mainWindowContentVisibility.ts:47"
+    ],
+    "pages": [
+      "muse",
+      "qwen"
+    ]
+  },
+  {
+    "name": "minimax-code-auto-checkin-config-changed",
+    "emit": [
+      "src-tauri/src/modules/minimax_code_auto_checkin.rs:411",
+      "src-tauri/src/modules/minimax_code_auto_checkin.rs:659"
+    ],
+    "listen": [
+      "src/components/codebuddy-suite/CodebuddySuiteCheckinModal.tsx:168"
+    ],
+    "pages": [
+      "codebuddy"
+    ]
+  },
+  {
+    "name": "minimax-code-auto-checkin-logs-changed",
+    "emit": [
+      "src-tauri/src/commands/minimax_code.rs:216",
+      "src-tauri/src/modules/minimax_code_auto_checkin.rs:402",
+      "src-tauri/src/modules/minimax_code_auto_checkin.rs:658"
+    ],
+    "listen": [
+      "src/components/codebuddy-suite/MinimaxCodeAutoCheckinConfigModal.tsx:50"
+    ],
+    "pages": [
+      "minimaxcode"
+    ]
+  },
+  {
+    "name": "minimaxcode:checkin_completed",
+    "emit": [
+      "src-tauri/src/commands/minimax_code.rs:220"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "muse-studio-progress",
+    "emit": [
+      "src-tauri/src/modules/muse_studio.rs:792"
+    ],
+    "listen": [
+      "src/components/muse/MuseVideoStudioView.tsx:315"
+    ],
+    "pages": [
+      "muse"
+    ]
+  },
+  {
+    "name": "native-floating-card:action",
+    "emit": [
+      "src-tauri/src/modules/native_surface.rs:418"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "notification://action",
+    "emit": [],
+    "listen": [
+      "src/utils/wakeupNotificationListener.ts:28"
+    ],
+    "pages": [
+      "wakeup"
+    ]
+  },
+  {
+    "name": "oauth-callback-received",
+    "emit": [
+      "src-tauri/src/modules/oauth_server.rs:364",
+      "src-tauri/src/modules/oauth_server.rs:436"
+    ],
+    "listen": [
+      "src/pages/AccountsPage.tsx:1426"
+    ],
+    "pages": [
+      "accounts",
+      "overview"
+    ]
+  },
+  {
+    "name": "oauth-url-generated",
+    "emit": [
+      "src-tauri/src/modules/oauth_server.rs:383"
+    ],
+    "listen": [
+      "src/pages/AccountsPage.tsx:1422"
+    ],
+    "pages": [
+      "accounts",
+      "overview"
+    ]
+  },
+  {
+    "name": "online-update://progress",
+    "emit": [
+      "src-tauri/src/modules/online_updater.rs:358"
+    ],
+    "listen": [
+      "src/services/onlineUpdaterService.ts:66"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "platform-j2team-cookie-import-progress",
+    "emit": [
+      "src-tauri/src/modules/platform_cookie_import.rs:950",
+      "src-tauri/src/modules/platform_cookie_import.rs:969"
+    ],
+    "listen": [
+      "src/services/platformCookieImportService.ts:184"
+    ],
+    "pages": [
+      "claude",
+      "claude-cli",
+      "codebuddy",
+      "cursor",
+      "github-copilot",
+      "kiro",
+      "qoder",
+      "trae",
+      "trae-cn",
+      "trae-solo",
+      "trae-solo-cn",
+      "windsurf",
+      "zed"
+    ]
+  },
+  {
+    "name": "platform:active-focus",
+    "emit": [],
+    "listen": [
+      "src/pages/FloatingCardWindow.tsx:657"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "proxy-scanner:batch",
+    "emit": [
+      "src-tauri/src/modules/proxy_scanner.rs:1034",
+      "src-tauri/src/modules/proxy_scanner.rs:1129"
+    ],
+    "listen": [
+      "src/components/codex/ProxyScannerSection.tsx:193"
+    ],
+    "pages": [
+      "proxy-management"
+    ]
+  },
+  {
+    "name": "proxy-scanner:done",
+    "emit": [
+      "src-tauri/src/modules/proxy_scanner.rs:1141"
+    ],
+    "listen": [
+      "src/components/codex/ProxyScannerSection.tsx:200"
+    ],
+    "pages": [
+      "proxy-management"
+    ]
+  },
+  {
+    "name": "proxy-scanner:progress",
+    "emit": [
+      "src-tauri/src/modules/proxy_scanner.rs:1052"
+    ],
+    "listen": [
+      "src/components/codex/ProxyScannerSection.tsx:186"
+    ],
+    "pages": [
+      "proxy-management"
+    ]
+  },
+  {
+    "name": "quota:alert",
+    "emit": [
+      "src-tauri/src/modules/account.rs:2127",
+      "src-tauri/src/modules/codebuddy_account.rs:1378",
+      "src-tauri/src/modules/codebuddy_cn_account.rs:1445",
+      "src-tauri/src/modules/minimax_code_account.rs:1556",
+      "src-tauri/src/modules/workbuddy_account.rs:2096"
+    ],
+    "listen": [
+      "src/App.tsx:3033"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "qwen://llama-install-progress",
+    "emit": [
+      "src-tauri/src/modules/qwen_local.rs:2481"
+    ],
+    "listen": [
+      "src/services/qwenService.ts:198"
+    ],
+    "pages": [
+      "qwen"
+    ]
+  },
+  {
+    "name": "qwen://model-download-progress",
+    "emit": [
+      "src-tauri/src/modules/qwen_local.rs:3523"
+    ],
+    "listen": [
+      "src/services/qwenService.ts:183"
+    ],
+    "pages": [
+      "qwen"
+    ]
+  },
+  {
+    "name": "qwen://stream",
+    "emit": [
+      "src-tauri/src/modules/qwen_local.rs:2011",
+      "src-tauri/src/modules/qwen_local.rs:2089",
+      "src-tauri/src/modules/qwen_local.rs:2158"
+    ],
+    "listen": [
+      "src/services/qwenService.ts:191"
+    ],
+    "pages": [
+      "qwen"
+    ]
+  },
+  {
+    "name": "settings:language_changed",
+    "emit": [
+      "src-tauri/src/modules/websocket.rs:411"
+    ],
+    "listen": [
+      "src/App.tsx:3006",
+      "src/pages/FloatingCardWindow.tsx:819"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "t3code-accounts-updated",
+    "emit": [
+      "src-tauri/src/modules/t3code_account.rs:78",
+      "src-tauri/src/modules/t3code_app_injection.rs:830"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "t3code-provider-binding-changed",
+    "emit": [
+      "src-tauri/src/modules/t3code_app_injection.rs:164"
+    ],
+    "listen": [
+      "src/components/t3code/T3codeDashboardCard.tsx:54",
+      "src/components/t3code/useT3codeWorkspaceController.ts:177"
+    ],
+    "pages": [
+      "t3code"
+    ]
+  },
+  {
+    "name": "tauri://focus",
+    "emit": [],
+    "listen": [
+      "src/hooks/useFloatingCardAppearance.ts:47",
+      "src/pages/FloatingCardWindow.tsx:444",
+      "src/pages/FloatingCardWindow.tsx:761"
+    ],
+    "pages": [
+      "settings"
+    ]
+  },
+  {
+    "name": "tauri://resize",
+    "emit": [],
+    "listen": [
+      "src/components/layout/LinuxWindowTitlebar.tsx:24"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "trae-auto-checkin-accounts-changed",
+    "emit": [
+      "src-tauri/src/modules/trae_auto_checkin.rs:664"
+    ],
+    "listen": [
+      "src/pages/TraeAccountsPage.tsx:437"
+    ],
+    "pages": [
+      "trae",
+      "trae-cn",
+      "trae-solo",
+      "trae-solo-cn"
+    ]
+  },
+  {
+    "name": "trae-auto-checkin-config-changed",
+    "emit": [
+      "src-tauri/src/modules/trae_auto_checkin.rs:433",
+      "src-tauri/src/modules/trae_auto_checkin.rs:668"
+    ],
+    "listen": [
+      "src/components/codebuddy-suite/TraeCheckinModal.tsx:101"
+    ],
+    "pages": [
+      "trae",
+      "trae-cn",
+      "trae-solo",
+      "trae-solo-cn"
+    ]
+  },
+  {
+    "name": "trae-auto-checkin-logs-changed",
+    "emit": [
+      "src-tauri/src/modules/trae_auto_checkin.rs:424",
+      "src-tauri/src/modules/trae_auto_checkin.rs:667"
+    ],
+    "listen": [
+      "src/components/codebuddy-suite/TraeAutoCheckinConfigModal.tsx:50"
+    ],
+    "pages": [
+      "trae",
+      "trae-cn",
+      "trae-solo",
+      "trae-solo-cn"
+    ]
+  },
+  {
+    "name": "tray:navigate",
+    "emit": [
+      "src-tauri/src/modules/floating_card_window.rs:701"
+    ],
+    "listen": [
+      "src/hooks/useMainWindowNavigation.ts:29"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "tray:refresh_quota",
+    "emit": [
+      "src-tauri/src/modules/tray.rs:3870"
+    ],
+    "listen": [
+      "src/App.tsx:3500"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "ui-preferences:updated",
+    "emit": [
+      "src-tauri/src/commands/system.rs:48"
+    ],
+    "listen": [
+      "src/main.tsx:186"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "update://linux-progress",
+    "emit": [
+      "src-tauri/src/modules/linux_updater.rs:267"
+    ],
+    "listen": [
+      "src/App.tsx:3359"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "wakeup://failure-alerts-available",
+    "emit": [
+      "src-tauri/src/modules/wakeup_failure_alerts.rs:51"
+    ],
+    "listen": [
+      "src/components/WakeupFailureAlert.tsx:50"
+    ],
+    "pages": [
+      "wakeup"
+    ]
+  },
+  {
+    "name": "wakeup://notification-mapping",
+    "emit": [
+      "src-tauri/src/modules/wakeup_scheduler.rs:1526"
+    ],
+    "listen": [
+      "src/utils/wakeupNotificationListener.ts:58"
+    ],
+    "pages": [
+      "wakeup"
+    ]
+  },
+  {
+    "name": "wakeup://task-result",
+    "emit": [
+      "src-tauri/src/modules/wakeup_scheduler.rs:1893"
+    ],
+    "listen": [
+      "src/App.tsx:3211"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "wakeup://verification-progress",
+    "emit": [
+      "src-tauri/src/modules/wakeup_verification.rs:452",
+      "src-tauri/src/modules/wakeup_verification.rs:472"
+    ],
+    "listen": [
+      "src/pages/WakeupVerificationPage.tsx:633"
+    ],
+    "pages": [
+      "verification"
+    ]
+  },
+  {
+    "name": "window:close_requested",
+    "emit": [
+      "src-tauri/src/lib.rs:869"
+    ],
+    "listen": [
+      "src/App.tsx:3804"
+    ],
+    "pages": [
+      "unknown"
+    ]
+  },
+  {
+    "name": "workbuddy-auto-checkin-config-changed",
+    "emit": [
+      "src-tauri/src/modules/workbuddy_auto_checkin.rs:383",
+      "src-tauri/src/modules/workbuddy_auto_checkin.rs:633"
+    ],
+    "listen": [
+      "src/components/codebuddy-suite/CodebuddySuiteCheckinModal.tsx:168"
+    ],
+    "pages": [
+      "codebuddy"
+    ]
+  },
+  {
+    "name": "workbuddy-auto-checkin-logs-changed",
+    "emit": [
+      "src-tauri/src/modules/workbuddy_auto_checkin.rs:374",
+      "src-tauri/src/modules/workbuddy_auto_checkin.rs:632"
+    ],
+    "listen": [
+      "src/components/codebuddy-suite/WorkbuddyAutoCheckinConfigModal.tsx:51"
+    ],
+    "pages": [
+      "workbuddy"
+    ]
+  },
+  {
+    "name": "workbuddy:checkin_completed",
+    "emit": [
+      "src-tauri/src/commands/workbuddy.rs:477"
+    ],
+    "listen": [],
+    "pages": [
+      "unknown"
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "file": "src/locales/chunks/vi-codex.json",
+    "keyCount": 4124
+  },
+  {
+    "file": "src/locales/chunks/vi-core.json",
+    "keyCount": 2013
+  },
+  {
+    "file": "src/locales/chunks/vi-platforms.json",
+    "keyCount": 1628
+  },
+  {
+    "file": "src/locales/chunks/vi-settings.json",
+    "keyCount": 1400
+  },
+  {
+    "file": "src/locales/vi.json",
+    "keyCount": 9165
+  }
+]

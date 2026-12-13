@@ -1,0 +1,870 @@
+[
+  {
+    "name": "Activity",
+    "fileCount": 28
+  },
+  {
+    "name": "AlarmClock",
+    "fileCount": 2
+  },
+  {
+    "name": "AlertCircle",
+    "fileCount": 10
+  },
+  {
+    "name": "AlertOctagon",
+    "fileCount": 1
+  },
+  {
+    "name": "AlertTriangle",
+    "fileCount": 33
+  },
+  {
+    "name": "AppWindow",
+    "fileCount": 3
+  },
+  {
+    "name": "Archive",
+    "fileCount": 2
+  },
+  {
+    "name": "ArrowDown",
+    "fileCount": 22
+  },
+  {
+    "name": "ArrowDownToLine",
+    "fileCount": 1
+  },
+  {
+    "name": "ArrowDownUp",
+    "fileCount": 1
+  },
+  {
+    "name": "ArrowDownWideNarrow",
+    "fileCount": 14
+  },
+  {
+    "name": "ArrowLeft",
+    "fileCount": 5
+  },
+  {
+    "name": "ArrowLeftRight",
+    "fileCount": 3
+  },
+  {
+    "name": "ArrowRight",
+    "fileCount": 9
+  },
+  {
+    "name": "ArrowRightLeft",
+    "fileCount": 3
+  },
+  {
+    "name": "ArrowUp",
+    "fileCount": 23
+  },
+  {
+    "name": "ArrowUpDown",
+    "fileCount": 1
+  },
+  {
+    "name": "ArrowUpFromLine",
+    "fileCount": 1
+  },
+  {
+    "name": "ArrowUpRight",
+    "fileCount": 1
+  },
+  {
+    "name": "BadgeDollarSign",
+    "fileCount": 1
+  },
+  {
+    "name": "Ban",
+    "fileCount": 4
+  },
+  {
+    "name": "BarChart3",
+    "fileCount": 7
+  },
+  {
+    "name": "Bell",
+    "fileCount": 2
+  },
+  {
+    "name": "Bird",
+    "fileCount": 2
+  },
+  {
+    "name": "Blend",
+    "fileCount": 1
+  },
+  {
+    "name": "BookOpen",
+    "fileCount": 5
+  },
+  {
+    "name": "BookmarkPlus",
+    "fileCount": 1
+  },
+  {
+    "name": "Box",
+    "fileCount": 2
+  },
+  {
+    "name": "Boxes",
+    "fileCount": 3
+  },
+  {
+    "name": "Brain",
+    "fileCount": 3
+  },
+  {
+    "name": "Bug",
+    "fileCount": 1
+  },
+  {
+    "name": "Calendar",
+    "fileCount": 5
+  },
+  {
+    "name": "CalendarCheck",
+    "fileCount": 6
+  },
+  {
+    "name": "CalendarClock",
+    "fileCount": 1
+  },
+  {
+    "name": "CalendarDays",
+    "fileCount": 4
+  },
+  {
+    "name": "Camera",
+    "fileCount": 1
+  },
+  {
+    "name": "ChartNoAxesCombined",
+    "fileCount": 3
+  },
+  {
+    "name": "Check",
+    "fileCount": 82
+  },
+  {
+    "name": "CheckCheck",
+    "fileCount": 1
+  },
+  {
+    "name": "CheckCircle",
+    "fileCount": 7
+  },
+  {
+    "name": "CheckCircle2",
+    "fileCount": 35
+  },
+  {
+    "name": "CheckSquare",
+    "fileCount": 2
+  },
+  {
+    "name": "ChevronDown",
+    "fileCount": 47
+  },
+  {
+    "name": "ChevronLeft",
+    "fileCount": 19
+  },
+  {
+    "name": "ChevronRight",
+    "fileCount": 21
+  },
+  {
+    "name": "ChevronUp",
+    "fileCount": 7
+  },
+  {
+    "name": "ChevronsDownUp",
+    "fileCount": 1
+  },
+  {
+    "name": "ChevronsUpDown",
+    "fileCount": 1
+  },
+  {
+    "name": "Circle",
+    "fileCount": 2
+  },
+  {
+    "name": "CircleAlert",
+    "fileCount": 39
+  },
+  {
+    "name": "CircleCheck",
+    "fileCount": 1
+  },
+  {
+    "name": "CircleX",
+    "fileCount": 1
+  },
+  {
+    "name": "Clapperboard",
+    "fileCount": 3
+  },
+  {
+    "name": "ClipboardCopy",
+    "fileCount": 4
+  },
+  {
+    "name": "ClipboardPaste",
+    "fileCount": 1
+  },
+  {
+    "name": "Clock",
+    "fileCount": 11
+  },
+  {
+    "name": "Clock3",
+    "fileCount": 9
+  },
+  {
+    "name": "Cloud",
+    "fileCount": 1
+  },
+  {
+    "name": "Code2",
+    "fileCount": 3
+  },
+  {
+    "name": "Coffee",
+    "fileCount": 1
+  },
+  {
+    "name": "Coins",
+    "fileCount": 1
+  },
+  {
+    "name": "Columns3",
+    "fileCount": 1
+  },
+  {
+    "name": "Compass",
+    "fileCount": 2
+  },
+  {
+    "name": "Cookie",
+    "fileCount": 13
+  },
+  {
+    "name": "Copy",
+    "fileCount": 61
+  },
+  {
+    "name": "Cpu",
+    "fileCount": 11
+  },
+  {
+    "name": "Crosshair",
+    "fileCount": 3
+  },
+  {
+    "name": "Database",
+    "fileCount": 22
+  },
+  {
+    "name": "Download",
+    "fileCount": 48
+  },
+  {
+    "name": "Ellipsis",
+    "fileCount": 1
+  },
+  {
+    "name": "Eraser",
+    "fileCount": 2
+  },
+  {
+    "name": "ExternalLink",
+    "fileCount": 26
+  },
+  {
+    "name": "Eye",
+    "fileCount": 37
+  },
+  {
+    "name": "EyeOff",
+    "fileCount": 34
+  },
+  {
+    "name": "FileArchive",
+    "fileCount": 1
+  },
+  {
+    "name": "FileCode",
+    "fileCount": 1
+  },
+  {
+    "name": "FileCode2",
+    "fileCount": 3
+  },
+  {
+    "name": "FileJson",
+    "fileCount": 2
+  },
+  {
+    "name": "FileText",
+    "fileCount": 17
+  },
+  {
+    "name": "FileUp",
+    "fileCount": 6
+  },
+  {
+    "name": "FileWarning",
+    "fileCount": 1
+  },
+  {
+    "name": "Film",
+    "fileCount": 3
+  },
+  {
+    "name": "Filter",
+    "fileCount": 1
+  },
+  {
+    "name": "Flame",
+    "fileCount": 1
+  },
+  {
+    "name": "FlaskConical",
+    "fileCount": 1
+  },
+  {
+    "name": "Folder",
+    "fileCount": 2
+  },
+  {
+    "name": "FolderInput",
+    "fileCount": 1
+  },
+  {
+    "name": "FolderOpen",
+    "fileCount": 34
+  },
+  {
+    "name": "FolderPlus",
+    "fileCount": 11
+  },
+  {
+    "name": "FolderSearch",
+    "fileCount": 1
+  },
+  {
+    "name": "Gamepad2",
+    "fileCount": 2
+  },
+  {
+    "name": "Gauge",
+    "fileCount": 11
+  },
+  {
+    "name": "GaugeCircle",
+    "fileCount": 1
+  },
+  {
+    "name": "Gift",
+    "fileCount": 7
+  },
+  {
+    "name": "GitBranch",
+    "fileCount": 3
+  },
+  {
+    "name": "Globe",
+    "fileCount": 23
+  },
+  {
+    "name": "Globe2",
+    "fileCount": 6
+  },
+  {
+    "name": "GripVertical",
+    "fileCount": 10
+  },
+  {
+    "name": "HardDrive",
+    "fileCount": 6
+  },
+  {
+    "name": "Heart",
+    "fileCount": 1
+  },
+  {
+    "name": "HelpCircle",
+    "fileCount": 3
+  },
+  {
+    "name": "History",
+    "fileCount": 9
+  },
+  {
+    "name": "Home",
+    "fileCount": 1
+  },
+  {
+    "name": "IdCard",
+    "fileCount": 2
+  },
+  {
+    "name": "Image",
+    "fileCount": 7
+  },
+  {
+    "name": "ImageOff",
+    "fileCount": 1
+  },
+  {
+    "name": "ImagePlus",
+    "fileCount": 3
+  },
+  {
+    "name": "Images",
+    "fileCount": 3
+  },
+  {
+    "name": "Inbox",
+    "fileCount": 2
+  },
+  {
+    "name": "Info",
+    "fileCount": 20
+  },
+  {
+    "name": "Key",
+    "fileCount": 1
+  },
+  {
+    "name": "KeyRound",
+    "fileCount": 26
+  },
+  {
+    "name": "Languages",
+    "fileCount": 2
+  },
+  {
+    "name": "Layers",
+    "fileCount": 19
+  },
+  {
+    "name": "LayoutGrid",
+    "fileCount": 16
+  },
+  {
+    "name": "Lightbulb",
+    "fileCount": 2
+  },
+  {
+    "name": "Link2",
+    "fileCount": 12
+  },
+  {
+    "name": "List",
+    "fileCount": 14
+  },
+  {
+    "name": "ListChecks",
+    "fileCount": 2
+  },
+  {
+    "name": "ListFilter",
+    "fileCount": 1
+  },
+  {
+    "name": "ListOrdered",
+    "fileCount": 2
+  },
+  {
+    "name": "Loader2",
+    "fileCount": 25
+  },
+  {
+    "name": "LoaderCircle",
+    "fileCount": 3
+  },
+  {
+    "name": "Lock",
+    "fileCount": 10
+  },
+  {
+    "name": "LogIn",
+    "fileCount": 2
+  },
+  {
+    "name": "LogOut",
+    "fileCount": 3
+  },
+  {
+    "name": "Mail",
+    "fileCount": 1
+  },
+  {
+    "name": "MailCheck",
+    "fileCount": 2
+  },
+  {
+    "name": "Maximize2",
+    "fileCount": 2
+  },
+  {
+    "name": "MemoryStick",
+    "fileCount": 1
+  },
+  {
+    "name": "MessageSquare",
+    "fileCount": 6
+  },
+  {
+    "name": "Minimize2",
+    "fileCount": 5
+  },
+  {
+    "name": "Minus",
+    "fileCount": 5
+  },
+  {
+    "name": "Monitor",
+    "fileCount": 6
+  },
+  {
+    "name": "MonitorPlay",
+    "fileCount": 1
+  },
+  {
+    "name": "Moon",
+    "fileCount": 1
+  },
+  {
+    "name": "MoreHorizontal",
+    "fileCount": 6
+  },
+  {
+    "name": "Mountain",
+    "fileCount": 1
+  },
+  {
+    "name": "Network",
+    "fileCount": 4
+  },
+  {
+    "name": "Package",
+    "fileCount": 5
+  },
+  {
+    "name": "PackageOpen",
+    "fileCount": 1
+  },
+  {
+    "name": "PackagePlus",
+    "fileCount": 1
+  },
+  {
+    "name": "Paintbrush",
+    "fileCount": 1
+  },
+  {
+    "name": "Palette",
+    "fileCount": 1
+  },
+  {
+    "name": "PanelLeftClose",
+    "fileCount": 1
+  },
+  {
+    "name": "PanelLeftOpen",
+    "fileCount": 1
+  },
+  {
+    "name": "PanelTop",
+    "fileCount": 3
+  },
+  {
+    "name": "Paperclip",
+    "fileCount": 1
+  },
+  {
+    "name": "PartyPopper",
+    "fileCount": 1
+  },
+  {
+    "name": "Pause",
+    "fileCount": 11
+  },
+  {
+    "name": "Pencil",
+    "fileCount": 18
+  },
+  {
+    "name": "Pin",
+    "fileCount": 3
+  },
+  {
+    "name": "PinOff",
+    "fileCount": 2
+  },
+  {
+    "name": "Play",
+    "fileCount": 57
+  },
+  {
+    "name": "Plug",
+    "fileCount": 3
+  },
+  {
+    "name": "PlugZap",
+    "fileCount": 1
+  },
+  {
+    "name": "Plus",
+    "fileCount": 45
+  },
+  {
+    "name": "PlusCircle",
+    "fileCount": 1
+  },
+  {
+    "name": "Power",
+    "fileCount": 8
+  },
+  {
+    "name": "Puzzle",
+    "fileCount": 4
+  },
+  {
+    "name": "QrCode",
+    "fileCount": 1
+  },
+  {
+    "name": "Radar",
+    "fileCount": 4
+  },
+  {
+    "name": "RefreshCw",
+    "fileCount": 145
+  },
+  {
+    "name": "Rocket",
+    "fileCount": 3
+  },
+  {
+    "name": "RotateCcw",
+    "fileCount": 14
+  },
+  {
+    "name": "RotateCw",
+    "fileCount": 27
+  },
+  {
+    "name": "Route",
+    "fileCount": 6
+  },
+  {
+    "name": "Rows3",
+    "fileCount": 4
+  },
+  {
+    "name": "Save",
+    "fileCount": 11
+  },
+  {
+    "name": "ScanLine",
+    "fileCount": 1
+  },
+  {
+    "name": "ScanSearch",
+    "fileCount": 1
+  },
+  {
+    "name": "Scissors",
+    "fileCount": 1
+  },
+  {
+    "name": "ScrollText",
+    "fileCount": 3
+  },
+  {
+    "name": "Search",
+    "fileCount": 53
+  },
+  {
+    "name": "Send",
+    "fileCount": 7
+  },
+  {
+    "name": "Server",
+    "fileCount": 24
+  },
+  {
+    "name": "Settings",
+    "fileCount": 13
+  },
+  {
+    "name": "Settings2",
+    "fileCount": 10
+  },
+  {
+    "name": "Shield",
+    "fileCount": 7
+  },
+  {
+    "name": "ShieldAlert",
+    "fileCount": 8
+  },
+  {
+    "name": "ShieldCheck",
+    "fileCount": 44
+  },
+  {
+    "name": "ShieldOff",
+    "fileCount": 2
+  },
+  {
+    "name": "Shuffle",
+    "fileCount": 1
+  },
+  {
+    "name": "Sliders",
+    "fileCount": 2
+  },
+  {
+    "name": "SlidersHorizontal",
+    "fileCount": 8
+  },
+  {
+    "name": "Sparkles",
+    "fileCount": 20
+  },
+  {
+    "name": "Square",
+    "fileCount": 13
+  },
+  {
+    "name": "SquareCheck",
+    "fileCount": 1
+  },
+  {
+    "name": "Star",
+    "fileCount": 7
+  },
+  {
+    "name": "StickyNote",
+    "fileCount": 1
+  },
+  {
+    "name": "Store",
+    "fileCount": 1
+  },
+  {
+    "name": "Tag",
+    "fileCount": 18
+  },
+  {
+    "name": "Terminal",
+    "fileCount": 19
+  },
+  {
+    "name": "Trash2",
+    "fileCount": 69
+  },
+  {
+    "name": "TriangleAlert",
+    "fileCount": 10
+  },
+  {
+    "name": "Trophy",
+    "fileCount": 3
+  },
+  {
+    "name": "Undo2",
+    "fileCount": 4
+  },
+  {
+    "name": "Unlock",
+    "fileCount": 1
+  },
+  {
+    "name": "Unplug",
+    "fileCount": 3
+  },
+  {
+    "name": "Upload",
+    "fileCount": 20
+  },
+  {
+    "name": "UploadCloud",
+    "fileCount": 1
+  },
+  {
+    "name": "UserPlus",
+    "fileCount": 3
+  },
+  {
+    "name": "UserRound",
+    "fileCount": 2
+  },
+  {
+    "name": "Users",
+    "fileCount": 7
+  },
+  {
+    "name": "UsersRound",
+    "fileCount": 2
+  },
+  {
+    "name": "Video",
+    "fileCount": 1
+  },
+  {
+    "name": "Volume2",
+    "fileCount": 1
+  },
+  {
+    "name": "Wallet",
+    "fileCount": 1
+  },
+  {
+    "name": "Wand2",
+    "fileCount": 3
+  },
+  {
+    "name": "Waves",
+    "fileCount": 1
+  },
+  {
+    "name": "Waypoints",
+    "fileCount": 2
+  },
+  {
+    "name": "Wrench",
+    "fileCount": 13
+  },
+  {
+    "name": "X",
+    "fileCount": 156
+  },
+  {
+    "name": "XCircle",
+    "fileCount": 12
+  },
+  {
+    "name": "Zap",
+    "fileCount": 15
+  },
+  {
+    "name": "ZoomIn",
+    "fileCount": 1
+  },
+  {
+    "name": "ZoomOut",
+    "fileCount": 1
+  }
+]

@@ -1,0 +1,1097 @@
+[
+  {
+    "name": "dashboard",
+    "wave": 4,
+    "component": "DashboardPage",
+    "file": "src/pages/DashboardPage.tsx",
+    "lines": 4178,
+    "stores": [
+      "useAccountStore",
+      "useClaudeAccountStore",
+      "useCodebuddyAccountStore",
+      "useCodebuddyCnAccountStore",
+      "useCodexAccountStore",
+      "useCursorAccountStore",
+      "useGeminiAccountStore",
+      "useGitHubCopilotAccountStore",
+      "useGrokAccountStore",
+      "useKiroAccountStore",
+      "useMinimaxCodeAccountStore",
+      "usePlatformLayoutStore",
+      "useQoderAccountStore",
+      "useQoderCnAccountStore",
+      "useRemoteConfigStore",
+      "useSponsorStore",
+      "useT3codeAccountStore",
+      "useTraeAccountStore",
+      "useWindsurfAccountStore",
+      "useWorkbuddyAccountStore",
+      "useWorkbuddyAiAccountStore",
+      "useZcodeAccountStore",
+      "useZedAccountStore"
+    ],
+    "hooks": [
+      "useAntigravityRuntimeTarget",
+      "useCallback",
+      "useCodexAccountWakeupResults",
+      "useCodexRelayBalanceDisabled",
+      "useEffect",
+      "useMemo",
+      "useRef",
+      "useShallow",
+      "useState",
+      "useTranslation"
+    ],
+    "commandCount": 87,
+    "directCommandCount": 0
+  },
+  {
+    "name": "manual",
+    "wave": 4,
+    "component": "ManualPage",
+    "file": "src/pages/ManualPage.tsx",
+    "lines": 419,
+    "stores": [],
+    "hooks": [
+      "useEffect",
+      "useMemo",
+      "useState",
+      "useTranslation"
+    ],
+    "commandCount": 0,
+    "directCommandCount": 0
+  },
+  {
+    "name": "api-relay",
+    "wave": 8,
+    "component": "ApiKeyFunPage",
+    "file": "src/pages/ApiKeyFunPage.tsx",
+    "lines": 1050,
+    "stores": [
+      "useSponsorStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useKey",
+      "useMemo",
+      "useModalErrorState",
+      "useRef",
+      "useState",
+      "useTranslation"
+    ],
+    "commandCount": 12,
+    "directCommandCount": 0
+  },
+  {
+    "name": "overview",
+    "wave": 4,
+    "component": "AccountsPage",
+    "file": "src/pages/AccountsPage.tsx",
+    "lines": 3855,
+    "stores": [
+      "useAccountStore",
+      "useAntigravityProxyStore"
+    ],
+    "hooks": [
+      "useAccountFormLoad",
+      "useAccountNoteMailPreview",
+      "useAccountsOverviewFilterState",
+      "useAccountsPageController",
+      "useAntigravityRecycleJob",
+      "useAntigravityRuntimeTarget",
+      "useCallback",
+      "useDurableUiSetting",
+      "useEffect",
+      "useEnterConfirm",
+      "useEscClose",
+      "useExportJsonModal",
+      "useLocalHistory",
+      "useMemo",
+      "useMfaCountdown",
+      "useModalErrorState",
+      "usePagination",
+      "useParentScroll",
+      "usePlatformAccountGroups",
+      "useRef",
+      "useRememberMfaQuery",
+      "useShallow",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 88,
+    "directCommandCount": 4
+  },
+  {
+    "name": "gemini-desktop",
+    "wave": 5,
+    "component": "GeminiDesktopPage",
+    "file": "src/pages/GeminiDesktopPage.tsx",
+    "lines": 8,
+    "stores": [],
+    "hooks": [
+      "useGeminiAccountsController"
+    ],
+    "commandCount": 27,
+    "directCommandCount": 0
+  },
+  {
+    "name": "antigravity-usage",
+    "wave": 5,
+    "component": "AntigravityTokenUsagePage",
+    "file": "src/pages/AntigravityTokenUsagePage.tsx",
+    "lines": 2754,
+    "stores": [],
+    "hooks": [
+      "useAntigravityUsageRange",
+      "useCallback",
+      "useEffect",
+      "useEscClose",
+      "useEscCloseTopmost",
+      "useMemo",
+      "useRef",
+      "useState",
+      "useTranslation"
+    ],
+    "commandCount": 8,
+    "directCommandCount": 0
+  },
+  {
+    "name": "antigravity-call-details",
+    "wave": 5,
+    "component": "AntigravityCallDetailsPage",
+    "file": "src/pages/AntigravityCallDetailsPage.tsx",
+    "lines": 23,
+    "stores": [],
+    "hooks": [],
+    "commandCount": 1,
+    "directCommandCount": 0
+  },
+  {
+    "name": "antigravity-ui-upgrade",
+    "wave": 5,
+    "component": "AntigravityUiUpgradePage",
+    "file": "src/pages/AntigravityUiUpgradePage.tsx",
+    "lines": 2414,
+    "stores": [
+      "useAppPreloadStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "useRef",
+      "useState",
+      "useToastState"
+    ],
+    "commandCount": 47,
+    "directCommandCount": 22
+  },
+  {
+    "name": "codex",
+    "wave": 6,
+    "component": "CodexAccountsPage",
+    "file": "src/pages/CodexAccountsPage.tsx",
+    "lines": 1113,
+    "stores": [],
+    "hooks": [
+      "useCodexAccountsAccessController",
+      "useCodexAccountsBaseController",
+      "useCodexAccountsLocalAccessController",
+      "useCodexAccountsOAuthController",
+      "useCodexAccountsOverviewController",
+      "useCodexAccountsPageController",
+      "useCodexAccountsRenderers",
+      "useCodexAddGrokController",
+      "useCodexTempLoginController"
+    ],
+    "commandCount": 211,
+    "directCommandCount": 0
+  },
+  {
+    "name": "claude",
+    "wave": 7,
+    "component": "ClaudeAccountsPage",
+    "file": "src/pages/ClaudeAccountsPage.tsx",
+    "lines": 4151,
+    "stores": [
+      "useClaudeAccountStore",
+      "useClaudeInstanceStore",
+      "usePlatformLayoutStore",
+      "useRemoteConfigStore"
+    ],
+    "hooks": [
+      "useAccountFormLoad",
+      "useCallback",
+      "useDurableUiBooleanSetting",
+      "useDurableUiSetting",
+      "useEffect",
+      "useEnterConfirm",
+      "useEscClose",
+      "useExportJsonModal",
+      "useLaunchTerminalOptions",
+      "useMemo",
+      "useModalErrorState",
+      "usePlatformAccountGroups",
+      "useRef",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 85,
+    "directCommandCount": 0
+  },
+  {
+    "name": "claude-cli",
+    "wave": 7,
+    "component": "ClaudeAccountsPage",
+    "file": "src/pages/ClaudeAccountsPage.tsx",
+    "lines": 4151,
+    "stores": [
+      "useClaudeAccountStore",
+      "useClaudeInstanceStore",
+      "usePlatformLayoutStore",
+      "useRemoteConfigStore"
+    ],
+    "hooks": [
+      "useAccountFormLoad",
+      "useCallback",
+      "useDurableUiBooleanSetting",
+      "useDurableUiSetting",
+      "useEffect",
+      "useEnterConfirm",
+      "useEscClose",
+      "useExportJsonModal",
+      "useLaunchTerminalOptions",
+      "useMemo",
+      "useModalErrorState",
+      "usePlatformAccountGroups",
+      "useRef",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 85,
+    "directCommandCount": 0
+  },
+  {
+    "name": "free-claude",
+    "wave": 8,
+    "component": "FreeClaudePage",
+    "file": "src/pages/FreeClaudePage.tsx",
+    "lines": 1251,
+    "stores": [
+      "useAppPreloadStore",
+      "useInAppTerminalStore",
+      "usePlatformLayoutStore",
+      "useRemoteConfigStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 29,
+    "directCommandCount": 5
+  },
+  {
+    "name": "codex-api-service",
+    "wave": 6,
+    "component": "CodexApiServicePage",
+    "file": "src/pages/CodexApiServicePage.tsx",
+    "lines": 4004,
+    "stores": [
+      "useCodexAccountStore",
+      "usePlatformLayoutStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useChatGptPlanOverview",
+      "useCodexAccountOverviewMemberView",
+      "useCodexApiKeyInspection",
+      "useCodexApiServicePageController",
+      "useCodexApiServiceRestart",
+      "useCodexLocalAccessPortRecovery",
+      "useCodexStatsRangeSelection",
+      "useCodexTimeoutSettingsNavigation",
+      "useDurableUiSetting",
+      "useEffect",
+      "useMemo",
+      "useRef",
+      "useRefreshSafeDraft",
+      "useRefreshSafeRecordDraft",
+      "useSampledRevision",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 222,
+    "directCommandCount": 0
+  },
+  {
+    "name": "zed",
+    "wave": 7,
+    "component": "ZedAccountsPage",
+    "file": "src/pages/ZedAccountsPage.tsx",
+    "lines": 1721,
+    "stores": [
+      "useZedAccountStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "usePagination",
+      "usePlatformAccountGroups",
+      "usePlatformRuntimeSupport",
+      "useProviderAccountsPage",
+      "useTranslation"
+    ],
+    "commandCount": 51,
+    "directCommandCount": 0
+  },
+  {
+    "name": "github-copilot",
+    "wave": 7,
+    "component": "GitHubCopilotAccountsPage",
+    "file": "src/pages/GitHubCopilotAccountsPage.tsx",
+    "lines": 1465,
+    "stores": [
+      "useGitHubCopilotAccountStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useCallback",
+      "useMemo",
+      "usePagination",
+      "usePlatformAccountGroups",
+      "useProviderAccountsPage",
+      "useState"
+    ],
+    "commandCount": 54,
+    "directCommandCount": 0
+  },
+  {
+    "name": "windsurf",
+    "wave": 7,
+    "component": "WindsurfAccountsPage",
+    "file": "src/pages/WindsurfAccountsPage.tsx",
+    "lines": 1926,
+    "stores": [
+      "useWindsurfAccountStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "usePagination",
+      "usePlatformAccountGroups",
+      "useProviderAccountsPage",
+      "useRef",
+      "useState"
+    ],
+    "commandCount": 54,
+    "directCommandCount": 0
+  },
+  {
+    "name": "kiro",
+    "wave": 7,
+    "component": "KiroAccountsPage",
+    "file": "src/pages/KiroAccountsPage.tsx",
+    "lines": 1502,
+    "stores": [
+      "useKiroAccountStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "usePagination",
+      "usePlatformAccountGroups",
+      "useProviderAccountsPage",
+      "useState"
+    ],
+    "commandCount": 56,
+    "directCommandCount": 0
+  },
+  {
+    "name": "cursor",
+    "wave": 7,
+    "component": "CursorAccountsPage",
+    "file": "src/pages/CursorAccountsPage.tsx",
+    "lines": 1287,
+    "stores": [
+      "useCursorAccountStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "useModalErrorState",
+      "usePagination",
+      "usePlatformAccountGroups",
+      "useProviderAccountsPage",
+      "useRef",
+      "useState",
+      "useTranslation"
+    ],
+    "commandCount": 56,
+    "directCommandCount": 0
+  },
+  {
+    "name": "grok",
+    "wave": 7,
+    "component": "GrokAccountsPage",
+    "file": "src/pages/GrokAccountsPage.tsx",
+    "lines": 1255,
+    "stores": [
+      "useGrokAccountStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useEscClose",
+      "useLaunchTerminalOptions",
+      "useMemo",
+      "useProviderAccountsPage",
+      "useState",
+      "useTranslation"
+    ],
+    "commandCount": 36,
+    "directCommandCount": 0
+  },
+  {
+    "name": "codebuddy",
+    "wave": 7,
+    "component": "CodebuddyAccountsPage",
+    "file": "src/pages/CodebuddyAccountsPage.tsx",
+    "lines": 1113,
+    "stores": [
+      "useCodebuddyAccountStore",
+      "useUiConfigStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useCallback",
+      "useMemo",
+      "usePagination",
+      "usePlatformAccountGroups",
+      "useProviderAccountsPage",
+      "useState"
+    ],
+    "commandCount": 62,
+    "directCommandCount": 0
+  },
+  {
+    "name": "codebuddy-cn",
+    "wave": 7,
+    "component": "CodebuddyCnAccountsPage",
+    "file": "src/pages/CodebuddyCnAccountsPage.tsx",
+    "lines": 343,
+    "stores": [
+      "useCodebuddyCnAccountStore"
+    ],
+    "hooks": [
+      "useEffect",
+      "useMemo",
+      "useProviderAccountsPage",
+      "useState",
+      "useWorkbuddyProbeAutoRecheck"
+    ],
+    "commandCount": 40,
+    "directCommandCount": 0
+  },
+  {
+    "name": "qoder",
+    "wave": 7,
+    "component": "QoderAccountsPage",
+    "file": "src/pages/QoderAccountsPage.tsx",
+    "lines": 2513,
+    "stores": [
+      "useQoderAccountStore",
+      "useQoderCnAccountStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useCallback",
+      "useDropdownPanelPlacement",
+      "useDurableUiBooleanSetting",
+      "useDurableUiSetting",
+      "useEffect",
+      "useEnterConfirm",
+      "useEscClose",
+      "useExportJsonModal",
+      "useMemo",
+      "useModalErrorState",
+      "usePagination",
+      "usePlatformAccountGroups",
+      "usePlatformRuntimeSupport",
+      "useRef",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 60,
+    "directCommandCount": 0
+  },
+  {
+    "name": "qoder-cn",
+    "wave": 7,
+    "component": "QoderCnAccountsPage",
+    "file": "src/pages/QoderCnAccountsPage.tsx",
+    "lines": 2,
+    "stores": [],
+    "hooks": [],
+    "commandCount": 46,
+    "directCommandCount": 0
+  },
+  {
+    "name": "zcode",
+    "wave": 7,
+    "component": "ZcodeAccountsPage",
+    "file": "src/pages/ZcodeAccountsPage.tsx",
+    "lines": 268,
+    "stores": [
+      "useZcodeAccountStore"
+    ],
+    "hooks": [
+      "useEffect",
+      "useMemo",
+      "useProviderAccountsPage",
+      "useRef",
+      "useState",
+      "useTranslation"
+    ],
+    "commandCount": 29,
+    "directCommandCount": 0
+  },
+  {
+    "name": "t3code",
+    "wave": 7,
+    "component": "T3codeAccountsPage",
+    "file": "src/pages/T3codeAccountsPage.tsx",
+    "lines": 10,
+    "stores": [],
+    "hooks": [],
+    "commandCount": 40,
+    "directCommandCount": 0
+  },
+  {
+    "name": "trae",
+    "wave": 7,
+    "component": "TraeAccountsPage",
+    "file": "src/pages/TraeAccountsPage.tsx",
+    "lines": 2116,
+    "stores": [
+      "useTraeAccountStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "usePagination",
+      "usePlatformAccountGroups",
+      "useProviderAccountsPage",
+      "useRef",
+      "useState"
+    ],
+    "commandCount": 64,
+    "directCommandCount": 0
+  },
+  {
+    "name": "trae-solo",
+    "wave": 7,
+    "component": "TraeAccountsPage",
+    "file": "src/pages/TraeAccountsPage.tsx",
+    "lines": 2116,
+    "stores": [
+      "useTraeAccountStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "usePagination",
+      "usePlatformAccountGroups",
+      "useProviderAccountsPage",
+      "useRef",
+      "useState"
+    ],
+    "commandCount": 64,
+    "directCommandCount": 0
+  },
+  {
+    "name": "trae-cn",
+    "wave": 7,
+    "component": "TraeAccountsPage",
+    "file": "src/pages/TraeAccountsPage.tsx",
+    "lines": 2116,
+    "stores": [
+      "useTraeAccountStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "usePagination",
+      "usePlatformAccountGroups",
+      "useProviderAccountsPage",
+      "useRef",
+      "useState"
+    ],
+    "commandCount": 64,
+    "directCommandCount": 0
+  },
+  {
+    "name": "trae-solo-cn",
+    "wave": 7,
+    "component": "TraeAccountsPage",
+    "file": "src/pages/TraeAccountsPage.tsx",
+    "lines": 2116,
+    "stores": [
+      "useTraeAccountStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "usePagination",
+      "usePlatformAccountGroups",
+      "useProviderAccountsPage",
+      "useRef",
+      "useState"
+    ],
+    "commandCount": 64,
+    "directCommandCount": 0
+  },
+  {
+    "name": "workbuddy",
+    "wave": 7,
+    "component": "WorkbuddyAccountsPage",
+    "file": "src/pages/WorkbuddyAccountsPage.tsx",
+    "lines": 366,
+    "stores": [
+      "useWorkbuddyAccountStore"
+    ],
+    "hooks": [
+      "useEffect",
+      "useMemo",
+      "useProviderAccountsPage",
+      "useState",
+      "useWorkbuddyProbeAutoRecheck"
+    ],
+    "commandCount": 44,
+    "directCommandCount": 0
+  },
+  {
+    "name": "workbuddy_ai",
+    "wave": 7,
+    "component": "WorkbuddyAiAccountsPage",
+    "file": "src/pages/WorkbuddyAiAccountsPage.tsx",
+    "lines": 113,
+    "stores": [
+      "useWorkbuddyAiAccountStore"
+    ],
+    "hooks": [
+      "useEffect",
+      "useProviderAccountsPage"
+    ],
+    "commandCount": 14,
+    "directCommandCount": 0
+  },
+  {
+    "name": "minimaxcode",
+    "wave": 7,
+    "component": "MinimaxCodeAccountsPage",
+    "file": "src/pages/MinimaxCodeAccountsPage.tsx",
+    "lines": 151,
+    "stores": [
+      "useMinimaxCodeAccountStore"
+    ],
+    "hooks": [
+      "useMemo",
+      "useProviderAccountsPage",
+      "useState"
+    ],
+    "commandCount": 33,
+    "directCommandCount": 0
+  },
+  {
+    "name": "muse",
+    "wave": 8,
+    "component": "MusePage",
+    "file": "src/pages/MusePage.tsx",
+    "lines": 599,
+    "stores": [
+      "useAppPreloadStore",
+      "usePlatformLayoutStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 72,
+    "directCommandCount": 0
+  },
+  {
+    "name": "qwen",
+    "wave": 8,
+    "component": "QwenPage",
+    "file": "src/pages/QwenPage.tsx",
+    "lines": 2723,
+    "stores": [
+      "useAppPreloadStore",
+      "usePlatformLayoutStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "useRef",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 50,
+    "directCommandCount": 0
+  },
+  {
+    "name": "codex-instances",
+    "wave": 6,
+    "component": "CodexInstancesPage",
+    "file": "src/pages/CodexInstancesPage.tsx",
+    "lines": 874,
+    "stores": [
+      "useCodexAccountStore",
+      "useCodexInstanceStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useCodexRelayBalanceDisabled",
+      "useCodexRemoteUsageCache",
+      "useEffect",
+      "useEscClose",
+      "useLaunchTerminalOptions",
+      "useMemo",
+      "usePlatformRuntimeSupport",
+      "useRef",
+      "useState",
+      "useTranslation"
+    ],
+    "commandCount": 84,
+    "directCommandCount": 0
+  },
+  {
+    "name": "instances",
+    "wave": 5,
+    "component": "InstancesPage",
+    "file": "src/pages/InstancesPage.tsx",
+    "lines": 169,
+    "stores": [
+      "useAccountStore",
+      "useAntigravityLegacyInstanceStore",
+      "useInstanceStore",
+      "useSyncExternalStore"
+    ],
+    "hooks": [
+      "useAccountsOverviewFilterState",
+      "useAntigravityRuntimeTarget",
+      "useDurableUiSetting",
+      "useEffect",
+      "useMemo",
+      "useState",
+      "useTranslation"
+    ],
+    "commandCount": 43,
+    "directCommandCount": 0
+  },
+  {
+    "name": "accounts",
+    "wave": 4,
+    "component": "AccountsPage",
+    "file": "src/pages/AccountsPage.tsx",
+    "lines": 3855,
+    "stores": [
+      "useAccountStore",
+      "useAntigravityProxyStore"
+    ],
+    "hooks": [
+      "useAccountFormLoad",
+      "useAccountNoteMailPreview",
+      "useAccountsOverviewFilterState",
+      "useAccountsPageController",
+      "useAntigravityRecycleJob",
+      "useAntigravityRuntimeTarget",
+      "useCallback",
+      "useDurableUiSetting",
+      "useEffect",
+      "useEnterConfirm",
+      "useEscClose",
+      "useExportJsonModal",
+      "useLocalHistory",
+      "useMemo",
+      "useMfaCountdown",
+      "useModalErrorState",
+      "usePagination",
+      "useParentScroll",
+      "usePlatformAccountGroups",
+      "useRef",
+      "useRememberMfaQuery",
+      "useShallow",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 88,
+    "directCommandCount": 4
+  },
+  {
+    "name": "wakeup",
+    "wave": 5,
+    "component": "WakeupTasksPage",
+    "file": "src/pages/WakeupTasksPage.tsx",
+    "lines": 3332,
+    "stores": [
+      "useAccountStore"
+    ],
+    "hooks": [
+      "useAntigravityRuntimeTarget",
+      "useCallback",
+      "useEffect",
+      "useEscClose",
+      "useLocalHistory",
+      "useMemo",
+      "useModalErrorState",
+      "useRef",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 21,
+    "directCommandCount": 9
+  },
+  {
+    "name": "verification",
+    "wave": 5,
+    "component": "WakeupVerificationPage",
+    "file": "src/pages/WakeupVerificationPage.tsx",
+    "lines": 1586,
+    "stores": [
+      "useAccountStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useEscClose",
+      "useLocalHistory",
+      "useMemo",
+      "useModalErrorState",
+      "useRef",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 8,
+    "directCommandCount": 5
+  },
+  {
+    "name": "proxy-management",
+    "wave": 6,
+    "component": "ProxyManagementPage",
+    "file": "src/pages/ProxyManagementPage.tsx",
+    "lines": 20,
+    "stores": [
+      "useCodexAccountStore"
+    ],
+    "hooks": [
+      "useEffect",
+      "useProxyManagementNavigation"
+    ],
+    "commandCount": 52,
+    "directCommandCount": 0
+  },
+  {
+    "name": "handoff-mesh",
+    "wave": 8,
+    "component": "HandoffMeshPage",
+    "file": "src/pages/HandoffMeshPage.tsx",
+    "lines": 1644,
+    "stores": [
+      "useAppPreloadStore",
+      "useInAppTerminalStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "useRef",
+      "useState",
+      "useToastState",
+      "useTranslation"
+    ],
+    "commandCount": 39,
+    "directCommandCount": 2
+  },
+  {
+    "name": "skills-plugins",
+    "wave": 8,
+    "component": "SkillsPluginsPage",
+    "file": "src/pages/SkillsPluginsPage.tsx",
+    "lines": 946,
+    "stores": [
+      "useAppPreloadStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "useRef",
+      "useState"
+    ],
+    "commandCount": 21,
+    "directCommandCount": 9
+  },
+  {
+    "name": "jailbreaks",
+    "wave": 8,
+    "component": "JailbreaksPage",
+    "file": "src/pages/JailbreaksPage.tsx",
+    "lines": 416,
+    "stores": [
+      "useAppPreloadStore"
+    ],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "useState"
+    ],
+    "commandCount": 14,
+    "directCommandCount": 2
+  },
+  {
+    "name": "2fa",
+    "wave": 8,
+    "component": "TwoFactorAuthPage",
+    "file": "src/pages/TwoFactorAuthPage.tsx",
+    "lines": 13,
+    "stores": [],
+    "hooks": [
+      "useTranslation"
+    ],
+    "commandCount": 7,
+    "directCommandCount": 0
+  },
+  {
+    "name": "activity-history",
+    "wave": 8,
+    "component": "ActivityHistoryPage",
+    "file": "src/pages/ActivityHistoryPage.tsx",
+    "lines": 434,
+    "stores": [],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "useParentScroll",
+      "useRef",
+      "useState",
+      "useToastState"
+    ],
+    "commandCount": 6,
+    "directCommandCount": 0
+  },
+  {
+    "name": "system-logs",
+    "wave": 8,
+    "component": "SystemLogsPage",
+    "file": "src/pages/SystemLogsPage.tsx",
+    "lines": 399,
+    "stores": [],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "useParentScroll",
+      "useRef",
+      "useState",
+      "useToastState"
+    ],
+    "commandCount": 2,
+    "directCommandCount": 0
+  },
+  {
+    "name": "storage-usage",
+    "wave": 8,
+    "component": "StorageUsagePage",
+    "file": "src/pages/StorageUsagePage.tsx",
+    "lines": 225,
+    "stores": [],
+    "hooks": [
+      "useCallback",
+      "useEffect",
+      "useMemo",
+      "useRef",
+      "useState"
+    ],
+    "commandCount": 8,
+    "directCommandCount": 0
+  },
+  {
+    "name": "settings",
+    "wave": 4,
+    "component": "SettingsPage",
+    "file": "src/pages/SettingsPage.tsx",
+    "lines": 4022,
+    "stores": [
+      "useAppPreloadStore",
+      "useClaudeAccountStore",
+      "useCodebuddyAccountStore",
+      "useCodebuddyCnAccountStore",
+      "useCursorAccountStore",
+      "useGitHubCopilotAccountStore",
+      "useGrokAccountStore",
+      "useKiroAccountStore",
+      "useMinimaxCodeAccountStore",
+      "usePlatformLayoutStore",
+      "useQoderAccountStore",
+      "useSideNavLayoutStore",
+      "useT3codeAccountStore",
+      "useTraeAccountStore",
+      "useWindsurfAccountStore",
+      "useWorkbuddyAccountStore",
+      "useZcodeAccountStore",
+      "useZedAccountStore"
+    ],
+    "hooks": [
+      "useAntigravityQuotaCapsuleSyncStatus",
+      "useAntigravityRuntimeTarget",
+      "useEffect",
+      "useEscClose",
+      "useMemo",
+      "usePlatformRuntimeSupport",
+      "useRef",
+      "useSettingsPageController",
+      "useState",
+      "useTranslation"
+    ],
+    "commandCount": 181,
+    "directCommandCount": 14
+  }
+]
