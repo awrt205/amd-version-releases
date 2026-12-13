@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+unicode-segmentation = "=1.13.2"
 gpui = { path = "../../vendor/gpui/crates/gpui" }
 
 [dev-dependencies]

@@ -1,20 +1,112 @@
 use amdpit_ui::{
     Assets, Badge, BadgeKind, Button, ButtonSize, ButtonVariant, Card, Checkbox, Divider, Icon,
-    IconButton, IconName, RadioGroup, Switch, Tabs, Theme, ThemeMode, Tooltip,
+    IconButton, IconName, NumberInput, NumberOptions, RadioGroup, SearchBox, Switch, Tabs,
+    TextArea, TextInput, TextInputEvent, Theme, ThemeMode, Tooltip,
 };
 use gpui::{
-    App, Bounds, Context, Div, FontWeight, Window, WindowBounds, WindowOptions, div, prelude::*,
-    px, size,
+    App, Bounds, Context, Div, Entity, FontWeight, SharedString, Subscription, Window,
+    WindowBounds, WindowOptions, div, prelude::*, px, size,
 };
 
-#[derive(Default)]
 struct Gallery {
+    fields: Entity<Fields>,
     tab: usize,
     frequency: usize,
     email: bool,
     in_app: bool,
     clicks: usize,
     last_action: Option<&'static str>,
+}
+
+struct Fields {
+    name: Entity<TextInput>,
+    password: Entity<TextInput>,
+    notes: Entity<TextArea>,
+    number: Entity<NumberInput>,
+    search: Entity<SearchBox>,
+    query: SharedString,
+    _search_events: Subscription,
+}
+
+impl Fields {
+    fn new(window: &mut Window, cx: &mut Context<'_, Self>) -> Self {
+        let search = cx.new(|cx| SearchBox::new("Tìm kiếm…", window, cx));
+        let subscription = cx.subscribe(&search, |this, _, event, cx| {
+            if let TextInputEvent::Changed(query) = event
+                && this.query != *query
+            {
+                this.query = query.clone();
+                cx.notify();
+            }
+        });
+        Self {
+            name: cx.new(|cx| {
+                TextInput::new(window, cx)
+                    .placeholder("Họ và tên")
+                    .max_len(80)
+            }),
+            password: cx.new(|cx| {
+                TextInput::new(window, cx)
+                    .placeholder("Mật khẩu")
+                    .masked(true)
+            }),
+            notes: cx.new(|cx| TextArea::new("Ghi chú nhiều dòng…", window, cx)),
+            number: cx.new(|cx| {
+                NumberInput::new(
+                    NumberOptions {
+                        signed: true,
+                        decimal: true,
+                        min: Some(-10.),
+                        max: Some(10.),
+                        step: 0.5,
+                    },
+                    window,
+                    cx,
+                )
+            }),
+            search,
+            query: SharedString::default(),
+            _search_events: subscription,
+        }
+    }
+}
+
+impl Render for Fields {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+        let theme = cx.global::<Theme>();
+        let query = if self.query.is_empty() {
+            "Chưa có từ khóa"
+        } else {
+            &self.query
+        };
+        Card::new()
+            .title("Nhập liệu")
+            .child(
+                row()
+                    .child(div().flex_1().min_w_0().child(self.name.clone()))
+                    .child(div().flex_1().min_w_0().child(self.password.clone())),
+            )
+            .child(self.notes.clone())
+            .child(
+                div()
+                    .text_size(Theme::TEXT_XS)
+                    .text_color(theme.text_secondary)
+                    .child("Enter để xuống dòng · Ctrl+Enter để gửi"),
+            )
+            .child(
+                row()
+                    .child("Giá trị từ −10 đến 10")
+                    .child(div().flex_1().child(self.number.clone())),
+            )
+            .child(Divider)
+            .child(self.search.clone())
+            .child(
+                div()
+                    .truncate()
+                    .text_color(theme.info)
+                    .child(format!("Sau 250 ms · {query}")),
+            )
+    }
 }
 
 fn row() -> Div {
@@ -229,6 +321,7 @@ impl Render for Gallery {
                             ),
                     ),
             )
+            .child(self.fields.clone())
             .child(self.icon_tabs(cx))
             .child(self.controls(cx))
             .child(
@@ -275,9 +368,14 @@ fn main() {
                 },
                 |window, cx| {
                     window.set_window_title("AMD+ · Bộ giao diện");
-                    cx.new(|_| Gallery {
+                    cx.new(|cx| Gallery {
+                        fields: cx.new(|cx| Fields::new(window, cx)),
+                        tab: 0,
+                        frequency: 0,
+                        email: false,
                         in_app: true,
-                        ..Gallery::default()
+                        clicks: 0,
+                        last_action: None,
                     })
                 },
             )
