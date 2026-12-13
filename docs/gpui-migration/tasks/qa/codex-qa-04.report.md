@@ -3,7 +3,7 @@
 Trạng thái: XONG
 
 ### Tệp đã sửa/tạo:
-- Tạo [KE_HOACH_CON_LAI_DOT_4_11.md](../../KE_HOACH_CON_LAI_DOT_4_11.md).
+- Tạo [KE_HOACH_CON_LAI_DOT_4_11.md](../../../../KE_HOACH_CON_LAI_DOT_4_11.md).
 - Tạo `docs/gpui-migration/tasks/qa/codex-qa-04.report.md`.
 
 ### Tóm tắt thay đổi:
