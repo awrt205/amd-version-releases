@@ -1,14 +1,18 @@
 use std::fs;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
-use std::process::{Child, ChildStdout, Command, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::mpsc;
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use amdpit_host::{InstanceLock, InstanceLockError, UiKind};
 
 const ENV_HELPER_DIR: &str = "AMDPIT_HOST_LOCK_HELPER_DIR";
 const ENV_HELPER_UI: &str = "AMDPIT_HOST_LOCK_HELPER_UI";
+const LOCKED_PREFIX: &str = "LOCKED ";
+const CHILD_IO_TIMEOUT: Duration = Duration::from_secs(20);
 
 static MP_DIR_SEQ: AtomicU64 = AtomicU64::new(0);
 
@@ -61,7 +65,9 @@ fn maybe_run_child_holder() -> bool {
     );
 
     let mut stdout = std::io::stdout().lock();
-    writeln!(stdout, "LOCKED {}", std::process::id()).expect("signal locked to parent");
+    // Bắt đầu bằng ký tự xuống dòng để tách khỏi tiền tố `test <tên> ... ` mà libtest in cùng dòng
+    // khi `RUST_TEST_THREADS=1`.
+    writeln!(stdout, "\n{LOCKED_PREFIX}{}", std::process::id()).expect("signal locked to parent");
     stdout.flush().expect("flush locked signal");
     drop(stdout);
 
@@ -72,31 +78,75 @@ fn maybe_run_child_holder() -> bool {
     true
 }
 
+fn extract_locked_pid(line: &str) -> Option<u32> {
+    let idx = line.find(LOCKED_PREFIX)?;
+    let rest = line[idx + LOCKED_PREFIX.len()..].trim_start();
+    let digits_end = rest.bytes().take_while(|b| b.is_ascii_digit()).count();
+    if digits_end == 0 {
+        return None;
+    }
+    rest[..digits_end].parse::<u32>().ok()
+}
+
 struct ChildHolder {
     child: Child,
-    stdout: BufReader<ChildStdout>,
+    eof_rx: mpsc::Receiver<()>,
+    reader_thread: Option<JoinHandle<()>>,
     pid: u32,
+    released: bool,
 }
 
 impl ChildHolder {
     fn release_and_wait(mut self) {
+        self.released = true;
         if let Some(mut stdin) = self.child.stdin.take() {
             let _ = writeln!(stdin, "release");
             let _ = stdin.flush();
         }
-        // Đọc hết stdout của tiến trình con trước khi chờ thoát để libtest của con
-        // không gặp BrokenPipe hoặc đầy bộ đệm ống.
-        let mut sink = Vec::new();
-        let _ = self.stdout.read_to_end(&mut sink);
+        // Chờ luồng đọc stdout thấy EOF (tất định, không sleep, có hạn chót 20 giây)
+        // rồi mới `wait()` để không bao giờ treo vô hạn.
+        if self.eof_rx.recv_timeout(CHILD_IO_TIMEOUT).is_err() {
+            let _ = self.child.kill();
+            let _ = self.child.wait();
+            if let Some(handle) = self.reader_thread.take() {
+                let _ = handle.join();
+            }
+            panic!(
+                "child process {} did not close stdout within {:?}",
+                self.pid, CHILD_IO_TIMEOUT
+            );
+        }
+        if let Some(handle) = self.reader_thread.take() {
+            let _ = handle.join();
+        }
         let status = self.child.wait().expect("wait for child exit");
         assert!(status.success(), "child process exited abnormally: {status}");
+    }
+}
+
+impl Drop for ChildHolder {
+    fn drop(&mut self) {
+        if !self.released {
+            drop(self.child.stdin.take());
+            let _ = self.child.kill();
+            let _ = self.child.wait();
+            if let Some(handle) = self.reader_thread.take() {
+                let _ = handle.join();
+            }
+        }
     }
 }
 
 fn spawn_child_holder(test_name: &str, dir: &PathBuf, ui: &str) -> ChildHolder {
     let exe = std::env::current_exe().expect("resolve current test binary");
     let mut child = Command::new(exe)
-        .args(["--exact", test_name, "--nocapture"])
+        .args([
+            "--exact",
+            test_name,
+            "--nocapture",
+            "--test-threads=1",
+            "--quiet",
+        ])
         .env(ENV_HELPER_DIR, dir)
         .env(ENV_HELPER_UI, ui)
         .stdin(Stdio::piped())
@@ -105,26 +155,54 @@ fn spawn_child_holder(test_name: &str, dir: &PathBuf, ui: &str) -> ChildHolder {
         .spawn()
         .expect("spawn child lock holder process");
 
+    let expected_pid = child.id();
     let stdout = child.stdout.take().expect("child stdout piped");
-    let mut reader = BufReader::new(stdout);
-    let mut line = String::new();
-    let mut child_pid = None;
-    loop {
-        line.clear();
-        let read = reader.read_line(&mut line).expect("read child stdout");
-        if read == 0 {
-            break;
+    let (locked_tx, locked_rx) = mpsc::channel::<u32>();
+    let (eof_tx, eof_rx) = mpsc::channel::<()>();
+
+    let reader_thread = thread::spawn(move || {
+        let mut reader = BufReader::new(stdout);
+        let mut line = String::new();
+        let mut notified = false;
+        loop {
+            line.clear();
+            match reader.read_line(&mut line) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {
+                    if !notified && let Some(pid) = extract_locked_pid(&line) {
+                        notified = true;
+                        let _ = locked_tx.send(pid);
+                    }
+                }
+            }
         }
-        if let Some(rest) = line.trim().strip_prefix("LOCKED ") {
-            child_pid = rest.parse::<u32>().ok();
-            break;
+        let _ = eof_tx.send(());
+    });
+
+    let child_pid = match locked_rx.recv_timeout(CHILD_IO_TIMEOUT) {
+        Ok(pid) => pid,
+        Err(err) => {
+            drop(child.stdin.take());
+            let _ = child.kill();
+            let _ = child.wait();
+            let _ = reader_thread.join();
+            panic!(
+                "child process {expected_pid} did not emit LOCKED <pid> within {:?}: {err}",
+                CHILD_IO_TIMEOUT
+            );
         }
-    }
-    let child_pid = child_pid.expect("child process must emit LOCKED <pid>");
+    };
+    assert_eq!(
+        child_pid, expected_pid,
+        "child LOCKED pid must match spawned OS pid"
+    );
+
     ChildHolder {
         child,
-        stdout: reader,
+        eof_rx,
+        reader_thread: Some(reader_thread),
         pid: child_pid,
+        released: false,
     }
 }
 
@@ -189,4 +267,15 @@ fn instance_lock_two_real_processes_overwrites_stale_tauri_info_atomically() {
     }
 
     holder.release_and_wait();
+}
+
+#[test]
+fn extract_locked_pid_parses_both_clean_and_libtest_prefixed_lines() {
+    assert_eq!(extract_locked_pid("LOCKED 12345\n"), Some(12345));
+    assert_eq!(
+        extract_locked_pid("test instance_lock_two_real_processes ... LOCKED 67890\n"),
+        Some(67890)
+    );
+    assert_eq!(extract_locked_pid("running 1 test\n"), None);
+    assert_eq!(extract_locked_pid("LOCKED abc\n"), None);
 }

@@ -1,12 +1,13 @@
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use amdpit_host::{
     BackendEvent, EventTarget, Host, HostCtx, HostError, InstanceLock, InstanceLockError,
     LockInfo, Notification, UiKind,
 };
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
 
 pub(crate) const GPUI_CONFLICT_MESSAGE: &str =
     "AMD+ Native đang chạy trên cùng dữ liệu. Hãy đóng nó trước.";
@@ -16,11 +17,14 @@ const GPUI_PROCESS_NAMES: &[&str] = &[
     "amdpit-desktop.exe",
     "amdpit-desktop",
 ];
-const LOCK_RETRY_ATTEMPTS: usize = 6;
+const LOCK_RETRY_BUDGET: Duration = Duration::from_millis(300);
 const LOCK_RETRY_INTERVAL: Duration = Duration::from_millis(50);
+const SETUP_LOCK_RETRY_BUDGET: Duration = Duration::from_secs(2);
+const SETUP_LOCK_RETRY_INTERVAL: Duration = Duration::from_millis(50);
 
 static HOST_CTX: OnceLock<HostCtx> = OnceLock::new();
 static INSTANCE_LOCK: OnceLock<InstanceLock> = OnceLock::new();
+static STARTUP_REJECTED: AtomicBool = AtomicBool::new(false);
 
 /// Bản cài đặt `amdpit_host::Host` bọc `tauri::AppHandle` để backend dùng chung cho cả Tauri và GPUI.
 pub struct TauriHost {
@@ -150,28 +154,33 @@ pub fn ctx() -> Option<&'static HostCtx> {
     HOST_CTX.get()
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct ProcessProbe {
-    pub pid_alive: bool,
-    pub gpui_running: bool,
-}
-
 pub(crate) fn is_gpui_process_name(name_lower: &str) -> bool {
     GPUI_PROCESS_NAMES
         .iter()
         .any(|candidate| *candidate == name_lower)
 }
 
-fn probe_processes_for_lock(pid: Option<u32>) -> ProcessProbe {
+fn is_pid_alive_live(pid: u32) -> bool {
+    crate::modules::process::is_pid_running(pid)
+}
+
+fn is_gpui_process_running_fresh() -> bool {
     let procs = crate::modules::process_snapshot::processes_fresh();
-    let pid_alive = pid.is_some_and(|target| procs.iter().any(|entry| entry.pid == target));
-    let gpui_running = procs
+    procs
         .iter()
-        .any(|entry| is_gpui_process_name(&entry.name_lower));
-    ProcessProbe {
-        pid_alive,
-        gpui_running,
-    }
+        .any(|entry| is_gpui_process_name(&entry.name_lower))
+}
+
+/// Trả về `true` khi tiến trình bị từ chối trong `.setup` do GPUI đang giữ khóa dữ liệu,
+/// để `RunEvent::ExitRequested` và `RunEvent::Exit` bỏ qua toàn bộ dọn dẹp nghiệp vụ.
+pub(crate) fn is_startup_rejected() -> bool {
+    STARTUP_REJECTED.load(Ordering::Acquire)
+}
+
+#[derive(Debug)]
+pub(crate) enum StartupLockNote {
+    Info(String),
+    Warn(String),
 }
 
 #[derive(Debug)]
@@ -184,17 +193,35 @@ pub(crate) enum LockStartupDecision {
     },
 }
 
-pub(crate) fn resolve_startup_lock_with_probe<F, P, S>(
+/// Phân giải trạng thái `InstanceLock` với ngân sách thời gian tổng (`budget`) tính từ lúc bắt đầu:
+/// - Kiểm tra PID sống bằng `is_pid_alive` O(1) thay vì quét toàn bộ tiến trình ở từng lượt thử.
+/// - Kiểm tra `info.ui == UiKind::Gpui` PHẢI xác minh PID GPUI còn sống trước khi chặn (tránh metadata cũ chặn nhầm).
+/// - Chỉ gọi `is_gpui_running` (`processes_fresh()`) **tối đa 1 lần** cho cả vòng (nhánh dự phòng khi hết hạn chót).
+/// - Khi `allow_live_tauri_continue == true` (giai đoạn đầu `run()`): nếu thấy PID Tauri/Headless còn sống,
+///   trả `WarnAndContinue` ngay để `tauri-plugin-single-instance` chuyển tiếp tham số / kích hoạt cửa sổ hiện có.
+/// - Khi `allow_live_tauri_continue == false` (giai đoạn `.setup`, sau khi tiến trình này đã thắng single-instance):
+///   tiếp tục thử lấy khóa trong `budget` (≤ 2 giây) cho tới khi tiến trình cũ thoát và nhả khóa.
+pub(crate) fn resolve_lock_with_budget<F, P, G, N, S>(
+    budget: Duration,
+    retry_interval: Duration,
+    allow_live_tauri_continue: bool,
     mut try_acquire: F,
-    mut probe_processes: P,
+    mut is_pid_alive: P,
+    mut is_gpui_running: G,
+    mut now_fn: N,
     mut sleep_fn: S,
 ) -> LockStartupDecision
 where
     F: FnMut() -> Result<InstanceLock, InstanceLockError>,
-    P: FnMut(Option<u32>) -> ProcessProbe,
+    P: FnMut(u32) -> bool,
+    G: FnMut() -> bool,
+    N: FnMut() -> Instant,
     S: FnMut(Duration),
 {
-    for attempt in 0..=LOCK_RETRY_ATTEMPTS {
+    let started = now_fn();
+    let mut cached_gpui_running: Option<bool> = None;
+
+    loop {
         match try_acquire() {
             Ok(lock) => return LockStartupDecision::Acquired(lock),
             Err(InstanceLockError::Io(err)) => {
@@ -203,21 +230,18 @@ where
                     err
                 ));
             }
-            Err(InstanceLockError::AlreadyHeld { info: Some(info) })
-                if info.ui == UiKind::Gpui =>
-            {
-                return LockStartupDecision::BlockByGpui {
-                    info: Some(info),
-                    message: GPUI_CONFLICT_MESSAGE,
-                };
-            }
             Err(InstanceLockError::AlreadyHeld { info }) => {
-                let probe = probe_processes(info.as_ref().map(|entry| entry.pid));
-
-                // Chủ khóa Tauri/Headless có PID đang sống: không cần chờ lại,
-                // để `tauri-plugin-single-instance` xử lý kích hoạt cửa sổ hiện có.
                 if let Some(ref holder) = info {
-                    if probe.pid_alive {
+                    let alive = is_pid_alive(holder.pid);
+                    if holder.ui == UiKind::Gpui {
+                        if alive {
+                            return LockStartupDecision::BlockByGpui {
+                                info,
+                                message: GPUI_CONFLICT_MESSAGE,
+                            };
+                        }
+                        // Metadata GPUI cũ có PID đã tắt: không chặn nhầm, coi như không rõ và thử lại.
+                    } else if allow_live_tauri_continue && alive {
                         return LockStartupDecision::WarnAndContinue(format!(
                             "[InstanceLock] Khóa dữ liệu đang được giữ bởi ui={} (pid={}, since={}), tiếp tục để single-instance xử lý",
                             holder.ui, holder.pid, holder.since
@@ -225,16 +249,16 @@ where
                     }
                 }
 
-                // Metadata trống hoặc PID trong `.info` đã tắt (nghi bản cũ trong khoảng hở
-                // tiến trình khác vừa chiếm khóa và đang công bố `.info`): thử lại ngắn ≤ 300ms.
-                if attempt < LOCK_RETRY_ATTEMPTS {
-                    sleep_fn(LOCK_RETRY_INTERVAL);
+                let elapsed = now_fn().saturating_duration_since(started);
+                if elapsed < budget {
+                    let remaining = budget.saturating_sub(elapsed);
+                    sleep_fn(retry_interval.min(remaining));
                     continue;
                 }
 
-                // Hết số lần thử lại mà chủ khóa vẫn chưa xác định được từ metadata:
-                // dự phòng theo danh sách tiến trình GPUI đang sống để tránh mở song song.
-                if probe.gpui_running {
+                // Hết ngân sách thời gian: chỉ gọi `processes_fresh()` tối đa 1 lần duy nhất ở nhánh dự phòng.
+                let gpui_running = *cached_gpui_running.get_or_insert_with(&mut is_gpui_running);
+                if gpui_running {
                     return LockStartupDecision::BlockByGpui {
                         info,
                         message: GPUI_CONFLICT_MESSAGE,
@@ -243,7 +267,7 @@ where
 
                 return match info {
                     Some(holder) => LockStartupDecision::WarnAndContinue(format!(
-                        "[InstanceLock] Khóa dữ liệu đang bị giữ với metadata cũ ui={} (pid={} không còn chạy, since={}) và không thấy tiến trình GPUI, tiếp tục chạy",
+                        "[InstanceLock] Khóa dữ liệu đang bị giữ với metadata ui={} (pid={}, since={}) và không thấy tiến trình GPUI, tiếp tục chạy",
                         holder.ui, holder.pid, holder.since
                     )),
                     None => LockStartupDecision::WarnAndContinue(
@@ -254,73 +278,163 @@ where
             }
         }
     }
-
-    LockStartupDecision::WarnAndContinue(
-        "[InstanceLock] Không xác định được trạng thái khóa dữ liệu sau các lần thử lại, tiếp tục chạy"
-            .to_string(),
-    )
 }
 
-/// Lấy khóa `InstanceLock` sớm ngay đầu `run()` (trước `activity_log`, `get_user_config`,
-/// `tauri::async_runtime::set` và `tauri::Builder`).
+/// Ghi nhận lại các thông điệp khóa khởi động sau khi `logger::init_logger()` đã chạy.
+pub(crate) fn log_startup_lock_notes(notes: Vec<StartupLockNote>) {
+    for note in notes {
+        match note {
+            StartupLockNote::Info(msg) => crate::modules::logger::log_info(&msg),
+            StartupLockNote::Warn(msg) => crate::modules::logger::log_warn(&msg),
+        }
+    }
+}
+
+/// Lấy khóa `InstanceLock` sớm ngay đầu `run()` **trước cả `logger::init_logger()`**,
+/// `activity_log`, `get_user_config`, `tauri::async_runtime::set` và `tauri::Builder`.
 ///
-/// - Nếu lấy được khóa: giữ đến hết tiến trình trong `INSTANCE_LOCK`.
-/// - Nếu `AMD+ Native` (GPUI) đang giữ khóa: hiện hộp thoại cảnh báo hệ điều hành thuần
-///   (`MessageBoxW` trên Windows) và thoát ngay bằng `std::process::exit(0)` trước khi
-///   dựng runtime Tauri, cửa sổ, IPC hay chạy `RunEvent::ExitRequested`/`Exit`.
-/// - Nếu chính Tauri đang giữ khóa (hoặc không có GPUI đang chạy): ghi cảnh báo và
-///   cho Tauri tiếp tục để `tauri-plugin-single-instance` chuyển tiếp tham số / kích hoạt
-///   cửa sổ Tauri hiện có như cũ.
-pub(crate) fn ensure_startup_instance_lock_or_exit() {
+/// - Nếu lấy được khóa: giữ đến hết tiến trình trong `INSTANCE_LOCK` và trả danh sách thông điệp
+///   để ghi vào `app.log` ngay sau khi `logger::init_logger()` chạy.
+/// - Nếu `AMD+ Native` (GPUI) đang giữ khóa (đã xác minh PID sống hoặc tiến trình GPUI đang chạy):
+///   hiện hộp thoại cảnh báo Win32 thuần (`MessageBoxW`) và thoát ngay bằng `std::process::exit(0)`
+///   với **0 thao tác ghi tệp** (kể cả không tạo `logs/` hay mở `app.log`), không dựng Tauri,
+///   không mở IPC, không chạy `ExitRequested`/`Exit`.
+/// - Nếu chính Tauri đang giữ khóa (hoặc không có GPUI đang chạy): cho Tauri tiếp tục để
+///   `tauri-plugin-single-instance` chuyển tiếp tham số / kích hoạt cửa sổ hiện có; nếu tiến trình
+///   này sau đó lại thắng single-instance và vào `.setup`, `ensure_setup_instance_lock` sẽ tiếp quản khóa.
+pub(crate) fn ensure_startup_instance_lock_or_exit() -> Vec<StartupLockNote> {
     let data_dir = resolve_host_data_dir();
-    let decision = resolve_startup_lock_with_probe(
+    let decision = resolve_lock_with_budget(
+        LOCK_RETRY_BUDGET,
+        LOCK_RETRY_INTERVAL,
+        true,
         || InstanceLock::acquire(&data_dir, UiKind::Tauri),
-        probe_processes_for_lock,
+        is_pid_alive_live,
+        is_gpui_process_running_fresh,
+        Instant::now,
         std::thread::sleep,
     );
 
+    let mut notes = Vec::new();
     match decision {
         LockStartupDecision::Acquired(lock) => {
             let path_display = lock.path().display().to_string();
             let pid = lock.info().pid;
             if !lock.info_published() {
-                crate::modules::logger::log_warn(&format!(
+                notes.push(StartupLockNote::Warn(format!(
                     "[InstanceLock] Đã giữ khóa dữ liệu cho Tauri (pid={}) nhưng ghi metadata khóa thất bại",
                     pid
-                ));
+                )));
             }
             if INSTANCE_LOCK.set(lock).is_err() {
-                crate::modules::logger::log_warn(
-                    "[InstanceLock] INSTANCE_LOCK đã được khởi tạo trước đó",
-                );
+                notes.push(StartupLockNote::Warn(
+                    "[InstanceLock] INSTANCE_LOCK đã được khởi tạo trước đó".to_string(),
+                ));
             } else {
-                crate::modules::logger::log_info(&format!(
+                notes.push(StartupLockNote::Info(format!(
                     "[InstanceLock] Đã giữ khóa dữ liệu cho Tauri (pid={}, path={})",
                     pid, path_display
-                ));
+                )));
             }
         }
         LockStartupDecision::WarnAndContinue(warning) => {
-            crate::modules::logger::log_warn(&warning);
+            notes.push(StartupLockNote::Warn(warning));
         }
         LockStartupDecision::BlockByGpui { info, message } => {
             match info {
-                Some(info) => crate::modules::logger::log_warn(&format!(
-                    "[InstanceLock] Phát hiện AMD+ Native (ui={}, pid={}, since={}) đang giữ cùng thư mục dữ liệu ({}); dừng khởi chạy Tauri trước khi dựng runtime",
+                Some(info) => eprintln!(
+                    "[AMD+] [InstanceLock] Phát hiện AMD+ Native (ui={}, pid={}, since={}) đang giữ cùng thư mục dữ liệu ({}); dừng khởi chạy Tauri trước mọi ghi",
                     info.ui,
                     info.pid,
                     info.since,
                     data_dir.display()
-                )),
-                None => crate::modules::logger::log_warn(&format!(
-                    "[InstanceLock] Khóa dữ liệu đang bị giữ và phát hiện tiến trình AMD+ Native đang chạy trên cùng thư mục dữ liệu ({}); dừng khởi chạy Tauri trước khi dựng runtime",
+                ),
+                None => eprintln!(
+                    "[AMD+] [InstanceLock] Khóa dữ liệu đang bị giữ và phát hiện tiến trình AMD+ Native đang chạy trên cùng thư mục dữ liệu ({}); dừng khởi chạy Tauri trước mọi ghi",
                     data_dir.display()
-                )),
+                ),
             }
             show_gpui_conflict_notice(message);
             std::process::exit(0);
         }
     }
+    notes
+}
+
+/// Bảo đảm tiến trình Tauri đã thắng `tauri-plugin-single-instance` (vào được `.setup`)
+/// thực sự nắm giữ `InstanceLock` trên thư mục dữ liệu.
+///
+/// Xử lý tình huống 2 bản Tauri A & B mở sát nhau: A lấy khóa sớm ở đầu `run()`, nhưng B tạo
+/// mutex single-instance trước, khiến A chuyển tiếp tham số sang B rồi thoát (nhả khóa).
+/// Luồng nền trên `RuntimeBridge` (không chặn `.setup`/UI) sẽ thử lấy lại khóa trong ≤ 2 giây:
+/// - Lấy được → lưu vào `INSTANCE_LOCK`.
+/// - Chủ khóa thực sự là GPUI → đánh dấu `STARTUP_REJECTED = true` (để `ExitRequested`/`Exit`
+///   bỏ qua toàn bộ dọn dẹp nghiệp vụ), ẩn cửa sổ `"main"`, thông báo và gọi `app.exit(0)`.
+pub(crate) fn ensure_setup_instance_lock(app: tauri::AppHandle) {
+    if INSTANCE_LOCK.get().is_some() {
+        return;
+    }
+
+    let data_dir = resolve_host_data_dir();
+    let handle = amdpit_host::RuntimeBridge::global().handle();
+    handle.spawn_blocking(move || {
+        let decision = resolve_lock_with_budget(
+            SETUP_LOCK_RETRY_BUDGET,
+            SETUP_LOCK_RETRY_INTERVAL,
+            false,
+            || InstanceLock::acquire(&data_dir, UiKind::Tauri),
+            is_pid_alive_live,
+            is_gpui_process_running_fresh,
+            Instant::now,
+            std::thread::sleep,
+        );
+
+        match decision {
+            LockStartupDecision::Acquired(lock) => {
+                let path_display = lock.path().display().to_string();
+                let pid = lock.info().pid;
+                if !lock.info_published() {
+                    crate::modules::logger::log_warn(&format!(
+                        "[InstanceLock] Đã tiếp quản khóa dữ liệu trong .setup (pid={}) nhưng ghi metadata thất bại",
+                        pid
+                    ));
+                }
+                if INSTANCE_LOCK.set(lock).is_ok() {
+                    crate::modules::logger::log_info(&format!(
+                        "[InstanceLock] Đã tiếp quản khóa dữ liệu trong .setup cho Tauri (pid={}, path={})",
+                        pid, path_display
+                    ));
+                }
+            }
+            LockStartupDecision::WarnAndContinue(warning) => {
+                crate::modules::logger::log_warn(&format!(
+                    "[InstanceLock] (.setup) {}",
+                    warning
+                ));
+            }
+            LockStartupDecision::BlockByGpui { info, message } => {
+                STARTUP_REJECTED.store(true, Ordering::Release);
+                match info {
+                    Some(info) => crate::modules::logger::log_warn(&format!(
+                        "[InstanceLock] (.setup) Phát hiện AMD+ Native (ui={}, pid={}, since={}) đang giữ cùng thư mục dữ liệu ({}); hủy phiên này không chạy dọn dẹp",
+                        info.ui,
+                        info.pid,
+                        info.since,
+                        data_dir.display()
+                    )),
+                    None => crate::modules::logger::log_warn(&format!(
+                        "[InstanceLock] (.setup) Khóa dữ liệu đang bị GPUI giữ trên ({}); hủy phiên này không chạy dọn dẹp",
+                        data_dir.display()
+                    )),
+                }
+                if let Some(main) = app.get_webview_window("main") {
+                    let _ = main.hide();
+                }
+                show_gpui_conflict_notice(message);
+                app.exit(0);
+            }
+        }
+    });
 }
 
 #[cfg(target_os = "windows")]
@@ -359,17 +473,18 @@ fn show_gpui_conflict_notice(message: &'static str) {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
     use std::fs;
     use std::io;
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU64, Ordering};
-    use std::time::{SystemTime, UNIX_EPOCH};
+    use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
     use amdpit_host::{InstanceLock, InstanceLockError, LockInfo, UiKind};
 
     use super::{
-        is_gpui_process_name, resolve_startup_lock_with_probe, LockStartupDecision, ProcessProbe,
-        GPUI_CONFLICT_MESSAGE, LOCK_RETRY_ATTEMPTS,
+        is_gpui_process_name, resolve_lock_with_budget, LockStartupDecision, GPUI_CONFLICT_MESSAGE,
+        LOCK_RETRY_BUDGET, LOCK_RETRY_INTERVAL, SETUP_LOCK_RETRY_BUDGET, SETUP_LOCK_RETRY_INTERVAL,
     };
 
     static TEMP_SEQ: AtomicU64 = AtomicU64::new(0);
@@ -399,29 +514,81 @@ mod tests {
     }
 
     #[test]
-    fn resolve_lock_blocks_immediately_when_held_by_gpui() {
+    fn resolve_lock_blocks_immediately_when_held_by_live_gpui() {
         let gpui_info = LockInfo {
             pid: 9876,
             ui: UiKind::Gpui,
             since: 1_765_600_000_000,
         };
+        let clock = Cell::new(Instant::now());
         let mut sleeps = 0usize;
-        let decision = resolve_startup_lock_with_probe(
+        let mut gpui_scans = 0usize;
+        let decision = resolve_lock_with_budget(
+            LOCK_RETRY_BUDGET,
+            LOCK_RETRY_INTERVAL,
+            true,
             || {
                 Err(InstanceLockError::AlreadyHeld {
                     info: Some(gpui_info.clone()),
                 })
             },
-            |_| panic!("probe should not run when metadata already identifies GPUI"),
-            |_| sleeps += 1,
+            |pid| pid == 9876,
+            || {
+                gpui_scans += 1;
+                false
+            },
+            || clock.get(),
+            |d| {
+                sleeps += 1;
+                clock.set(clock.get() + d);
+            },
         );
         assert_eq!(sleeps, 0);
+        assert_eq!(gpui_scans, 0);
         match decision {
             LockStartupDecision::BlockByGpui { info, message } => {
                 assert_eq!(info, Some(gpui_info));
                 assert_eq!(message, GPUI_CONFLICT_MESSAGE);
             }
             other => panic!("expected BlockByGpui, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn resolve_lock_does_not_false_block_on_stale_gpui_metadata_with_dead_pid() {
+        let stale_gpui = LockInfo {
+            pid: 99999,
+            ui: UiKind::Gpui,
+            since: 100,
+        };
+        let clock = Cell::new(Instant::now());
+        let mut total_slept = Duration::ZERO;
+        let mut gpui_scans = 0usize;
+        let decision = resolve_lock_with_budget(
+            LOCK_RETRY_BUDGET,
+            LOCK_RETRY_INTERVAL,
+            true,
+            || {
+                Err(InstanceLockError::AlreadyHeld {
+                    info: Some(stale_gpui.clone()),
+                })
+            },
+            |_| false,
+            || {
+                gpui_scans += 1;
+                false
+            },
+            || clock.get(),
+            |d| {
+                total_slept += d;
+                clock.set(clock.get() + d);
+            },
+        );
+        assert_eq!(gpui_scans, 1, "processes_fresh fallback must run at most once");
+        assert!(total_slept <= LOCK_RETRY_BUDGET);
+        match decision {
+            LockStartupDecision::WarnAndContinue(msg) => assert!(!msg.is_empty()),
+            other => panic!("expected WarnAndContinue for dead GPUI pid, got {other:?}"),
         }
     }
 
@@ -444,17 +611,28 @@ mod tests {
             },
             InstanceLockError::Io(io::Error::new(io::ErrorKind::PermissionDenied, "denied")),
         ] {
+            let clock = Cell::new(Instant::now());
             let mut sleeps = 0usize;
+            let mut gpui_scans = 0usize;
             let mut slot = Some(err);
-            let decision = resolve_startup_lock_with_probe(
+            let decision = resolve_lock_with_budget(
+                LOCK_RETRY_BUDGET,
+                LOCK_RETRY_INTERVAL,
+                true,
                 || Err(slot.take().expect("single attempt")),
-                |_| ProcessProbe {
-                    pid_alive: true,
-                    gpui_running: false,
+                |_| true,
+                || {
+                    gpui_scans += 1;
+                    false
                 },
-                |_| sleeps += 1,
+                || clock.get(),
+                |d| {
+                    sleeps += 1;
+                    clock.set(clock.get() + d);
+                },
             );
             assert_eq!(sleeps, 0);
+            assert_eq!(gpui_scans, 0);
             match decision {
                 LockStartupDecision::WarnAndContinue(msg) => assert!(!msg.is_empty()),
                 other => panic!("expected WarnAndContinue, got {other:?}"),
@@ -474,9 +652,14 @@ mod tests {
             ui: UiKind::Gpui,
             since: 20,
         };
+        let clock = Cell::new(Instant::now());
         let mut attempts = 0usize;
         let mut sleeps = 0usize;
-        let decision = resolve_startup_lock_with_probe(
+        let mut gpui_scans = 0usize;
+        let decision = resolve_lock_with_budget(
+            LOCK_RETRY_BUDGET,
+            LOCK_RETRY_INTERVAL,
+            true,
             || {
                 attempts += 1;
                 if attempts < 3 {
@@ -489,14 +672,20 @@ mod tests {
                     })
                 }
             },
-            |_| ProcessProbe {
-                pid_alive: false,
-                gpui_running: true,
+            |pid| pid == 5555,
+            || {
+                gpui_scans += 1;
+                true
             },
-            |_| sleeps += 1,
+            || clock.get(),
+            |d| {
+                sleeps += 1;
+                clock.set(clock.get() + d);
+            },
         );
         assert_eq!(attempts, 3);
         assert_eq!(sleeps, 2);
+        assert_eq!(gpui_scans, 0);
         match decision {
             LockStartupDecision::BlockByGpui { info, message } => {
                 assert_eq!(info, Some(gpui_info));
@@ -507,17 +696,28 @@ mod tests {
     }
 
     #[test]
-    fn resolve_lock_falls_back_to_gpui_process_detection_when_metadata_missing() {
-        let mut sleeps = 0usize;
-        let decision = resolve_startup_lock_with_probe(
+    fn resolve_lock_caps_total_budget_and_calls_gpui_scan_at_most_once() {
+        let clock = Cell::new(Instant::now());
+        let mut total_slept = Duration::ZERO;
+        let mut gpui_scans = 0usize;
+        let decision = resolve_lock_with_budget(
+            LOCK_RETRY_BUDGET,
+            LOCK_RETRY_INTERVAL,
+            true,
             || Err(InstanceLockError::AlreadyHeld { info: None }),
-            |_| ProcessProbe {
-                pid_alive: false,
-                gpui_running: true,
+            |_| false,
+            || {
+                gpui_scans += 1;
+                true
             },
-            |_| sleeps += 1,
+            || clock.get(),
+            |d| {
+                total_slept += d;
+                clock.set(clock.get() + d);
+            },
         );
-        assert_eq!(sleeps, LOCK_RETRY_ATTEMPTS);
+        assert_eq!(gpui_scans, 1);
+        assert_eq!(total_slept, LOCK_RETRY_BUDGET);
         match decision {
             LockStartupDecision::BlockByGpui { info, message } => {
                 assert!(info.is_none());
@@ -528,51 +728,40 @@ mod tests {
     }
 
     #[test]
-    fn resolve_lock_warns_and_continues_when_metadata_missing_and_no_gpui_process() {
-        let mut sleeps = 0usize;
-        let decision = resolve_startup_lock_with_probe(
-            || Err(InstanceLockError::AlreadyHeld { info: None }),
-            |_| ProcessProbe {
-                pid_alive: false,
-                gpui_running: false,
-            },
-            |_| sleeps += 1,
-        );
-        assert_eq!(sleeps, LOCK_RETRY_ATTEMPTS);
-        match decision {
-            LockStartupDecision::WarnAndContinue(msg) => assert!(!msg.is_empty()),
-            other => panic!("expected WarnAndContinue without GPUI process, got {other:?}"),
-        }
-    }
-
-    #[test]
-    fn resolve_lock_recovers_if_transient_contention_clears_during_retry() {
-        let dir = TempDirGuard::new("retry-acquire");
+    fn resolve_setup_lock_reacquires_after_forwarding_tauri_instance_exits() {
+        let dir = TempDirGuard::new("setup-reacquire");
+        let clock = Cell::new(Instant::now());
         let mut attempts = 0usize;
-        let mut sleeps = 0usize;
-        let decision = resolve_startup_lock_with_probe(
+        let decision = resolve_lock_with_budget(
+            SETUP_LOCK_RETRY_BUDGET,
+            SETUP_LOCK_RETRY_INTERVAL,
+            false,
             || {
                 attempts += 1;
-                if attempts == 1 {
-                    Err(InstanceLockError::AlreadyHeld { info: None })
+                if attempts <= 2 {
+                    Err(InstanceLockError::AlreadyHeld {
+                        info: Some(LockInfo {
+                            pid: 1234,
+                            ui: UiKind::Tauri,
+                            since: 10,
+                        }),
+                    })
                 } else {
                     InstanceLock::acquire(&dir.0, UiKind::Tauri)
                 }
             },
-            |_| ProcessProbe {
-                pid_alive: false,
-                gpui_running: false,
-            },
-            |_| sleeps += 1,
+            |_| true,
+            || false,
+            || clock.get(),
+            |d| clock.set(clock.get() + d),
         );
-        assert_eq!(attempts, 2);
-        assert_eq!(sleeps, 1);
+        assert_eq!(attempts, 3);
         match decision {
             LockStartupDecision::Acquired(lock) => {
                 assert_eq!(lock.info().ui, UiKind::Tauri);
                 assert!(lock.info_published());
             }
-            other => panic!("expected Acquired after transient contention, got {other:?}"),
+            other => panic!("expected Acquired in .setup after peer exit, got {other:?}"),
         }
     }
 
@@ -582,13 +771,16 @@ mod tests {
         let gpui_lock = InstanceLock::acquire(&dir.0, UiKind::Gpui).expect("gpui acquires lock");
         assert!(gpui_lock.info_published());
 
-        let decision = resolve_startup_lock_with_probe(
+        let clock = Cell::new(Instant::now());
+        let decision = resolve_lock_with_budget(
+            LOCK_RETRY_BUDGET,
+            LOCK_RETRY_INTERVAL,
+            true,
             || InstanceLock::acquire(&dir.0, UiKind::Tauri),
-            |_| ProcessProbe {
-                pid_alive: false,
-                gpui_running: false,
-            },
-            |_| {},
+            |pid| pid == std::process::id(),
+            || false,
+            || clock.get(),
+            |d| clock.set(clock.get() + d),
         );
         match decision {
             LockStartupDecision::BlockByGpui {
@@ -604,13 +796,15 @@ mod tests {
 
         drop(gpui_lock);
 
-        let reacquired = resolve_startup_lock_with_probe(
+        let reacquired = resolve_lock_with_budget(
+            LOCK_RETRY_BUDGET,
+            LOCK_RETRY_INTERVAL,
+            true,
             || InstanceLock::acquire(&dir.0, UiKind::Tauri),
-            |_| ProcessProbe {
-                pid_alive: false,
-                gpui_running: false,
-            },
-            |_| {},
+            |_| false,
+            || false,
+            || clock.get(),
+            |d| clock.set(clock.get() + d),
         );
         match reacquired {
             LockStartupDecision::Acquired(lock) => {

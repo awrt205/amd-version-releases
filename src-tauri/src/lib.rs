@@ -326,11 +326,12 @@ pub fn run() {
     if let Some(code) = modules::codex_continuity_worker::try_run() {
         std::process::exit(code);
     }
+    // Giữ khóa dữ liệu sớm trước cả `logger::init_logger()`, mọi thao tác ghi dữ liệu,
+    // cấu hình và dựng Tauri runtime. Nếu AMD+ Native (GPUI) đang chạy trên cùng thư mục dữ liệu,
+    // hiện cảnh báo Win32 thuần và thoát ngay tại đây với 0 thao tác ghi tệp.
+    let startup_lock_notes = host::ensure_startup_instance_lock_or_exit();
     logger::init_logger();
-    // Giữ khóa dữ liệu sớm trước mọi thao tác ghi dữ liệu, cấu hình và dựng Tauri runtime.
-    // Nếu AMD+ Native (GPUI) đang chạy trên cùng thư mục dữ liệu, hiện cảnh báo Win32 thuần
-    // và thoát ngay tại đây để không dựng cửa sổ, không mở IPC, không chạy `ExitRequested`/`Exit`.
-    host::ensure_startup_instance_lock_or_exit();
+    host::log_startup_lock_notes(startup_lock_notes);
     modules::activity_log::record(modules::activity_log::ActivityRecord::new("system", "Khởi động AMD+", "info"));
     modules::diagnostics::install_panic_hook();
     modules::diagnostics::start_frontend_ready_watchdog();
@@ -393,6 +394,7 @@ pub fn run() {
         }))
         .setup(move |app| {
             let _ = host::init(app.handle().clone());
+            host::ensure_setup_instance_lock(app.handle().clone());
 
             modules::qoder_oauth::set_account_proxy_resolver(modules::platform_account_proxy::qoder_request_proxy);
             modules::startup_warmup::spawn_background_warmup(app.handle().clone());
@@ -2355,6 +2357,9 @@ pub fn run() {
                 modules::floating_card_window::resume_requested_main_window_restore(app_handle);
             }
             RunEvent::ExitRequested { api, .. } => {
+                if host::is_startup_rejected() {
+                    return;
+                }
                 if modules::floating_card_window::should_keep_alive_after_main_window_destroyed()
                     && !modules::app_lifecycle::is_shutdown_started()
                 {
@@ -2419,6 +2424,9 @@ pub fn run() {
                 }
             }
             RunEvent::Exit => {
+                if host::is_startup_rejected() {
+                    return;
+                }
                 let first_shutdown = modules::app_lifecycle::begin_shutdown();
                 if first_shutdown {
                     commands::codex_instance::restore_mixed_model_profiles_for_app_exit();
