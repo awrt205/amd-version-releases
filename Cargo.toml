@@ -3,6 +3,7 @@ members = [
     "src-tauri",
     "crates/amdpit-core",
     "crates/amdpit-cli",
+    "crates/amdpit-host",
     # AMD+ Studio (trình dựng video tích hợp trong AMD+.exe).
     "amd-studio/crates/*",
 ]
