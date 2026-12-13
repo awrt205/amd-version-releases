@@ -1,11 +1,11 @@
-use std::{fmt, time::Duration};
+use std::fmt;
 
 use gpui::{
-    App, ClickEvent, ElementId, FontWeight, SharedString, TimedTransformation, Window, div,
-    prelude::*, px, svg, transparent_black, white,
+    App, ClickEvent, ElementId, FontWeight, SharedString, Window, div, prelude::*, px,
+    transparent_black, white,
 };
 
-use crate::{Icon, PerfMode, Theme};
+use crate::{Icon, IconName, Theme};
 
 #[derive(Debug, Clone, Copy)]
 pub enum ButtonVariant {
@@ -29,7 +29,7 @@ pub struct Button {
     label: Option<SharedString>,
     variant: ButtonVariant,
     size: ButtonSize,
-    icon: Option<Icon>,
+    icon: Option<IconName>,
     disabled: bool,
     loading: bool,
     on_click: Option<Box<ClickHandler>>,
@@ -58,7 +58,7 @@ impl Button {
         }
     }
 
-    pub(super) fn icon_only(id: impl Into<ElementId>, icon: Icon) -> Self {
+    pub(super) fn icon_only(id: impl Into<ElementId>, icon: IconName) -> Self {
         Self {
             label: None,
             ..Self::new(id, "").variant(ButtonVariant::Ghost).icon(icon)
@@ -75,7 +75,7 @@ impl Button {
         self
     }
 
-    pub fn icon(mut self, icon: Icon) -> Self {
+    pub fn icon(mut self, icon: IconName) -> Self {
         self.icon = Some(icon);
         self
     }
@@ -161,28 +161,16 @@ impl RenderOnce for Button {
                 .on_click(handler);
         }
         let icon = if self.loading {
-            Some(Icon::RefreshCw)
+            Some(IconName::RefreshCw)
         } else {
             self.icon
         };
         if let Some(icon) = icon {
-            let color = match self.variant {
-                ButtonVariant::Primary | ButtonVariant::Danger => fg,
-                ButtonVariant::Secondary | ButtonVariant::Ghost => match icon {
-                    Icon::Check => theme.icon_success,
-                    Icon::RefreshCw => theme.icon_action,
-                    Icon::Settings | Icon::Copy => theme.icon_edit,
-                    Icon::X => fg,
-                },
-            };
-            let mut glyph = svg().path(icon.path()).size(px(14.)).text_color(color);
-            if self.loading && !theme.reduced_motion && theme.perf_mode == PerfMode::Full {
-                glyph = glyph.with_timed_transformation(TimedTransformation::rotation(
-                    Duration::from_secs(1),
-                    Default::default(),
-                ));
-            }
-            button = button.child(glyph);
+            let glyph = Icon::new(icon).size(px(14.)).spinning(self.loading);
+            button = button.child(match self.variant {
+                ButtonVariant::Primary | ButtonVariant::Danger => glyph.color(fg),
+                ButtonVariant::Secondary | ButtonVariant::Ghost => glyph,
+            });
         }
         button.children(self.label)
     }

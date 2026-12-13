@@ -1,13 +1,13 @@
 use gpui::{App, ClickEvent, ElementId, Window, prelude::*};
 
 use super::{Button, ButtonSize};
-use crate::Icon;
+use crate::IconName;
 
 #[derive(Debug, IntoElement)]
 pub struct IconButton(Button);
 
 impl IconButton {
-    pub fn new(id: impl Into<ElementId>, icon: Icon) -> Self {
+    pub fn new(id: impl Into<ElementId>, icon: IconName) -> Self {
         Self(Button::icon_only(id, icon))
     }
 

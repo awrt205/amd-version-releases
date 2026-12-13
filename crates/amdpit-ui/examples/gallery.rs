@@ -1,6 +1,6 @@
 use amdpit_ui::{
-    Assets, Badge, BadgeKind, Button, ButtonSize, ButtonVariant, Card, Divider, Icon, IconButton,
-    Theme, ThemeMode, Tooltip,
+    Assets, Badge, BadgeKind, Button, ButtonSize, ButtonVariant, Card, Checkbox, Divider, Icon,
+    IconButton, IconName, RadioGroup, Switch, Tabs, Theme, ThemeMode, Tooltip,
 };
 use gpui::{
     App, Bounds, Context, Div, FontWeight, Window, WindowBounds, WindowOptions, div, prelude::*,
@@ -9,6 +9,10 @@ use gpui::{
 
 #[derive(Default)]
 struct Gallery {
+    tab: usize,
+    frequency: usize,
+    email: bool,
+    in_app: bool,
     clicks: usize,
     last_action: Option<&'static str>,
 }
@@ -18,6 +22,109 @@ fn row() -> Div {
 }
 
 impl Gallery {
+    fn controls(&self, cx: &Context<'_, Self>) -> Card {
+        let all = self.email && self.in_app;
+        Card::new()
+            .title("Thông báo")
+            .child(
+                row()
+                    .child(
+                        Checkbox::new("all", all)
+                            .label("Tất cả kênh")
+                            .indeterminate(self.email != self.in_app)
+                            .on_toggle(cx.listener(|this, &value, _, cx| {
+                                this.email = value;
+                                this.in_app = value;
+                                cx.notify();
+                            })),
+                    )
+                    .child(
+                        Checkbox::new("locked", true)
+                            .label("Bắt buộc")
+                            .disabled(true),
+                    ),
+            )
+            .child(
+                row()
+                    .child(
+                        Switch::new("email", self.email)
+                            .label("Email")
+                            .on_toggle(cx.listener(|this, &value, _, cx| {
+                                this.email = value;
+                                cx.notify();
+                            })),
+                    )
+                    .child(
+                        Switch::new("app", self.in_app)
+                            .label("Trong ứng dụng")
+                            .on_toggle(cx.listener(|this, &value, _, cx| {
+                                this.in_app = value;
+                                cx.notify();
+                            })),
+                    )
+                    .child(Switch::new("sms", false).label("SMS").disabled(true)),
+            )
+            .child(Divider)
+            .child(
+                RadioGroup::new(
+                    "frequency",
+                    ["Ngay lập tức", "Tổng hợp mỗi ngày"],
+                    self.frequency,
+                )
+                .on_change(cx.listener(|this, &index, _, cx| {
+                    this.frequency = index;
+                    cx.notify();
+                })),
+            )
+    }
+
+    fn icon_tabs(&self, cx: &Context<'_, Self>) -> Card {
+        let sets = [
+            [
+                IconName::Monitor,
+                IconName::Moon,
+                IconName::Palette,
+                IconName::Paintbrush,
+            ],
+            [
+                IconName::FolderOpen,
+                IconName::FileText,
+                IconName::FileCode2,
+                IconName::FileJson,
+            ],
+            [
+                IconName::CircleCheck,
+                IconName::Info,
+                IconName::AlertTriangle,
+                IconName::CircleX,
+            ],
+        ];
+        Card::new()
+            .title("Biểu tượng Lucide")
+            .child(row().child(
+                Tabs::new("sets", ["Giao diện", "Tệp", "Trạng thái"], self.tab).on_select(
+                    cx.listener(|this, &index, _, cx| {
+                        this.tab = index;
+                        cx.notify();
+                    }),
+                ),
+            ))
+            .child(
+                row().gap(Theme::SPACE_LG).children(
+                    sets.get(self.tab)
+                        .into_iter()
+                        .flatten()
+                        .map(|&name| Icon::new(name).size(px(24.))),
+                ),
+            )
+            .child(
+                div()
+                    .text_size(Theme::TEXT_XS)
+                    .text_color(cx.global::<Theme>().text_secondary)
+                    .child("Bấm một tab, sau đó dùng phím ← hoặc → để chuyển nhóm."),
+            )
+    }
+
     fn record(&mut self, label: &'static str, cx: &mut Context<'_, Self>) {
         self.clicks += 1;
         self.last_action = Some(label);
@@ -33,15 +140,15 @@ impl Render for Gallery {
             ThemeMode::Light => ("Chuyển sang tối", ThemeMode::Dark),
         };
         let buttons = [
-            ("save", "Lưu", ButtonVariant::Primary, Icon::Check),
+            ("save", "Lưu", ButtonVariant::Primary, IconName::Check),
             (
                 "refresh",
                 "Làm mới",
                 ButtonVariant::Secondary,
-                Icon::RefreshCw,
+                IconName::RefreshCw,
             ),
-            ("copy", "Sao chép", ButtonVariant::Ghost, Icon::Copy),
-            ("cancel", "Hủy", ButtonVariant::Danger, Icon::X),
+            ("copy", "Sao chép", ButtonVariant::Ghost, IconName::Copy),
+            ("cancel", "Hủy", ButtonVariant::Danger, IconName::X),
         ];
         let badges = [
             (BadgeKind::Pro, "Pro"),
@@ -52,11 +159,11 @@ impl Render for Gallery {
             (BadgeKind::Neutral, "Chưa kết nối"),
         ];
         let icons = [
-            (Icon::Settings, "Cài đặt"),
-            (Icon::Copy, "Sao chép"),
-            (Icon::RefreshCw, "Làm mới"),
-            (Icon::Check, "Xác nhận"),
-            (Icon::X, "Đóng"),
+            (IconName::Settings, "Cài đặt"),
+            (IconName::Copy, "Sao chép"),
+            (IconName::RefreshCw, "Làm mới"),
+            (IconName::Check, "Xác nhận"),
+            (IconName::X, "Đóng"),
         ];
         let status = match self.last_action {
             Some(label) => format!("Lần bấm thứ {} · {label}", self.clicks),
@@ -122,6 +229,8 @@ impl Render for Gallery {
                             ),
                     ),
             )
+            .child(self.icon_tabs(cx))
+            .child(self.controls(cx))
             .child(
                 Card::new()
                     .title("Gói và trạng thái")
@@ -157,7 +266,8 @@ fn main() {
         .with_assets(Assets)
         .run(|cx: &mut App| {
             Theme::init(cx, ThemeMode::Dark);
-            let bounds = Bounds::centered(None, size(px(720.), px(590.)), cx);
+            Tabs::init(cx);
+            let bounds = Bounds::centered(None, size(px(720.), px(680.)), cx);
             cx.open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -165,7 +275,10 @@ fn main() {
                 },
                 |window, cx| {
                     window.set_window_title("AMD+ · Bộ giao diện");
-                    cx.new(|_| Gallery::default())
+                    cx.new(|_| Gallery {
+                        in_app: true,
+                        ..Gallery::default()
+                    })
                 },
             )
             .detach_and_log_err(cx);
