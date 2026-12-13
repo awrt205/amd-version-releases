@@ -1,18 +1,273 @@
 use amdpit_ui::{
-    Assets, Badge, BadgeKind, Button, ButtonSize, ButtonVariant, Card, Checkbox, Divider, Icon,
-    IconButton, IconName, ModalAction, ModalHost, MultiSelect, NumberInput, NumberOptions, Popover,
-    ProgressCancelled, ProgressHost, RadioGroup, SearchBox, Select, Switch, Tabs, TextArea,
-    TextInput, TextInputEvent, Theme, ThemeMode, ToastHost, ToastKind, Tooltip, confirm,
+    Assets, Badge, BadgeKind, Button, ButtonSize, ButtonVariant, Card, Chart, ChartKind,
+    ChartPoint, ChartSeries, Checkbox, Divider, EmptyState, ErrorState, Icon, IconButton, IconName,
+    ModalAction, ModalHost, MultiSelect, NumberInput, NumberOptions, PerfOverlay, Popover,
+    ProgressCancelled, ProgressHost, RadioGroup, Scrollbar, SearchBox, Select, Skeleton,
+    SortableEvent, SortableList, Splitter, SplitterAxis, SplitterState, Switch, TableAlign,
+    TableColumn, TableColumnWidth, TableEvent, Tabs, TextArea, TextInput, TextInputEvent, Theme,
+    ThemeMode, ToastHost, ToastKind, Tooltip, VirtualTable, confirm,
 };
 use gpui::{
-    App, Bounds, Context, Div, Entity, FontWeight, SharedString, Subscription, Task, Window,
-    WindowBounds, WindowOptions, div, prelude::*, px, size,
+    App, Bounds, Context, Div, Entity, FontWeight, ScrollHandle, SharedString, Subscription, Task,
+    Window, WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
 };
 use std::time::Duration;
+
+#[derive(Clone)]
+struct SampleAccountRow {
+    id: usize,
+    name: SharedString,
+    plan: SharedString,
+    quota_pct: u32,
+}
+
+struct DataShowcase {
+    table: Entity<VirtualTable<SampleAccountRow>>,
+    sortable: Entity<SortableList<SharedString>>,
+    splitter: Entity<SplitterState>,
+    chart: Entity<Chart>,
+    chart_kind_tab: usize,
+    large_chart: bool,
+    status: SharedString,
+    _subs: Vec<Subscription>,
+}
+
+impl DataShowcase {
+    fn sample_chart_series(large: bool) -> Vec<ChartSeries> {
+        let count = if large { 12_000 } else { 24 };
+        let points_a: Vec<ChartPoint> = (0..count)
+            .map(|i| {
+                let x = i as f64;
+                let y = 55.0 + (x * 0.17).sin() * 28.0 + (x * 0.03).cos() * 12.0;
+                ChartPoint::with_label(x, y.max(2.0), format!("#{i}"))
+            })
+            .collect();
+        let points_b: Vec<ChartPoint> = (0..count)
+            .map(|i| {
+                let x = i as f64;
+                let y = 40.0 + (x * 0.11).cos() * 22.0;
+                ChartPoint::with_label(x, y.max(1.0), format!("#{i}"))
+            })
+            .collect();
+        vec![
+            ChartSeries::new("Hạn mức chính", rgb(0x3b82f6).into(), points_a),
+            ChartSeries::new("Hạn mức phụ", rgb(0x14b8a6).into(), points_b),
+        ]
+    }
+
+    fn new(cx: &mut Context<'_, Self>) -> Self {
+        let rows: Vec<SampleAccountRow> = (1..=10_000)
+            .map(|id| SampleAccountRow {
+                id,
+                name: format!("account-{id:05}@amd.local").into(),
+                plan: if id % 3 == 0 {
+                    "Pro".into()
+                } else {
+                    "Free".into()
+                },
+                quota_pct: ((id * 17) % 101) as u32,
+            })
+            .collect();
+        let columns = vec![
+            TableColumn::new("id", "ID", |row: &SampleAccountRow| {
+                format!("#{}", row.id).into()
+            })
+            .width(TableColumnWidth::Fixed(px(76.)))
+            .comparator(|a, b| a.id.cmp(&b.id)),
+            TableColumn::new("name", "Tài khoản", |row: &SampleAccountRow| {
+                row.name.clone()
+            })
+            .width(TableColumnWidth::Flex(2.0))
+            .sortable(true),
+            TableColumn::new("plan", "Gói", |row: &SampleAccountRow| row.plan.clone())
+                .width(TableColumnWidth::Fixed(px(78.)))
+                .align(TableAlign::Center)
+                .sortable(true),
+            TableColumn::new("quota", "Hạn mức", |row: &SampleAccountRow| {
+                format!("{}%", row.quota_pct).into()
+            })
+            .width(TableColumnWidth::Fixed(px(96.)))
+            .align(TableAlign::Right)
+            .comparator(|a, b| a.quota_pct.cmp(&b.quota_pct)),
+        ];
+        let table = cx.new(|cx| VirtualTable::new(columns, rows, cx));
+        let sortable = cx.new(|cx| {
+            SortableList::new(
+                vec![
+                    "1. Tài khoản ưu tiên".into(),
+                    "2. Dự phòng Codex".into(),
+                    "3. Nhóm Claude".into(),
+                    "4. Nhóm Antigravity".into(),
+                    "5. Lưu trữ cục bộ".into(),
+                ],
+                |item: &SharedString| item.clone(),
+                cx,
+            )
+        });
+        let splitter = cx.new(|cx| SplitterState::new(SplitterAxis::Horizontal, 0.45, cx));
+        let chart = cx.new(|_| {
+            Chart::new(ChartKind::Area, Self::sample_chart_series(false))
+                .title("Biểu đồ sử dụng (hỗ trợ ≥ 10.000 điểm)")
+        });
+        let table_sub = cx.subscribe(&table, |this, _, event: &TableEvent, cx| {
+            this.status = match event {
+                TableEvent::SelectionChanged(ids) => {
+                    format!("VirtualTable: đã chọn {} dòng", ids.len()).into()
+                }
+                TableEvent::SortChanged(sort) => format!("VirtualTable: sắp xếp {sort:?}").into(),
+                TableEvent::RowActivated(id) => {
+                    format!("VirtualTable: mở dòng gốc #{id}").into()
+                }
+            };
+            cx.notify();
+        });
+        let sort_sub = cx.subscribe(&sortable, |this, _, event: &SortableEvent, cx| {
+            if let SortableEvent::Reordered { from, to } = event {
+                this.status = format!("SortableList: chuyển mục {from} → {to}").into();
+                cx.notify();
+            }
+        });
+        Self {
+            table,
+            sortable,
+            splitter,
+            chart,
+            chart_kind_tab: 2,
+            large_chart: false,
+            status: "VirtualTable 10.000 dòng · kéo-thả SortableList · kéo thanh Splitter".into(),
+            _subs: vec![table_sub, sort_sub],
+        }
+    }
+}
+
+impl Render for DataShowcase {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+        let theme = cx.global::<Theme>();
+        let large_label = if self.large_chart {
+            "Đang vẽ 12.000 điểm (về 24 điểm)"
+        } else {
+            "Thử tải 12.000 điểm"
+        };
+        let first_pane = div()
+            .size_full()
+            .p(Theme::SPACE_MD)
+            .bg(theme.bg_secondary)
+            .flex()
+            .flex_col()
+            .gap(Theme::SPACE_SM)
+            .child(
+                div()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child("Khung trái (Splitter)"),
+            )
+            .child(Skeleton::lines(3));
+        let second_pane = div()
+            .size_full()
+            .p(Theme::SPACE_MD)
+            .bg(theme.bg_tertiary.opacity(0.45))
+            .flex()
+            .flex_col()
+            .gap(Theme::SPACE_SM)
+            .child(
+                div()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child("Khung phải (kéo thanh chia ở giữa)"),
+            )
+            .child(
+                div()
+                    .text_size(Theme::TEXT_SM)
+                    .text_color(theme.text_secondary)
+                    .child("Nhấp đúp vào thanh chia để đặt lại tỷ lệ 45%."),
+            );
+
+        Card::new()
+            .title("Dữ liệu lớn, kéo-thả, biểu đồ và trạng thái")
+            .child(
+                div()
+                    .text_size(Theme::TEXT_XS)
+                    .text_color(theme.info)
+                    .child(self.status.clone()),
+            )
+            .child(div().w_full().h(px(250.)).child(self.table.clone()))
+            .child(
+                div()
+                    .w_full()
+                    .h(px(150.))
+                    .rounded(Theme::RADIUS_MD)
+                    .overflow_hidden()
+                    .border_1()
+                    .border_color(theme.border)
+                    .child(Splitter::new(
+                        "demo-splitter",
+                        self.splitter.clone(),
+                        first_pane,
+                        second_pane,
+                    )),
+            )
+            .child(div().w_full().h(px(215.)).child(self.sortable.clone()))
+            .child(
+                row()
+                    .justify_between()
+                    .child(
+                        Tabs::new("chart-kind", ["Đường", "Cột", "Vùng"], self.chart_kind_tab)
+                            .on_select(cx.listener(|this, &ix, _, cx| {
+                                this.chart_kind_tab = ix;
+                                let kind = match ix {
+                                    0 => ChartKind::Line,
+                                    1 => ChartKind::Bar,
+                                    _ => ChartKind::Area,
+                                };
+                                this.chart.update(cx, |c, cx| c.set_kind(kind, cx));
+                                cx.notify();
+                            })),
+                    )
+                    .child(
+                        Button::new("chart-large", large_label)
+                            .size(ButtonSize::Sm)
+                            .variant(ButtonVariant::Secondary)
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.large_chart = !this.large_chart;
+                                let series = Self::sample_chart_series(this.large_chart);
+                                this.chart.update(cx, |c, cx| c.set_series(series, cx));
+                                cx.notify();
+                            })),
+                    ),
+            )
+            .child(self.chart.clone())
+            .child(
+                row()
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w(px(240.))
+                            .child(
+                                EmptyState::new("Chưa có phiên nào")
+                                    .description("Bắt đầu bằng cách thêm tài khoản hoặc nhập dữ liệu."),
+                            ),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w(px(240.))
+                            .child(
+                                ErrorState::new("Không thể đồng bộ")
+                                    .message("Máy chủ phản hồi quá thời gian chờ.")
+                                    .on_retry("retry-demo", "Thử lại", cx.listener(|this, _, _, cx| {
+                                        this.status = "Đã bấm Thử lại trên ErrorState".into();
+                                        cx.notify();
+                                    })),
+                            ),
+                    ),
+            )
+    }
+}
 
 struct Gallery {
     overlays: Entity<OverlayDemo>,
     fields: Entity<Fields>,
+    data: Entity<DataShowcase>,
+    perf: Entity<PerfOverlay>,
+    scroll_handle: ScrollHandle,
     tab: usize,
     frequency: usize,
     email: bool,
@@ -443,6 +698,7 @@ impl Render for Gallery {
             .id("gallery")
             .size_full()
             .overflow_y_scroll()
+            .track_scroll(&self.scroll_handle)
             .flex()
             .flex_col()
             .p(Theme::SPACE_XL)
@@ -460,10 +716,30 @@ impl Render for Gallery {
                             .child("AMD+  /  Bộ giao diện"),
                     )
                     .child(
-                        Button::new("theme", switch)
-                            .size(ButtonSize::Sm)
-                            .variant(ButtonVariant::Secondary)
-                            .on_click(move |_, _, cx| Theme::init(cx, next)),
+                        row()
+                            .child(
+                                Button::new(
+                                    "perf-toggle",
+                                    if self.perf.read(cx).is_enabled() {
+                                        "Ẩn FPS"
+                                    } else {
+                                        "Hiện FPS"
+                                    },
+                                )
+                                .size(ButtonSize::Sm)
+                                .variant(ButtonVariant::Ghost)
+                                .icon(IconName::Activity)
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.perf.update(cx, |perf, cx| perf.toggle(cx));
+                                    cx.notify();
+                                })),
+                            )
+                            .child(
+                                Button::new("theme", switch)
+                                    .size(ButtonSize::Sm)
+                                    .variant(ButtonVariant::Secondary)
+                                    .on_click(move |_, _, cx| Theme::init(cx, next)),
+                            ),
                     ),
             )
             .child(
@@ -498,6 +774,7 @@ impl Render for Gallery {
                             ),
                     ),
             )
+            .child(self.data.clone())
             .child(self.overlays.clone())
             .child(self.fields.clone())
             .child(self.icon_tabs(cx))
@@ -531,11 +808,17 @@ impl Render for Gallery {
             );
         let demo = self.overlays.read(cx);
         div()
+            .relative()
             .size_full()
             .child(content)
+            .child(Scrollbar::vertical(
+                "gallery-scrollbar",
+                self.scroll_handle.clone(),
+            ))
             .child(demo.modal.clone())
             .child(demo.progress.clone())
             .child(demo.toasts.clone())
+            .child(self.perf.clone())
     }
 }
 
@@ -544,8 +827,8 @@ fn main() {
         .with_assets(Assets)
         .run(|cx: &mut App| {
             Theme::init(cx, ThemeMode::Dark);
-            Tabs::init(cx);
-            let bounds = Bounds::centered(None, size(px(720.), px(680.)), cx);
+            amdpit_ui::init(cx);
+            let bounds = Bounds::centered(None, size(px(900.), px(760.)), cx);
             cx.open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -556,6 +839,9 @@ fn main() {
                     cx.new(|cx| Gallery {
                         overlays: cx.new(|cx| OverlayDemo::new(window, cx)),
                         fields: cx.new(|cx| Fields::new(window, cx)),
+                        data: cx.new(DataShowcase::new),
+                        perf: cx.new(|_| PerfOverlay::from_env()),
+                        scroll_handle: ScrollHandle::new(),
                         tab: 0,
                         frequency: 0,
                         email: false,
