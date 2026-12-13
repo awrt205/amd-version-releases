@@ -1,51 +1,65 @@
-# AMD+ Context Handoff Capsule (`hnd_ba97755cc9064052a49968011e325e89`)
+# AMD+ Context Handoff Capsule (`hnd_68bff18f326d461e93359034f83fe37f`)
 
 - **Source App:** `claude` | **Trigger:** `context_threshold`
 - **Workspace:** `C:\Users\Admin\Downloads\Plugin Antigravity\amd+`
+- **Git Branch:** `main`
 
 ## 1. Goal & User Intent
-hãy đọc file AGENT.md và bắt đầu lên kế hoạch cho mục Muse như sau: * sẽ có thêm mục tạo tài khoản bằng domain mail https://tempmailmmo.com/ này và đọc tài liệu https://tempmailmmo.com/docs/index.html để biết cách nhận code tự động đổi mail,... * nó sẽ tự động cài extension Ur...
+đọc qua thư mục gpui-main và tài liệu https://docs.rs/gpui/latest/gpui/index.html để lập kế hoạch nâng cấp triển khai lại toàn bộ app sang Rust + GPUI để tối ưu hiệu năng siêu nhẹ và mượt mà nhất. File md kế hoạch phải chi tiết từng bước triển khai và chi tiết cách nâng cấp đầ...
 
 ## 2. Completed Work
-- Edited `h-y-c-file-agent-md-logical-turing-of-f68cc9e7-1e00-4bc8-bee1-9a784da9f1c0.md`
-- Edited `rebrand-amd-studio.cjs`
-- Edited `logo.rs`
-- Edited `Cargo.toml`
-- Edited `lib.rs`
-- Edited `main.rs`
-- Edited `build.rs`
-- Edited `muse_studio.rs`
-- Edited `mod.rs`
-- Edited `muse.ts`
+- Edited `c-qua-th-m-c-deep-garden-of-d19e0bae-7a42-4bf3-be15-56f949d7a34f.md`
+- Edited `agent-prompts-vietnamese.md`
+- Edited `gpui-migration-orchestration.md`
+- Edited `SKILL.md`
+- Edited `backup-wave.ps1`
+- Edited `restore-wave.ps1`
+- Edited `antigravity-01.md`
+- Edited `codex-01.md`
+- Edited `wave-0.md`
 
 ## 3. Key Findings & Decisions
 Recent user prompts:
-- hãy đọc file AGENT.md và bắt đầu lên kế hoạch cho mục Muse như sau: * sẽ có thêm mục tạo tài khoản bằng domain mail https://tempmailmmo.com/ này và đọc tài liệu https://tempmailmmo.com/docs/index.html để biết cách nhận code tự động đổi mail,... * nó sẽ tự động cài extension Ur...
+- đọc qua thư mục gpui-main và tài liệu https://docs.rs/gpui/latest/gpui/index.html để lập kế hoạch nâng cấp triển khai lại toàn bộ app sang Rust + GPUI để tối ưu hiệu năng siêu nhẹ và mượt mà nhất. File md kế hoạch phải chi tiết từng bước triển khai và chi tiết cách nâng cấp đầ...
 - <system-reminder> [SYSTEM NOTIFICATION - NOT USER INPUT] This is an automated background-task event, NOT a message from the user. Do NOT interpret this as user acknowledgement, confirmation, or response to any pending question. No human input has been received since the last g...
-- <task-notification> <task-id>b1svjiu0z</task-id> <tool-use-id>toolu_01CVXs6PaJY4FqNGum1or64K</tool-use-id> <output-file>C:\Users\Admin\AppData\Local\Temp\claude\df040b0985469933\f68cc9e7-1e00-4bc8-bee1-9a784da9f1c0\tasks\b1svjiu0z.output</output-file> <status>failed</status> <...
-- <system-reminder> [SYSTEM NOTIFICATION - NOT USER INPUT] This is an automated background-task event, NOT a message from the user. Do NOT interpret this as user acknowledgement, confirmation, or response to any pending question. No human input has been received since the last g...
+- Đã mở, đo đi
+- ấn X nhưng không hoạt động và tôi muốn bạn tự làm cho đến khi xong hết tất cả và không cần hỏi tôi hãy tự truy cập máy tính tôi và làm cho đến khi xong
 
 Latest agent outputs:
-- Kiểm tra nhanh xem AMD+.exe có vào đúng chế độ AMD+ Studio khi có biến môi trường không:
-- Chế độ CLI chạy đúng bên trong AMD+.exe. Giờ thử luồng "tạo dự án từ ảnh" qua MCP, đúng như backend sẽ gọi, dùng một ảnh PNG mẫu.
-- Đã xong. Muse giờ có tab **Trò chuyện** (chính là Studio cũ, giữ nguyên chức năng) và tab **Studio** mới dùng AMD+ Studio, chạy ngay trong `AMD+.exe`, không cần file exe riêng. Mình đã build bằng `build_test.bat`, ra `AMD+.exe` 374,5 MB. Giao diện tab Studio mới thì mình chưa ...
+- Đã rõ: từ giờ mình tự làm tiếp đến hết, không hỏi lại. Trước tiên điều tra lỗi bấm X không đóng được cửa sổ — cần biết đây là lỗi có sẵn hay do bản build mới.
+- Đã rõ: từ giờ mình tự làm tiếp đến hết, không hỏi lại. Trước tiên điều tra lỗi bấm X không đóng được cửa sổ — cần biết đây là lỗi có sẵn hay do bản build mới.
+- Mã nhìn đúng, nên cần xem trực tiếp trên app đang chạy. Mình xin quyền điều khiển cửa sổ AMD+.
 
 ## 4. Remaining / Next Steps
 - Inspect active files and continue directly from the latest state.
 
 ## 5. Active Files
+- `amd-handoff/LATEST.md`
+- `src-tauri/resources/bettergravity-catalog.json`
+- `src-tauri/resources/bettergravity-patcher.zip`
+- `docs/perf/`
 - `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\AGENT.md`
-- `C:\Users\Admin\Downloads`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\src\pages\MusePage.tsx`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\src-tauri\src\modules`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\src-tauri\src\modules\muse_account.rs`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\src\components\muse\MuseStudioView.tsx`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\src\services\museService.ts`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\sidecars\mihomo\upstream-assets.json`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\src-tauri`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\BananaV-main\crates`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\BananaV-main\crates\ui-egui\src`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\src`
-- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\src-tauri\build.rs`
-- `C:\Users\Admin\.claude\plans\h-y-c-file-agent-md-logical-turing-of-f68cc9e7-1e00-4bc8-bee1-9a784da9f1c0.md`
+- `C:\Users\Admin\.claude\projects\C--Users-Admin-Downloads-Plugin-Antigravity-amd-\d19e0bae-7a42-4bf3-be15-56f949d7a34f\tool-results\bqa30jnnr.txt`
+- `C:\Users\Admin\.claude\projects\C--Users-Admin-Downloads-Plugin-Antigravity-amd-\d19e0bae-7a42-4bf3-be15-56f949d7a34f\tool-results\bbvubdg3a.txt`
+- `C:\Users\Admin\.claude\plans\c-qua-th-m-c-deep-garden-of-d19e0bae-7a42-4bf3-be15-56f949d7a34f.md`
+- `C:\Users\Admin\.claude\projects\C--Users-Admin-Downloads-Plugin-Antigravity-amd-\memory\agent-prompts-vietnamese.md`
+- `C:\Users\Admin\.claude\projects\C--Users-Admin-Downloads-Plugin-Antigravity-amd-\memory\gpui-migration-orchestration.md`
+- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\.agents\skills\amd-gpui-migration\SKILL.md`
+- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\scripts\gpui-migration\backup-wave.ps1`
+- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\scripts\gpui-migration\restore-wave.ps1`
+- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\docs\gpui-migration\tasks\wave-0\antigravity-01.md`
+- `C:\Users\Admin\Downloads\Plugin Antigravity\amd+\docs\gpui-migration\tasks\wave-0\codex-01.md`
+
+## 6. Live Git Snapshot
+```text
+M .amd-handoff/LATEST.md
+ M src-tauri/resources/bettergravity-catalog.json
+ M src-tauri/resources/bettergravity-patcher.zip
+?? docs/perf/
+```
+```text
+.amd-handoff/LATEST.md                         |  74 ++++++++++++++-----------
+ src-tauri/resources/bettergravity-catalog.json |   2 +-
+ src-tauri/resources/bettergravity-patcher.zip  | Bin 451422 -> 451423 bytes
+ 3 files changed, 43 insertions(+), 33 deletions(-)
+```

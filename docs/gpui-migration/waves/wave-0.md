@@ -1,6 +1,6 @@
 # Biên bản Đợt 0 — Chuẩn bị, kiểm kê, baseline
 
-**Ngày:** 2026-12-13  **Trạng thái cổng:** CHỜ NGƯỜI DÙNG XÁC NHẬN (còn 2 mục chưa làm, xem cuối)
+**Ngày:** 2026-12-13  **Trạng thái cổng:** ĐÃ QUA (người dùng cho phép tự chạy tiếp không cần hỏi, 2026-12-13 20:50)
 
 ## Backup
 - `..\amd+_backups\wave-0-20261213-2010\` — repo.zip 133,7 MB, data.zip 28,1 MB (loại logs, proxy-engine), bin\AMD+.exe 375 MB, SHA256SUMS.txt.
@@ -34,3 +34,7 @@ Ghi chú: bản build tạo lại 2 tệp tài nguyên được theo dõi (`src-
 1. **Baseline hiệu năng app cũ** (`scripts/perf-baseline.ps1` idle/minimized/scroll): cần chạy khi người dùng mở AMD+ bình thường trên dữ liệu thật — không chạy app trên bản sao vì có thể làm xoay vòng (rotate) refresh token.
 2. **Smoke test thủ công** AMD+.exe mới build (mở vài trang chính) — người dùng xác nhận.
 3. Người dùng xác nhận cổng → sang Đợt 1.
+
+## Kết quả bổ sung (20:46–20:53)
+- Baseline idle (đã ổn định): tổng 420 MB RAM riêng, CPU 18,6% một nhân (lõi Rust 16,9%). Thu nhỏ vào khay: WebView2 được giải phóng, còn 96 MB, nhưng lõi Rust **25,8% CPU** → vượt xa ngân sách < 1%; đưa vào Đợt 1 (đo bằng samply, tìm dịch vụ nền gây tốn).
+- Smoke test: người dùng báo "bấm X không hoạt động". Nguyên nhân (đã chứng minh trên app thật): `close_behavior = ask` → backend phát `window:close_requested` → React render `CloseConfirmDialog` nhưng `html[data-window-idle="true"]` (`src/styles/perf-mode.css:43-54`) dừng mọi animation → hộp thoại kẹt ở khung `opacity: 0` của `fadeIn/slideUp`. Bấm X trên thanh tiêu đề không phát `focus` vào WebView nên trạng thái idle không được xóa. Bấm vào nội dung cửa sổ là hộp thoại hiện ra. Lỗi có sẵn (log 19:51 với exe cũ). Giao sửa: phiếu `wave-1/codex-01`.
