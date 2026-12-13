@@ -17,3 +17,4 @@ Bản build thử: `build_test.bat` 21:08–21:12 đạt, AMD+.exe SHA-256 5947A
 |---|---|---|---|
 | 2026-12-13 22:37 | 47% / 92% | 83% / 53% | Cả hai tiếp tục |
 | 2026-12-13 22:48 | 38% / 90% | 83% / 53% | Cả hai tiếp tục; Codex giảm nhanh → kiểm tra 4 phút/lần |
+| 2026-12-13 22:53 | 35% / 90% | 82% / 53% | Cả hai làm tiếp phiếu hiện tại (theo người dùng); Codex sát ngưỡng |
