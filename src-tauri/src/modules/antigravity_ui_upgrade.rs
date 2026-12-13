@@ -15,7 +15,7 @@ use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex, OnceLock};
 use std::time::{Duration, Instant, UNIX_EPOCH};
-use tauri::Emitter;
+use amdpit_host::HostCtx;
 
 static CACHED_NODE_BIN: OnceLock<Option<String>> = OnceLock::new();
 static CACHED_UI_STATE: LazyLock<
@@ -1530,7 +1530,7 @@ pub fn sync_amd_runtime_to_installation(custom_path: Option<&str>) -> bool {
 /// `%APPDATA%/BetterGravity/{settings.json,storage.json}` (for example, when the user
 /// toggles a plugin or theme inside Antigravity Desktop's settings) and emits
 /// `antigravity-ui-state-changed` to AMD+ immediately.
-pub fn spawn_settings_sync_watcher(app_handle: tauri::AppHandle) {
+pub fn spawn_settings_sync_watcher(host: HostCtx) {
     if SETTINGS_WATCHER_STARTED.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -1587,7 +1587,7 @@ pub fn spawn_settings_sync_watcher(app_handle: tauri::AppHandle) {
                     if visible {
                         pending_ui_state_emit = false;
                         if let Ok(fresh) = get_state(None) {
-                            let _ = app_handle.emit("antigravity-ui-state-changed", &fresh);
+                            let _ = host.emit_json("antigravity-ui-state-changed", &fresh);
                         }
                     } else {
                         pending_ui_state_emit = true;
@@ -1595,19 +1595,19 @@ pub fn spawn_settings_sync_watcher(app_handle: tauri::AppHandle) {
                 } else if visible && pending_ui_state_emit {
                     pending_ui_state_emit = false;
                     if let Ok(fresh) = get_state(None) {
-                        let _ = app_handle.emit("antigravity-ui-state-changed", &fresh);
+                        let _ = host.emit_json("antigravity-ui-state-changed", &fresh);
                     }
                 }
                 if cur_usage_sig != last_usage_sig && cur_usage_sig.is_some() {
                     last_usage_sig = cur_usage_sig;
                     if visible {
-                        let _ = app_handle.emit("antigravity:token-usage-live-updated", ());
+                        let _ = host.emit_json("antigravity:token-usage-live-updated", ());
                     }
                 }
                 if cur_bridge_sig != last_bridge_sig && cur_bridge_sig.is_some() {
                     last_bridge_sig = cur_bridge_sig;
                     if visible {
-                        let _ = app_handle.emit("antigravity:token-usage-live-updated", ());
+                        let _ = host.emit_json("antigravity:token-usage-live-updated", ());
                     }
                     if let Ok(Some(mut active_acc)) = super::account::get_current_account() {
                         if let Some(mut live_quota) =
@@ -1640,8 +1640,8 @@ pub fn spawn_settings_sync_watcher(app_handle: tauri::AppHandle) {
                                 .is_some_and(|(prev, next)| quota_content_unchanged(prev, next));
                             if !unchanged {
                                 let _ = super::account::save_account(&active_acc);
-                                let _ = app_handle
-                                    .emit("antigravity:live-quota-bridge-updated", &active_acc.id);
+                                let _ = host
+                                    .emit_json("antigravity:live-quota-bridge-updated", &active_acc.id);
                             }
                         }
                     }

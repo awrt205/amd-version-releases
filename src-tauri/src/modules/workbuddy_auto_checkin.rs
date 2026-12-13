@@ -11,9 +11,10 @@ use std::sync::{
 };
 use std::time::{Duration, Instant};
 
+use amdpit_host::HostCtx;
 use chrono::{Local, Timelike};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 use tokio::sync::Notify;
 
 use crate::models::workbuddy::WorkbuddyAccount;
@@ -330,8 +331,22 @@ fn mark_schedule_checked(
     schedule.last_checked_date = Some(today.to_string());
 }
 
+fn host_ctx_for_app(app: &AppHandle) -> HostCtx {
+    crate::host::ctx()
+        .cloned()
+        .unwrap_or_else(|| HostCtx::from_host(crate::host::TauriHost::new(app.clone())))
+}
+
 pub async fn run_workbuddy_auto_checkin_cycle_if_needed(
     app: &AppHandle,
+    force: bool,
+) -> Result<String, String> {
+    let host = host_ctx_for_app(app);
+    run_workbuddy_auto_checkin_cycle_if_needed_with_host(&host, force).await
+}
+
+pub async fn run_workbuddy_auto_checkin_cycle_if_needed_with_host(
+    host: &HostCtx,
     force: bool,
 ) -> Result<String, String> {
     if IS_CHECKIN_RUNNING.swap(true, Ordering::SeqCst) {
@@ -371,7 +386,7 @@ pub async fn run_workbuddy_auto_checkin_cycle_if_needed(
                 details: Vec::new(),
             })
             .await?;
-            let _ = app.emit("workbuddy-auto-checkin-logs-changed", ());
+            let _ = host.emit_json("workbuddy-auto-checkin-logs-changed", ());
         }
         return Ok("no_accounts".to_string());
     }
@@ -380,7 +395,7 @@ pub async fn run_workbuddy_auto_checkin_cycle_if_needed(
     let schedule_changed = ensure_account_schedules(&mut config, &accounts);
     if schedule_changed {
         save_schedules(previous, config.account_schedules.clone()).await?;
-        let _ = app.emit("workbuddy-auto-checkin-config-changed", ());
+        let _ = host.emit_json("workbuddy-auto-checkin-config-changed", ());
     }
 
     let today_str = get_today_date_string();
@@ -626,11 +641,13 @@ pub async fn run_workbuddy_auto_checkin_cycle_if_needed(
     .await?;
 
     if did_checkin_any {
-        let _ = crate::modules::tray::update_tray_menu(app);
+        if let Some(app) = crate::get_app_handle() {
+            let _ = crate::modules::tray::update_tray_menu(app);
+        }
     }
 
-    let _ = app.emit("workbuddy-auto-checkin-logs-changed", ());
-    let _ = app.emit("workbuddy-auto-checkin-config-changed", ());
+    let _ = host.emit_json("workbuddy-auto-checkin-logs-changed", ());
+    let _ = host.emit_json("workbuddy-auto-checkin-config-changed", ());
 
     if retry_needed {
         Ok("retry".to_string())
@@ -643,7 +660,7 @@ fn next_retry_delay(current: Duration) -> Duration {
     current.saturating_mul(2).min(MAX_RETRY_DELAY)
 }
 
-pub fn start_auto_checkin_scheduler(app: AppHandle) {
+pub fn start_auto_checkin_scheduler_with_host(host: HostCtx) {
     let wake = scheduler_wake();
     tauri::async_runtime::spawn(async move {
         logger::log_info("[WorkbuddyAutoCheckin] Dịch vụ lập lịch tự động điểm danh nền đã khởi động");
@@ -662,7 +679,7 @@ pub fn start_auto_checkin_scheduler(app: AppHandle) {
                     }
                 }
             }
-            match run_workbuddy_auto_checkin_cycle_if_needed(&app, false).await {
+            match run_workbuddy_auto_checkin_cycle_if_needed_with_host(&host, false).await {
                 Ok(result) if result == "retry" => {
                     next_delay = retry_delay;
                     retry_delay = next_retry_delay(retry_delay);
@@ -687,4 +704,9 @@ pub fn start_auto_checkin_scheduler(app: AppHandle) {
             }
         }
     });
+}
+
+#[allow(dead_code)]
+pub fn start_auto_checkin_scheduler(app: AppHandle) {
+    start_auto_checkin_scheduler_with_host(host_ctx_for_app(&app));
 }

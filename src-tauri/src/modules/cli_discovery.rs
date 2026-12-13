@@ -18,7 +18,7 @@ use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
-use tauri::Emitter;
+use amdpit_host::HostCtx;
 
 use super::atomic_write;
 
@@ -1189,7 +1189,7 @@ fn quick_tools_signature(tools: &[QuickCliToolStatus]) -> String {
 /// Event-driven startup discovery: waits briefly for UI startup to settle,
 /// reuses a fresh (<30 min) on-disk cache immediately, or runs a single bounded
 /// deep scan once and exits cleanly (0% idle CPU, 0 background disk I/O).
-pub fn spawn_continuous_deep_scanner(app_handle: tauri::AppHandle) {
+pub fn spawn_continuous_deep_scanner(host: HostCtx) {
     if CONTINUOUS_SCANNER_STARTED.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -1222,7 +1222,7 @@ pub fn spawn_continuous_deep_scanner(app_handle: tauri::AppHandle) {
                 if let Ok(mut st) = LAST_SCAN_STATE.lock() {
                     *st = state.clone();
                 }
-                let _ = app_handle.emit("cli-deep-scan-updated", &state);
+                let _ = host.emit_json("cli-deep-scan-updated", &state);
                 return;
             }
 
@@ -1232,7 +1232,7 @@ pub fn spawn_continuous_deep_scanner(app_handle: tauri::AppHandle) {
             if let Ok(mut st) = LAST_SCAN_STATE.lock() {
                 *st = initial_state.clone();
             }
-            let _ = app_handle.emit("cli-deep-scan-updated", &initial_state);
+            let _ = host.emit_json("cli-deep-scan-updated", &initial_state);
         })
         .ok();
 }

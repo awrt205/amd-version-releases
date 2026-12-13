@@ -1,7 +1,8 @@
 use std::sync::Mutex;
 
+use amdpit_host::HostCtx;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 
 use super::{codex_wakeup, wakeup_history::WakeupHistoryItem};
 
@@ -34,7 +35,7 @@ struct Failure {
 
 // Startup tasks can finish before the main window subscribes. Queue each run
 // before signaling the window so its initial drain can also retrieve those runs.
-fn publish(app: &AppHandle, platform: Platform, task_name: &str, failures: Vec<Failure>) {
+fn publish_with_host(host: &HostCtx, platform: Platform, task_name: &str, failures: Vec<Failure>) {
     if failures.is_empty() {
         return;
     }
@@ -48,14 +49,18 @@ fn publish(app: &AppHandle, platform: Platform, task_name: &str, failures: Vec<F
             timestamp: chrono::Utc::now().timestamp_millis(),
             failures,
         });
-    let _ = app.emit("wakeup://failure-alerts-available", ());
+    let _ = host.emit_json("wakeup://failure-alerts-available", ());
 }
 
 pub fn take_pending() -> Vec<WakeupFailureAlert> {
     std::mem::take(&mut *PENDING.lock().unwrap_or_else(|err| err.into_inner()))
 }
 
-pub fn report_antigravity(app: &AppHandle, task_name: &str, records: &[WakeupHistoryItem]) {
+pub fn report_antigravity_with_host(
+    host: &HostCtx,
+    task_name: &str,
+    records: &[WakeupHistoryItem],
+) {
     let failures = records
         .iter()
         .filter(|record| !record.success)
@@ -65,7 +70,15 @@ pub fn report_antigravity(app: &AppHandle, task_name: &str, records: &[WakeupHis
             error: record.message.clone(),
         })
         .collect();
-    publish(app, Platform::Antigravity, task_name, failures);
+    publish_with_host(host, Platform::Antigravity, task_name, failures);
+}
+
+#[allow(dead_code)]
+pub fn report_antigravity(app: &AppHandle, task_name: &str, records: &[WakeupHistoryItem]) {
+    let host = crate::host::ctx()
+        .cloned()
+        .unwrap_or_else(|| HostCtx::from_host(crate::host::TauriHost::new(app.clone())));
+    report_antigravity_with_host(&host, task_name, records);
 }
 
 fn is_codex_cancellation(error: &str) -> bool {
@@ -78,8 +91,8 @@ fn is_codex_cancellation(error: &str) -> bool {
     )
 }
 
-pub fn report_codex(
-    app: &AppHandle,
+pub fn report_codex_with_host(
+    host: &HostCtx,
     task_name: &str,
     result: &Result<codex_wakeup::CodexWakeupBatchResult, String>,
 ) {
@@ -87,7 +100,19 @@ pub fn report_codex(
         .as_ref()
         .map(|batch| batch.records.as_slice())
         .map_err(String::as_str);
-    publish(app, Platform::Codex, task_name, codex_failures(records));
+    publish_with_host(host, Platform::Codex, task_name, codex_failures(records));
+}
+
+#[allow(dead_code)]
+pub fn report_codex(
+    app: &AppHandle,
+    task_name: &str,
+    result: &Result<codex_wakeup::CodexWakeupBatchResult, String>,
+) {
+    let host = crate::host::ctx()
+        .cloned()
+        .unwrap_or_else(|| HostCtx::from_host(crate::host::TauriHost::new(app.clone())));
+    report_codex_with_host(&host, task_name, result);
 }
 
 fn codex_failures(result: Result<&[codex_wakeup::CodexWakeupHistoryItem], &str>) -> Vec<Failure> {

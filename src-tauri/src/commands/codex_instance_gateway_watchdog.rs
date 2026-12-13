@@ -2,8 +2,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, Emitter};
-use tauri_plugin_notification::NotificationExt;
+use amdpit_host::{HostCtx, Notification};
 use tokio::sync::Notify;
 
 use super::codex_instance_gateway_watchdog_state::{process_context, Lease, WatchState};
@@ -18,7 +17,7 @@ enum Target {
 
 #[derive(Default)]
 struct Control {
-    app: Option<AppHandle>,
+    host: Option<HostCtx>,
     initialized: bool,
     state: WatchState,
     targets: BTreeMap<String, Target>,
@@ -93,7 +92,7 @@ fn update(control: &mut Control, store: &InstanceStore) -> bool {
 pub(crate) fn instance_store_saved(store: &InstanceStore) {
     let mut c = CONTROL.lock().unwrap_or_else(|e| e.into_inner());
     let changed = update(&mut c, store);
-    let start = c.app.is_some() && c.state.arm();
+    let start = c.host.is_some() && c.state.arm();
     drop(c);
     if changed {
         CHANGED.notify_one();
@@ -103,13 +102,13 @@ pub(crate) fn instance_store_saved(store: &InstanceStore) {
     }
 }
 
-pub fn start_mixed_model_gateway_watchdog(app: AppHandle) {
+pub fn start_mixed_model_gateway_watchdog(host: HostCtx) {
     {
         let mut c = CONTROL.lock().unwrap_or_else(|e| e.into_inner());
-        if c.app.is_some() {
+        if c.host.is_some() {
             return;
         }
-        c.app = Some(app);
+        c.host = Some(host);
     }
     // One startup read, not a permanent disabled polling loop. A concurrent
     // successful save wins over this potentially stale disk snapshot.
@@ -174,12 +173,12 @@ async fn scheduler() {
                     Some((
                         lease.clone(),
                         c.targets.get(&lease.key)?.clone(),
-                        c.app.clone()?,
+                        c.host.clone()?,
                     ))
                 })
                 .collect::<Vec<_>>()
         };
-        for (lease, target, app) in jobs {
+        for (lease, target, host) in jobs {
             let mut task = tauri::async_runtime::spawn_blocking(move || {
                 let mut completion = Completion {
                     lease: lease.clone(),
@@ -188,7 +187,7 @@ async fn scheduler() {
                 // This worker owns synchronous profile/process I/O. Never poll
                 // this large transaction on the WebView or async worker stack.
                 completion.failed =
-                    tauri::async_runtime::block_on(check_profile(lease, target, app)).is_err();
+                    tauri::async_runtime::block_on(check_profile(lease, target, host)).is_err();
             });
             tauri::async_runtime::spawn(async move {
                 if tokio::time::timeout(Duration::from_secs(30), &mut task)
@@ -211,7 +210,7 @@ async fn scheduler() {
     }
 }
 
-async fn check_profile(lease: Lease, target: Target, app: AppHandle) -> Result<(), String> {
+async fn check_profile(lease: Lease, target: Target, host: HostCtx) -> Result<(), String> {
     if !current(&lease) {
         return Ok(());
     }
@@ -314,7 +313,7 @@ async fn check_profile(lease: Lease, target: Target, app: AppHandle) -> Result<(
                     .err();
                 if current(&lease) {
                     let rollback_failed = rollback_error.is_some();
-                    let _ = app.emit(
+                    let _ = host.emit_json(
                         "codex:mixed-model-routing-unavailable",
                         serde_json::json!({
                             "profileDir": profile_dir, "error": error,
@@ -326,13 +325,10 @@ async fn check_profile(lease: Lease, target: Target, app: AppHandle) -> Result<(
                     } else {
                         "Dịch vụ phân luồng cục bộ liên tục khôi phục thất bại, đã hoàn nguyên về cấu hình chính thức. Vui lòng khởi động lại Codex để tiếp tục sử dụng."
                     };
-                    if let Err(error) = app
-                        .notification()
-                        .builder()
-                        .title("Dịch vụ phân luồng cục bộ Codex không khả dụng")
-                        .body(body)
-                        .show()
-                    {
+                    if let Err(error) = host.show_notification(Notification::new(
+                        "Dịch vụ phân luồng cục bộ Codex không khả dụng",
+                        body,
+                    )) {
                         modules::logger::log_warn(&format!(
                             "[MixedModelRouting] Gửi thông báo hệ thống thất bại: {error}"
                         ));

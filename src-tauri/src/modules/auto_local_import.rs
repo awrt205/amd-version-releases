@@ -5,9 +5,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
+use amdpit_host::HostCtx;
 use rusqlite::Connection;
 use serde_json::Value;
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
 use tokio::sync::Notify;
 
 use crate::models::codebuddy::CodebuddyOAuthCompletePayload;
@@ -48,7 +49,13 @@ struct PlatformWatcher {
     import_account: fn() -> ImportFuture,
 }
 
-pub fn ensure_started(app_handle: AppHandle) {
+fn host_ctx_for_app(app_handle: &AppHandle) -> HostCtx {
+    crate::host::ctx()
+        .cloned()
+        .unwrap_or_else(|| HostCtx::from_host(crate::host::TauriHost::new(app_handle.clone())))
+}
+
+pub fn ensure_started_with_host(host: HostCtx) {
     if WATCHER_STARTED.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -61,13 +68,18 @@ pub fn ensure_started(app_handle: AppHandle) {
         }
 
         loop {
-            run_watch_cycle(&app_handle).await;
+            run_watch_cycle(&host).await;
             tokio::select! {
                 _ = tokio::time::sleep(Duration::from_secs(POLL_INTERVAL_SECONDS)) => {}
                 _ = CONFIG_CHANGED.notified() => {}
             }
         }
     });
+}
+
+#[allow(dead_code)]
+pub fn ensure_started(app_handle: AppHandle) {
+    ensure_started_with_host(host_ctx_for_app(&app_handle));
 }
 
 pub fn notify_config_changed(enabled: bool) {
@@ -90,7 +102,8 @@ pub struct AutoLocalImportScanResult {
 /// 开启时立即扫描：导入当前本机已登录身份，并写入基线。
 /// 不强制校验开关，便于前端在 patch 落盘前触发首扫。
 pub async fn scan_now(app_handle: AppHandle) -> Result<AutoLocalImportScanResult, String> {
-    Ok(run_watch_cycle_with_mode(&app_handle, WatchMode::FullScanImport).await)
+    let host = host_ctx_for_app(&app_handle);
+    Ok(run_watch_cycle_with_mode(&host, WatchMode::FullScanImport).await)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -686,11 +699,11 @@ fn platform_watchers() -> Vec<PlatformWatcher> {
     ]
 }
 
-async fn run_watch_cycle(app_handle: &AppHandle) {
+async fn run_watch_cycle(host: &HostCtx) {
     if !config::get_user_config().auto_import_from_local_enabled {
         return;
     }
-    let _ = run_watch_cycle_with_mode(app_handle, WatchMode::PollOnChange).await;
+    let _ = run_watch_cycle_with_mode(host, WatchMode::PollOnChange).await;
 }
 
 struct PeekDecision {
@@ -749,7 +762,7 @@ fn collect_peek_decisions(mode: WatchMode) -> (u32, Vec<PeekDecision>) {
 }
 
 async fn run_watch_cycle_with_mode(
-    app_handle: &AppHandle,
+    host: &HostCtx,
     mode: WatchMode,
 ) -> AutoLocalImportScanResult {
     let _cycle_guard = match mode {
@@ -801,13 +814,13 @@ async fn run_watch_cycle_with_mode(
                     decision.platform,
                     identity_log_tag(&decision.identity)
                 ));
-                let _ = app_handle.emit(
+                let _ = host.emit_json(
                     "auto_local_import:completed",
                     serde_json::json!({
                         "platform": decision.platform,
                     }),
                 );
-                let _ = app_handle.emit(
+                let _ = host.emit_json(
                     "accounts:changed",
                     serde_json::json!({
                         "platformId": decision.platform,
@@ -832,7 +845,9 @@ async fn run_watch_cycle_with_mode(
 
     if imported_any {
         crate::modules::websocket::broadcast_data_changed("auto_import_from_local");
-        let _ = crate::modules::tray::update_tray_menu(app_handle);
+        if let Some(app_handle) = crate::get_app_handle() {
+            let _ = crate::modules::tray::update_tray_menu(app_handle);
+        }
     }
 
     AutoLocalImportScanResult {

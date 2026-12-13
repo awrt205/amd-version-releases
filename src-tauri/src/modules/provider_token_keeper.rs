@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
+use amdpit_host::HostCtx;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use serde_json::Value;
 use tauri::AppHandle;
@@ -50,7 +51,7 @@ impl Drop for AccountListInFlightGuard {
     }
 }
 
-pub fn ensure_started(app_handle: AppHandle) {
+pub fn ensure_started_with_host(_host: HostCtx) {
     if TOKEN_KEEPER_STARTED.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -63,13 +64,20 @@ pub fn ensure_started(app_handle: AppHandle) {
         }
 
         loop {
-            run_refresh_cycle(&app_handle).await;
+            run_refresh_cycle().await;
             tokio::select! {
                 _ = tokio::time::sleep(Duration::from_secs(TOKEN_KEEPER_TICK_SECONDS)) => {}
                 _ = TOKEN_KEEPER_CONFIG_CHANGED.notified() => {}
             }
         }
     });
+}
+
+pub fn ensure_started(app_handle: AppHandle) {
+    let host = crate::host::ctx()
+        .cloned()
+        .unwrap_or_else(|| HostCtx::from_host(crate::host::TauriHost::new(app_handle)));
+    ensure_started_with_host(host);
 }
 
 pub fn notify_config_changed(app_handle: AppHandle, enabled: bool) {
@@ -113,7 +121,7 @@ where
         .map_err(|e| format!("[TokenKeeper][{platform}] Đọc danh sách tài khoản nền thất bại: {e}"))?
 }
 
-async fn run_refresh_cycle(app_handle: &AppHandle) {
+async fn run_refresh_cycle() {
     if !config::get_user_config().token_keeper_enabled {
         return;
     }
@@ -135,7 +143,9 @@ async fn run_refresh_cycle(app_handle: &AppHandle) {
     refreshed_any |= refresh_platform_if_due("trae", refresh_due_trae_accounts).await;
 
     if refreshed_any {
-        let _ = crate::modules::tray::update_tray_menu(app_handle);
+        if let Some(app_handle) = crate::get_app_handle() {
+            let _ = crate::modules::tray::update_tray_menu(app_handle);
+        }
     }
 }
 

@@ -2,7 +2,8 @@ use std::collections::BTreeSet;
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
-use tauri::{AppHandle, Emitter};
+use amdpit_host::HostCtx;
+use tauri::AppHandle;
 
 #[derive(Default)]
 struct Queue {
@@ -38,7 +39,11 @@ pub(crate) enum Trigger {
 static WAKEUP_QUEUE: LazyLock<Mutex<Queue>> = LazyLock::new(|| Mutex::new(Queue::default()));
 static OAUTH_QUEUE: LazyLock<Mutex<Queue>> = LazyLock::new(|| Mutex::new(Queue::default()));
 
-pub(crate) fn schedule(app: &AppHandle, ids: impl IntoIterator<Item = String>, trigger: Trigger) {
+pub(crate) fn schedule_with_host(
+    host: &HostCtx,
+    ids: impl IntoIterator<Item = String>,
+    trigger: Trigger,
+) {
     let (queue, reason) = match trigger {
         Trigger::Wakeup => (&*WAKEUP_QUEUE, "wakeup-quota-refresh"),
         Trigger::OAuth => (&*OAUTH_QUEUE, "oauth-quota-refresh"),
@@ -50,7 +55,7 @@ pub(crate) fn schedule(app: &AppHandle, ids: impl IntoIterator<Item = String>, t
     if !start {
         return;
     }
-    let app = app.clone();
+    let host = host.clone();
     tauri::async_runtime::spawn(async move {
         loop {
             let id = queue
@@ -71,7 +76,7 @@ pub(crate) fn schedule(app: &AppHandle, ids: impl IntoIterator<Item = String>, t
                 ));
             }
             if matches!(trigger, Trigger::OAuth) {
-                let _ = app.emit(
+                let _ = host.emit_json(
                     "accounts:changed",
                     serde_json::json!({
                         "platformId": "antigravity",
@@ -83,7 +88,7 @@ pub(crate) fn schedule(app: &AppHandle, ids: impl IntoIterator<Item = String>, t
             tokio::task::yield_now().await;
         }
         if matches!(trigger, Trigger::Wakeup) {
-            let _ = app.emit(
+            let _ = host.emit_json(
                 "accounts:changed",
                 serde_json::json!({
                     "platformId": "antigravity",
@@ -92,6 +97,13 @@ pub(crate) fn schedule(app: &AppHandle, ids: impl IntoIterator<Item = String>, t
             );
         }
     });
+}
+
+pub(crate) fn schedule(app: &AppHandle, ids: impl IntoIterator<Item = String>, trigger: Trigger) {
+    let host = crate::host::ctx()
+        .cloned()
+        .unwrap_or_else(|| HostCtx::from_host(crate::host::TauriHost::new(app.clone())));
+    schedule_with_host(&host, ids, trigger);
 }
 
 #[cfg(test)]

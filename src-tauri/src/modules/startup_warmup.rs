@@ -4,7 +4,7 @@
 //! giúp mọi tab hiển thị đầy đủ dữ liệu ngay lập tức (<5ms) khi người dùng mở.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::Emitter;
+use amdpit_host::HostCtx;
 
 use super::amd_live_telemetry;
 use super::antigravity_ui_upgrade;
@@ -20,15 +20,15 @@ static WARMUP_STARTED: AtomicBool = AtomicBool::new(false);
 /// loads, instead of competing with them for disk and CPU during startup.
 const HEAVY_WARMUP_DELAY: std::time::Duration = std::time::Duration::from_millis(3500);
 
-pub fn spawn_background_warmup(app_handle: tauri::AppHandle) {
+pub fn spawn_background_warmup(host: HostCtx) {
     if WARMUP_STARTED.swap(true, Ordering::SeqCst) {
         return;
     }
 
     // 0. Start live 2-way file sync watcher, live Pets telemetry publisher & continuous ultra-fast CLI deep scanner
-    antigravity_ui_upgrade::spawn_settings_sync_watcher(app_handle.clone());
+    antigravity_ui_upgrade::spawn_settings_sync_watcher(host.clone());
     amd_live_telemetry::spawn_telemetry_publisher();
-    cli_discovery::spawn_continuous_deep_scanner(app_handle.clone());
+    cli_discovery::spawn_continuous_deep_scanner(host.clone());
 
     // 1. Pre-warm Skills & Plugins (parallel 10-AI scan)
     std::thread::Builder::new()
@@ -40,7 +40,7 @@ pub fn spawn_background_warmup(app_handle: tauri::AppHandle) {
         .ok();
 
     // 2. Pre-warm Antigravity UI Upgrade (auto-upgrade AMD+ Unified Runtime 3.1.0-amd + auto-seed Rocky + cache Node/ASAR)
-    let app_for_discord = app_handle.clone();
+    let host_for_discord = host.clone();
     std::thread::Builder::new()
         .name("amd-warmup-agui".to_string())
         .spawn(move || {
@@ -113,7 +113,7 @@ pub fn spawn_background_warmup(app_handle: tauri::AppHandle) {
                                 Ok(st) => st,
                                 Err(_) => discord_user_presence::get_status(),
                             };
-                            let _ = app_for_discord.emit("discord-presence-status-changed", &status);
+                            let _ = host_for_discord.emit_json("discord-presence-status-changed", &status);
                         });
                     }
                 }

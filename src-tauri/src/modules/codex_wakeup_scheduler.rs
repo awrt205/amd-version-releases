@@ -5,7 +5,8 @@ use chrono::{DateTime, Datelike, Local, TimeZone};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
-use tauri::{AppHandle, Emitter};
+use amdpit_host::HostCtx;
+use tauri::AppHandle;
 use tokio::time::sleep;
 
 static STARTED: OnceLock<Mutex<bool>> = OnceLock::new();
@@ -281,15 +282,29 @@ impl Drop for TaskRunGuard {
     }
 }
 
+fn host_from_app(app: &AppHandle) -> HostCtx {
+    crate::host::ctx()
+        .cloned()
+        .unwrap_or_else(|| HostCtx::from_host(crate::host::TauriHost::new(app.clone())))
+}
+
 pub async fn run_task_now(
     app: Option<&AppHandle>,
     task_id: &str,
     trigger_type: &str,
     run_id: Option<String>,
 ) -> Result<codex_wakeup::CodexWakeupBatchResult, String> {
-    run_task(app, task_id, trigger_type, run_id, None)
-        .await?
-        .ok_or_else(|| "Tác vụ đánh thức đã bị vô hiệu hóa, đã xóa hoặc đang thực thi".to_string())
+    let host = app.map(host_from_app);
+    run_task(
+        host.as_ref(),
+        app.or_else(|| crate::get_app_handle()),
+        task_id,
+        trigger_type,
+        run_id,
+        None,
+    )
+    .await?
+    .ok_or_else(|| "Tác vụ đánh thức đã bị vô hiệu hóa, đã xóa hoặc đang thực thi".to_string())
 }
 
 fn primary_reset_pending(quota: &CodexQuota, now: i64) -> bool {
@@ -297,7 +312,7 @@ fn primary_reset_pending(quota: &CodexQuota, now: i64) -> bool {
 }
 
 async fn refresh_after_wakeup(
-    app: Option<&AppHandle>,
+    host: Option<&HostCtx>,
     ids: &[String],
 ) -> Vec<(String, CodexQuota)> {
     let refreshed = match tokio::time::timeout(
@@ -319,14 +334,15 @@ async fn refresh_after_wakeup(
             Vec::new()
         }
     };
-    if let Some(app) = app.filter(|_| !refreshed.is_empty()) {
-        let _ = app.emit("codex://wakeup-quota-refreshed", ());
+    if let Some(host) = host.filter(|_| !refreshed.is_empty()) {
+        let _ = host.emit_json("codex://wakeup-quota-refreshed", &());
     }
     refreshed
 }
 
 async fn run_task(
-    app: Option<&AppHandle>,
+    host: Option<&HostCtx>,
+    tauri_app: Option<&AppHandle>,
     task_id: &str,
     trigger_type: &str,
     run_id: Option<String>,
@@ -380,7 +396,7 @@ async fn run_task(
             }
         }
         crate::modules::codex_wakeup_confirmation::dispatch(
-            app, &batch_task, require_enabled, cancel_flag, async {
+            tauri_app, &batch_task, require_enabled, cancel_flag, async {
                 let mut ids = batch_task.account_ids.clone();
                 if task.use_api_service_pool && require_enabled && task.execution_mode.as_deref() == Some("confirm") {
                     let active = codex_wakeup::run_state_task(codex_wakeup::resolve_pool_wakeup_account_ids).await?;
@@ -395,7 +411,7 @@ async fn run_task(
                     codex_wakeup::authorize_task_dispatch(&expected, require_enabled)
                 }).await?;
                 codex_wakeup::run_batch(
-                    app, ids, task.prompt.clone(),
+                    tauri_app, ids, task.prompt.clone(),
                     codex_wakeup::CodexWakeupExecutionConfig {
                         model: task.model.clone(),
                         model_display_name: task.model_display_name.clone(),
@@ -416,12 +432,12 @@ async fn run_task(
     }).await?;
     if let Err(error) = update_result {
         logger::log_warn(&format!("[CodexWakeup] Cập nhật kết quả thực thi tác vụ thất bại: {}", error));
-    } else if let Some(app) = app {
-        let _ = app.emit("codex://wakeup-task-finished", ());
+    } else if let Some(host) = host {
+        let _ = host.emit_json("codex://wakeup-task-finished", &());
     }
     // Manual runs already report failure in their execution results dialog.
-    if let Some(app) = app.filter(|_| require_enabled) {
-        crate::modules::wakeup_failure_alerts::report_codex(app, &task.name, &result);
+    if let Some(host) = host.filter(|_| require_enabled) {
+        crate::modules::wakeup_failure_alerts::report_codex_with_host(host, &task.name, &result);
     }
     // Refresh reset windows through the existing deduplicating background
     // queue, after committing the run result. No scheduler lock spans I/O.
@@ -440,9 +456,9 @@ async fn run_task(
         let recheck_primary = quota_reset
             && task.schedule.quota_reset_window.as_deref() != Some("secondary_window");
         let successful: HashSet<_> = successful.into_iter().collect();
-        let app = app.cloned();
+        let host = host.cloned();
         tauri::async_runtime::spawn(async move {
-            let refreshed = refresh_after_wakeup(app.as_ref(), &ids).await;
+            let refreshed = refresh_after_wakeup(host.as_ref(), &ids).await;
             if !recheck_primary {
                 return;
             }
@@ -465,7 +481,7 @@ async fn run_task(
                 }).collect::<Vec<_>>())
             }).await;
             match pending {
-                Ok(ids) if !ids.is_empty() => { refresh_after_wakeup(app.as_ref(), &ids).await; }
+                Ok(ids) if !ids.is_empty() => { refresh_after_wakeup(host.as_ref(), &ids).await; }
                 Ok(_) => {}
                 Err(error) => logger::log_warn(&format!("[CodexWakeup] Kiểm tra lại thời gian đặt lại hạn mức chính thất bại: {error}")),
             }
@@ -476,6 +492,27 @@ async fn run_task(
 
 pub async fn run_enabled_tasks_now(
     app: Option<&AppHandle>,
+    trigger_type: &str,
+) -> Result<u32, String> {
+    let host = app.map(host_from_app);
+    run_enabled_tasks_now_inner(
+        host.as_ref(),
+        app.or_else(|| crate::get_app_handle()),
+        trigger_type,
+    )
+    .await
+}
+
+pub async fn run_enabled_tasks_now_with_host(
+    host: Option<&HostCtx>,
+    trigger_type: &str,
+) -> Result<u32, String> {
+    run_enabled_tasks_now_inner(host, crate::get_app_handle(), trigger_type).await
+}
+
+async fn run_enabled_tasks_now_inner(
+    host: Option<&HostCtx>,
+    tauri_app: Option<&AppHandle>,
     trigger_type: &str,
 ) -> Result<u32, String> {
     let state = codex_wakeup::run_state_task(codex_wakeup::load_state_for_scheduler).await?;
@@ -493,7 +530,8 @@ pub async fn run_enabled_tasks_now(
     };
 
     if normalized_trigger == "startup" {
-        let app_handle = app.cloned();
+        let host_ctx = host.cloned();
+        let app_handle = tauri_app.cloned();
         let startup_tasks: Vec<(String, i32)> = state
             .tasks
             .into_iter()
@@ -508,6 +546,7 @@ pub async fn run_enabled_tasks_now(
 
         for (task_id, delay_minutes) in &startup_tasks {
             let task_id = task_id.clone();
+            let host_ctx = host_ctx.clone();
             let app_handle = app_handle.clone();
             let delay_seconds = (*delay_minutes as u64) * 60;
             tauri::async_runtime::spawn(async move {
@@ -533,7 +572,15 @@ pub async fn run_enabled_tasks_now(
                     return;
                 }
 
-                if let Err(err) = run_task_now(app_handle.as_ref(), &task_id, "startup", None).await
+                if let Err(err) = run_task(
+                    host_ctx.as_ref(),
+                    app_handle.as_ref().or_else(|| crate::get_app_handle()),
+                    &task_id,
+                    "startup",
+                    None,
+                    None,
+                )
+                .await
                 {
                     logger::log_warn(&format!(
                         "[CodexWakeup] Thực thi tác vụ sau khởi động thất bại: task_id={}, error={}",
@@ -551,9 +598,15 @@ pub async fn run_enabled_tasks_now(
             continue;
         }
 
-        match run_task_now(app, &task.id, normalized_trigger, None).await {
-            Ok(_) => {
+        match run_task(host, tauri_app, &task.id, normalized_trigger, None, None).await {
+            Ok(Some(_)) => {
                 started_count += 1;
+            }
+            Ok(None) => {
+                logger::log_warn(&format!(
+                    "[CodexWakeup] Thực thi tác vụ thất bại: task_id={}, error=Tác vụ đánh thức đã bị vô hiệu hóa, đã xóa hoặc đang thực thi",
+                    task.id
+                ));
             }
             Err(err) => {
                 logger::log_warn(&format!(
@@ -567,7 +620,12 @@ pub async fn run_enabled_tasks_now(
     Ok(started_count)
 }
 
+#[allow(dead_code)]
 pub fn trigger_startup_tasks_if_needed(app: AppHandle) {
+    trigger_startup_tasks_if_needed_with_host(host_from_app(&app));
+}
+
+pub fn trigger_startup_tasks_if_needed_with_host(host: HostCtx) {
     let state = match codex_wakeup::load_state_for_scheduler() {
         Ok(state) => state,
         Err(err) => {
@@ -600,7 +658,7 @@ pub fn trigger_startup_tasks_if_needed(app: AppHandle) {
     }
 
     tauri::async_runtime::spawn(async move {
-        match run_enabled_tasks_now(Some(&app), "startup").await {
+        match run_enabled_tasks_now_with_host(Some(&host), "startup").await {
             Ok(started) => {
                 if started > 0 {
                     logger::log_info(&format!(
@@ -616,7 +674,7 @@ pub fn trigger_startup_tasks_if_needed(app: AppHandle) {
     });
 }
 
-async fn run_scheduler_once(app: &AppHandle) {
+async fn run_scheduler_once(host: &HostCtx) {
     let (state, due_tasks) = match codex_wakeup::run_state_task(|| {
         let state = codex_wakeup::load_state_for_scheduler()?;
         let now = Local::now();
@@ -662,10 +720,11 @@ async fn run_scheduler_once(app: &AppHandle) {
             "scheduled"
         }
         .to_string();
-        let app_handle = app.clone();
+        let host = host.clone();
         tauri::async_runtime::spawn(async move {
             let result = run_task(
-                Some(&app_handle),
+                Some(&host),
+                crate::get_app_handle(),
                 &task_id,
                 &trigger_type,
                 None,
@@ -682,7 +741,12 @@ async fn run_scheduler_once(app: &AppHandle) {
     }
 }
 
+#[allow(dead_code)]
 pub fn ensure_started(app: AppHandle) {
+    ensure_started_with_host(host_from_app(&app));
+}
+
+pub fn ensure_started_with_host(host: HostCtx) {
     let mut started = lock_or_recover(started_flag(), "codex wakeup scheduler started lock");
     if *started {
         return;
@@ -691,7 +755,7 @@ pub fn ensure_started(app: AppHandle) {
 
     tauri::async_runtime::spawn(async move {
         loop {
-            run_scheduler_once(&app).await;
+            run_scheduler_once(&host).await;
             sleep(Duration::from_secs(30)).await;
         }
     });

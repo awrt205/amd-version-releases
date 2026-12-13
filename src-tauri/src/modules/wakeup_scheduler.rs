@@ -2,10 +2,10 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
+use amdpit_host::{HostCtx, Notification};
 use chrono::{DateTime, Datelike, Local, LocalResult, NaiveDate, TimeZone, Timelike};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter};
-use tauri_plugin_notification::NotificationExt;
+use tauri::AppHandle;
 use tokio::time::sleep;
 
 use crate::{
@@ -474,7 +474,13 @@ pub fn sync_state(
     apply_saved_state(&store)
 }
 
-pub fn trigger_startup_tasks_if_needed(app: AppHandle) {
+fn host_ctx_for_app(app: &AppHandle) -> HostCtx {
+    crate::host::ctx()
+        .cloned()
+        .unwrap_or_else(|| HostCtx::from_host(crate::host::TauriHost::new(app.clone())))
+}
+
+pub fn trigger_startup_tasks_if_needed_with_host(host: HostCtx) {
     let has_startup_tasks = {
         let guard = lock_or_recover(state(), "wakeup state lock");
         guard.enabled
@@ -502,7 +508,7 @@ pub fn trigger_startup_tasks_if_needed(app: AppHandle) {
     }
 
     tauri::async_runtime::spawn(async move {
-        let started = run_enabled_tasks_now(&app, "startup").await;
+        let started = run_enabled_tasks_now_with_host(&host, "startup").await;
         if started > 0 {
             modules::logger::log_info(&format!(
                 "[WakeupTasks] Ứng dụng khởi động kích hoạt tác vụ tự chạy: started={}",
@@ -512,7 +518,11 @@ pub fn trigger_startup_tasks_if_needed(app: AppHandle) {
     });
 }
 
-pub fn ensure_started(app: AppHandle) {
+pub fn trigger_startup_tasks_if_needed(app: AppHandle) {
+    trigger_startup_tasks_if_needed_with_host(host_ctx_for_app(&app));
+}
+
+pub fn ensure_started_with_host(host: HostCtx) {
     let mut started = lock_or_recover(started_flag(), "wakeup started lock");
     if *started {
         return;
@@ -521,9 +531,9 @@ pub fn ensure_started(app: AppHandle) {
 
     tauri::async_runtime::spawn(async move {
         loop {
-            run_scheduler_once(&app).await;
+            run_scheduler_once(&host).await;
             // 检查确认超时，避免因前端未调用导致确认任务堆积
-            if let Err(e) = check_and_handle_timeouts(&app).await {
+            if let Err(e) = check_and_handle_timeouts_with_host(&host).await {
                 modules::logger::log_warn(&format!("[WakeupTasks] Kiểm tra quá thời gian chờ thất bại: {}", e));
             }
             sleep(Duration::from_secs(30)).await;
@@ -531,7 +541,16 @@ pub fn ensure_started(app: AppHandle) {
     });
 }
 
+pub fn ensure_started(app: AppHandle) {
+    ensure_started_with_host(host_ctx_for_app(&app));
+}
+
 pub async fn run_enabled_tasks_now(app: &AppHandle, trigger_source: &str) -> usize {
+    let host = host_ctx_for_app(app);
+    run_enabled_tasks_now_with_host(&host, trigger_source).await
+}
+
+pub async fn run_enabled_tasks_now_with_host(host: &HostCtx, trigger_source: &str) -> usize {
     let snapshot = {
         let guard = lock_or_recover(state(), "wakeup state lock");
         guard.clone()
@@ -563,7 +582,7 @@ pub async fn run_enabled_tasks_now(app: &AppHandle, trigger_source: &str) -> usi
             .collect();
 
         for (task_id, delay_minutes) in startup_tasks.iter() {
-            let app_handle = app.clone();
+            let host_clone = host.clone();
             let task_id = task_id.clone();
             let delay_seconds = (*delay_minutes as u64) * 60;
             tauri::async_runtime::spawn(async move {
@@ -571,7 +590,7 @@ pub async fn run_enabled_tasks_now(app: &AppHandle, trigger_source: &str) -> usi
                     sleep(Duration::from_secs(delay_seconds)).await;
                 }
                 if let Some(task) = resolve_startup_task_to_run(&task_id) {
-                    run_task(&app_handle, &task, "startup", None).await;
+                    run_task(&host_clone, &task, "startup", None).await;
                 }
             });
         }
@@ -590,7 +609,7 @@ pub async fn run_enabled_tasks_now(app: &AppHandle, trigger_source: &str) -> usi
         if running {
             continue;
         }
-        run_task(app, task, source, None).await;
+        run_task(host, task, source, None).await;
         started_count += 1;
     }
 
@@ -1241,7 +1260,7 @@ fn observe_weekly_resets(
     due
 }
 
-async fn handle_weekly_reset_task(app: &AppHandle, task: &WakeupTask, now: i64, can_run: bool) {
+async fn handle_weekly_reset_task(host: &HostCtx, task: &WakeupTask, now: i64, can_run: bool) {
     let expected = task.clone();
     let plan = tauri::async_runtime::spawn_blocking(move || {
         let accounts = modules::list_accounts()?;
@@ -1288,10 +1307,10 @@ async fn handle_weekly_reset_task(app: &AppHandle, task: &WakeupTask, now: i64, 
     .and_then(|result| result);
     match plan {
         Ok(Some(plan)) => {
-            let app = app.clone();
+            let host = host.clone();
             let task = task.clone();
             tauri::async_runtime::spawn(async move {
-                run_task_with_models(&app, &task, "quota_reset", WakeupTargets::Reset(plan), None)
+                run_task_with_models(&host, &task, "quota_reset", WakeupTargets::Reset(plan), None)
                     .await;
             });
         }
@@ -1302,7 +1321,7 @@ async fn handle_weekly_reset_task(app: &AppHandle, task: &WakeupTask, now: i64, 
     }
 }
 
-async fn run_scheduler_once(app: &AppHandle) {
+async fn run_scheduler_once(host: &HostCtx) {
     let snapshot = {
         let guard = lock_or_recover(state(), "wakeup state lock");
         guard.clone()
@@ -1331,7 +1350,7 @@ async fn run_scheduler_once(app: &AppHandle) {
         }
 
         if task.schedule.wake_on_reset {
-            handle_quota_reset_task(app, task, now).await;
+            handle_quota_reset_task(host, task, now).await;
             continue;
         }
 
@@ -1357,12 +1376,12 @@ async fn run_scheduler_once(app: &AppHandle) {
                 } else {
                     "scheduled"
                 };
-                let app_handle = app.clone();
+                let host_clone = host.clone();
                 let task_clone = task.clone();
                 let trigger_source = trigger_source.to_string();
                 tauri::async_runtime::spawn(async move {
                     run_task(
-                        &app_handle,
+                        &host_clone,
                         &task_clone,
                         &trigger_source,
                         Some(next_run.timestamp_millis()),
@@ -1374,7 +1393,7 @@ async fn run_scheduler_once(app: &AppHandle) {
     }
 }
 
-async fn handle_quota_reset_task(app: &AppHandle, task: &WakeupTask, now: DateTime<Local>) {
+async fn handle_quota_reset_task(host: &HostCtx, task: &WakeupTask, now: DateTime<Local>) {
     let can_run = if task.schedule.time_window_enabled {
         let in_window = is_in_time_window(
             task.schedule.time_window_start.as_ref(),
@@ -1389,7 +1408,7 @@ async fn handle_quota_reset_task(app: &AppHandle, task: &WakeupTask, now: DateTi
         true
     };
     if task.schedule.weekly_reset_only {
-        handle_weekly_reset_task(app, task, now.timestamp_millis(), can_run).await;
+        handle_weekly_reset_task(host, task, now.timestamp_millis(), can_run).await;
         return;
     }
     if !can_run {
@@ -1423,14 +1442,14 @@ async fn handle_quota_reset_task(app: &AppHandle, task: &WakeupTask, now: DateTi
         plan
     };
 
-    let app = app.clone();
+    let host = host.clone();
     let task = task.clone();
     tauri::async_runtime::spawn(async move {
-        run_task_with_models(&app, &task, "quota_reset", WakeupTargets::Reset(plan), None).await;
+        run_task_with_models(&host, &task, "quota_reset", WakeupTargets::Reset(plan), None).await;
     });
 }
 
-async fn run_task(app: &AppHandle, task: &WakeupTask, trigger_source: &str, due_at: Option<i64>) {
+async fn run_task(host: &HostCtx, task: &WakeupTask, trigger_source: &str, due_at: Option<i64>) {
     // 检查是否需要确认
     if task.execution_mode == "confirm" {
         let timeout_minutes = task.confirm_timeout_minutes;
@@ -1457,10 +1476,10 @@ async fn run_task(app: &AppHandle, task: &WakeupTask, trigger_source: &str, due_
         }
 
         // 发送通知
-        let notification_id = send_confirmation_notification(app, &task.name, &task.schedule).await;
+        let notification_id = send_confirmation_notification(host, &task.name, &task.schedule).await;
 
         // 存储到待确认队列并发射事件
-        emit_confirmation_mapping(app, task.id.clone(), notification_id);
+        emit_confirmation_mapping(host, task.id.clone(), notification_id);
 
         modules::logger::log_info(&format!(
             "[WakeupTasks] Tác vụ {} cần xác nhận, đã gửi thông báo",
@@ -1471,7 +1490,7 @@ async fn run_task(app: &AppHandle, task: &WakeupTask, trigger_source: &str, due_
 
     // 直接执行模式（现有逻辑）
     run_task_with_models(
-        app,
+        host,
         task,
         trigger_source,
         WakeupTargets::Models(task.schedule.selected_models.clone()),
@@ -1481,7 +1500,7 @@ async fn run_task(app: &AppHandle, task: &WakeupTask, trigger_source: &str, due_
 }
 
 async fn send_confirmation_notification(
-    app: &AppHandle,
+    host: &HostCtx,
     task_name: &str,
     schedule: &ScheduleConfigNormalized,
 ) -> u32 {
@@ -1495,13 +1514,7 @@ async fn send_confirmation_notification(
         models.join(", ")
     );
 
-    match app
-        .notification()
-        .builder()
-        .title("Tác vụ đánh thức chờ xác nhận")
-        .body(&body)
-        .show()
-    {
+    match host.show_notification(Notification::new("Tác vụ đánh thức chờ xác nhận", body)) {
         Ok(()) => 0,
         Err(e) => {
             modules::logger::log_warn(&format!("[WakeupTasks] Gửi thông báo thất bại: {}", e));
@@ -1510,7 +1523,7 @@ async fn send_confirmation_notification(
     }
 }
 
-fn emit_confirmation_mapping(app: &AppHandle, task_id: String, notification_id: u32) {
+fn emit_confirmation_mapping(host: &HostCtx, task_id: String, notification_id: u32) {
     // 发射事件通知前端建立映射
     #[derive(serde::Serialize, Clone)]
     struct NotificationMappingPayload {
@@ -1523,12 +1536,20 @@ fn emit_confirmation_mapping(app: &AppHandle, task_id: String, notification_id: 
         notification_id,
     };
 
-    if let Err(e) = app.emit("wakeup://notification-mapping", payload) {
+    if let Err(e) = host.emit_json("wakeup://notification-mapping", payload) {
         modules::logger::log_warn(&format!("[WakeupTasks] Phát sự kiện ánh xạ thông báo thất bại: {}", e));
     }
 }
 
 pub async fn execute_pending_confirmation(app: &AppHandle, task_id: &str) -> Result<(), String> {
+    let host = host_ctx_for_app(app);
+    execute_pending_confirmation_with_host(&host, task_id).await
+}
+
+pub async fn execute_pending_confirmation_with_host(
+    host: &HostCtx,
+    task_id: &str,
+) -> Result<(), String> {
     let pending = {
         let mut lock = lock_or_recover(pending_confirmations(), "pending confirmations lock");
         lock.remove(task_id)
@@ -1538,7 +1559,7 @@ pub async fn execute_pending_confirmation(app: &AppHandle, task_id: &str) -> Res
         // 检查是否超时
         if chrono::Local::now().timestamp() > pending.timeout_at {
             record_task_history(
-                app,
+                host,
                 &pending.task,
                 &pending.trigger_source,
                 "skipped_timeout",
@@ -1549,7 +1570,7 @@ pub async fn execute_pending_confirmation(app: &AppHandle, task_id: &str) -> Res
 
         // 执行唤醒
         run_task_with_models(
-            app,
+            host,
             &pending.task,
             &pending.trigger_source,
             WakeupTargets::Models(pending.task.schedule.selected_models.clone()),
@@ -1568,6 +1589,11 @@ pub fn cancel_pending_confirmation(task_id: &str) -> Result<(), String> {
 }
 
 pub async fn check_and_handle_timeouts(app: &AppHandle) -> Result<(), String> {
+    let host = host_ctx_for_app(app);
+    check_and_handle_timeouts_with_host(&host).await
+}
+
+pub async fn check_and_handle_timeouts_with_host(host: &HostCtx) -> Result<(), String> {
     let timed_out_tasks: Vec<(String, PendingConfirmation)> = {
         let mut lock = lock_or_recover(pending_confirmations(), "pending confirmations lock");
         let now = chrono::Local::now().timestamp();
@@ -1585,7 +1611,7 @@ pub async fn check_and_handle_timeouts(app: &AppHandle) -> Result<(), String> {
 
     for (_task_id, pending) in timed_out_tasks {
         record_task_history(
-            app,
+            host,
             &pending.task,
             &pending.trigger_source,
             "skipped_timeout",
@@ -1597,7 +1623,7 @@ pub async fn check_and_handle_timeouts(app: &AppHandle) -> Result<(), String> {
 }
 
 async fn record_task_history(
-    _app: &AppHandle,
+    _host: &HostCtx,
     task: &WakeupTask,
     trigger_source: &str,
     status: &str,
@@ -1617,7 +1643,7 @@ async fn record_task_history(
 }
 
 async fn run_task_with_models(
-    app: &AppHandle,
+    host: &HostCtx,
     task: &WakeupTask,
     trigger_source: &str,
     mut targets: WakeupTargets,
@@ -1745,6 +1771,12 @@ async fn run_task_with_models(
             };
             // Claim before prompting so that cancellation or expiry cannot
             // prompt again for the same reset window on the next tick.
+            let Some(app) = crate::get_app_handle() else {
+                modules::logger::log_info(
+                    "[WakeupTasks] Đặt lại đánh thức cần xác nhận nhưng chưa có giao diện Tauri",
+                );
+                return;
+            };
             if let Err(error) =
                 dispatch_with_confirmation(app, details, None, async { Ok(()) }).await
             {
@@ -1883,16 +1915,16 @@ async fn run_task_with_models(
         modules::logger::log_error(&format!("Ghi lịch sử đánh thức thất bại: {error}"));
     }
 
-    modules::wakeup_failure_alerts::report_antigravity(app, &task.name, &history);
+    modules::wakeup_failure_alerts::report_antigravity_with_host(host, &task.name, &history);
     let payload = WakeupTaskResultPayload {
         task_id: task.id.clone(),
         last_run_at: executed_at,
         persisted,
         records: history,
     };
-    let _ = app.emit("wakeup://task-result", payload);
-    modules::antigravity_background_quota_refresh::schedule(
-        app,
+    let _ = host.emit_json("wakeup://task-result", payload);
+    modules::antigravity_background_quota_refresh::schedule_with_host(
+        host,
         successful_accounts,
         modules::antigravity_background_quota_refresh::Trigger::Wakeup,
     );
