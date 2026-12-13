@@ -1,0 +1,15 @@
+[package]
+name = "amdpit-ui"
+version = "2.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gpui = { path = "../../vendor/gpui/crates/gpui" }
+
+[dev-dependencies]
+gpui = { path = "../../vendor/gpui/crates/gpui", features = ["test-support"] }
+gpui_platform = { path = "../../vendor/gpui/crates/gpui_platform" }
+
+[lints]
+workspace = true
